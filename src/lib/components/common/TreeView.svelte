@@ -19,11 +19,12 @@
 		treePath?: string[];
 		content?: import("svelte").Snippet<[{ tree: TreeObject }]>;
 	} = $props();
-	let treePath = $state(treePathProp ?? [tree.label]);
-    const { label, children } = tree;
+	let treePath = $derived(treePathProp ?? [tree.label]);
+    let label = $derived(tree.label);
+    let children = $derived(tree.children);
     let isSelectedTree = $derived(treePath.every((e,idx) => selectTree[idx] == e));
 
-    let expanded = $state(_expansionState[label] || isSelectedTree);
+    let expanded = $derived(Boolean(_expansionState[label] || isSelectedTree));
     const toggleExpansion = () => {
         expanded = _expansionState[label] = !expanded;
     };
@@ -33,13 +34,18 @@
     <li>
         <span class={isSelectedTree? "selected": ""}>
             {#if children && children.length > 0}
-            <span onclick={toggleExpansion}>
+            <span
+                role="button"
+                tabindex="0"
+                onclick={toggleExpansion}
+                onkeydown={(e) => (e.key === "Enter" || e.key === " ") && toggleExpansion()}
+            >
                 <span class="arrow" class:arrowDown>&#x25b6</span>
                 {label}
             </span>
         {:else}
             <span>
-                <span class="no-arrow" />
+                <span class="no-arrow"></span>
                 {label}
             </span>
         {/if}

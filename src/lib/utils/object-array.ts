@@ -2,9 +2,7 @@
 export interface SelecedColumnHolder {
     selected: SelectedColumn[]
 }
-export interface SelectedRoot extends SelecedColumnHolder {
-
-}
+export type SelectedRoot = SelecedColumnHolder;
 export interface ColumnDefinitionHolder {
     childColumns: ColumnDefinition[]
 }

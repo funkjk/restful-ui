@@ -1,10 +1,9 @@
-import { createRestfulOperation, OperationParameter, RequestBodyType } from "$lib/restful/RestfulOperation";
+import { createRestfulOperation } from "$lib/restful/RestfulOperation";
 import type { RestfulPlugin } from "$lib/restful/RestfulPlugin";
 import type { ResourceInfo, ResourceTemplateInfo } from "$lib/types/api-config";
 import { defaultLogger } from "$lib/utils/logger";
 import { ErrorCode, McpError } from "@modelcontextprotocol/sdk/types.js";
 import type { OpenAPI } from "openapi-types";
-// @ts-ignore
 import UriTemplate from 'uri-template-lite';
 
 export async function createResources(
@@ -109,7 +108,7 @@ export async function readResource(
     let actualPath: string | null = null;
     let additionalQueryParameter = {} as any
     for (const [path] of Object.entries(paths)) {
-      // @ts-ignore // there are no latest types for uri-template-lite
+      // @ts-expect-error there are no latest types for uri-template-lite
       const template = new UriTemplate(path)
       const match = template.match(resoucePath)
       if (match) {

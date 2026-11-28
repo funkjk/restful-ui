@@ -20,11 +20,13 @@ import type { RestfulPlugin } from '$lib/restful/RestfulPlugin';
 import { createTools, executeTool } from './setup/McpTool';
 import { createResources, createResourceTemplates, readResource } from './setup/McpResrouce';
 import type { ResourceInfo, ResourceTemplateInfo, ToolInfo } from '$lib/types/api-config';
+import { createRawStringSwaggerParserResolver } from '$lib/utils/utils';
 
 export interface OpenApiMcpServerConfig {
   serverName: string;
   serverVersion: string;
-  openApiUrl: string;
+  openApiUrl?: string;
+  openApiDocumentRaw?: string;
   baseUrl?: string;
   requestSettings?: RequestSettings;
 }
@@ -115,8 +117,7 @@ export class OpenApiMcpServer {
     // Read resource content
     this.server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
       try {
-        const resource = await readResource(this.openApiDoc!, this.config.serverName, request.params.uri, this.plugins);
-        return { resource };
+        return await readResource(this.openApiDoc!, this.config.serverName, request.params.uri, this.plugins);
       } catch (error) {
         defaultLogger.error("Failed to read resource", error)
         if (error instanceof McpError) {
@@ -144,8 +145,7 @@ export class OpenApiMcpServer {
     this.server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const { name, arguments: args, } = request.params;
       try {
-        const result = await executeTool(this.openApiDoc!, this.plugins, name, args);
-        return { result };
+        return await executeTool(this.openApiDoc!, this.plugins, name, args);
       } catch (error) {
         defaultLogger.error("Failed to execute tool", error)
         if (error instanceof McpError) {
@@ -156,19 +156,29 @@ export class OpenApiMcpServer {
     });
   }
 
-  async loadOpenApiSpec(url: string): Promise<void> {
+  async loadOpenApiSpec(url?: string, raw?: string): Promise<void> {
     try {
       const parser = new SwaggerParser()
-      this.openApiDoc = await parser.dereference(url) as OpenAPI.Document;
+      if (url?.trim()) {
+        this.openApiDoc = await parser.dereference(url) as OpenAPI.Document;
+      } else if (raw?.trim()) {
+        this.openApiDoc = (await (parser as any).dereference('static:rawJson.json', {
+          resolve: {
+            file: createRawStringSwaggerParserResolver(raw),
+          },
+        })) as OpenAPI.Document;
+      } else {
+        throw new Error('OpenAPI URL or raw document is required');
+      }
     } catch (error) {
-      throw new Error(`Failed to load OpenAPI spec from ${url}: ${error instanceof Error ? error.message : String(error)}`);
+      throw new Error(`Failed to load OpenAPI spec from ${url || 'inline document'}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
   async start(): Promise<void> {
     defaultLogger.info("start MCP server", this.config)
     if (!this.openApiDoc) {
-      await this.loadOpenApiSpec(this.config.openApiUrl);
+      await this.loadOpenApiSpec(this.config.openApiUrl, this.config.openApiDocumentRaw);
     }
 
     const transport = new StdioServerTransport();
@@ -208,6 +218,7 @@ export class OpenApiMcpServer {
       return [];
     }
 
+    progressCallback?.('Loading available resource templates', 'start');
     const resourceTemplatesResponse = await createResourceTemplates(this.openApiDoc!, this.config.serverName);
     return resourceTemplatesResponse;
   }
@@ -309,6 +320,6 @@ export class OpenApiMcpServer {
 // Factory function to create and start MCP server
 export async function createOpenApiMcpServer(config: OpenApiMcpServerConfig): Promise<OpenApiMcpServer> {
   const server = new OpenApiMcpServer(config);
-  await server.loadOpenApiSpec(config.openApiUrl);
+  await server.loadOpenApiSpec(config.openApiUrl, config.openApiDocumentRaw);
   return server;
 } 

@@ -17,13 +17,12 @@ import { type SvelteCacheStore } from "$lib/adapters/svelte/RestfulSvelteAdapter
     let {
 		config,
 		currentOperation,
-		cacheStore,
 		response: responseProp,
 		isErrorResponse: isErrorResponseProp
 	}: {
 		config: RestfulComponentConfig;
 		currentOperation: RestfulOperation;
-		cacheStore: SvelteCacheStore;
+		cacheStore?: SvelteCacheStore;
 		response?: any;
 		isErrorResponse?: boolean;
 	} = $props();
@@ -116,7 +115,7 @@ import { type SvelteCacheStore } from "$lib/adapters/svelte/RestfulSvelteAdapter
         persistStoreValue(dataTableDisplayTypes, key, displayTypes);
     });
     // reset filter when tableKey is set
-    function selectTableKey(key: string) {
+    function selectTableKey(_key: string) {
         filter = "";
     }
 </script>

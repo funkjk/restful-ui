@@ -42,9 +42,10 @@
 		value[bodyParamName!] = bodyParameter;
 	}
 
-	let canCallGet =
+	let canCallGet = $derived(
 		bodyParamName !== null &&
-		currentOperation.getPathItem()!.get !== undefined;
+		currentOperation.getPathItem()?.get !== undefined
+	);
 
 	async function callGet() {
 		let getOperation = currentOperation.copy(currentOperation.path, "get");
@@ -125,7 +126,7 @@
 				{requestBodyTypes[0]}
 			{:else}
 				<Select bind:value={requestBodyType}>
-					{#each requestBodyTypes as type}
+					{#each requestBodyTypes as type (type)}
 						<Option value={type}>{type}</Option>
 					{/each}
 				</Select>

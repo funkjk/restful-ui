@@ -2,7 +2,6 @@
     import ExpansionPanel from "./ExpansionPanel.svelte";
 
     let {
-		data = null,
 		title = "",
 		open = false,
 		children
@@ -12,7 +11,7 @@
 		open?: boolean;
 		children?: import("svelte").Snippet;
 	} = $props();
-	let openState = $state(open);
+	let openState = $derived(open);
 
 
 </script>

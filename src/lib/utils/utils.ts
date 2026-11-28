@@ -17,7 +17,7 @@ export function getTargetNestKeys(obj: any, fn: (e: any) => boolean): string[] {
   return keys;
 }
 
-export const isObject = (x: unknown): x is object =>
+export const isObject = (x: unknown): x is Record<string, any> =>
   x !== null &&
   (typeof x === 'object' || typeof x === 'function') &&
   !Array.isArray(x);
@@ -50,8 +50,6 @@ import {
   ObjectArray,
   ColumnDefinition,
   type SelectedRoot,
-  MoveDirection,
-  moveSelected,
 } from "$lib/utils/object-array";
 
 export enum PAGE {

@@ -13,7 +13,7 @@
 	import Select, { Option } from "@smui/select";
 	import IconButton from "@smui/icon-button";
 	import { Label } from "@smui/common";
-	import type { Snippet } from "svelte";
+	import type { Component } from "svelte";
 
 	let {
 		items = [],
@@ -24,13 +24,11 @@
 	}: {
 		items?: Record<string, any>[];
 		filterValue?: string;
-		columnView?: { [key: string]: $$Generic<typeof SvelteComponent> };
+		columnView?: { [key: string]: Component<any> };
 		displayTypes?: DisplayTypes;
 		selectedColumns?: SelectedRoot;
 	} = $props();
-	let itemsState = $state(items);
-	let filterValueState = $state(filterValue);
-	let columnViewState = $state(columnView);
+	let filterValueState = $derived(filterValue);
 	let rowsPerPage = $state(10);
 	let currentPage = $state(0);
 
@@ -45,7 +43,7 @@
 		return retItems;
 	}
 
-	let filterdItems = $derived(filter(itemsState, filterValueState));
+	let filterdItems = $derived(filter(items, filterValueState));
 	let start = $derived(currentPage * rowsPerPage);
 	let end = $derived(Math.min(start + rowsPerPage, filterdItems.length));
 	let slice = $derived(filterdItems.slice(start, end));
@@ -78,7 +76,7 @@
 	items={slice}
 	bind:selectedColumns
 	bind:displayTypes
-	columnView={columnViewState}
+	{columnView}
 >
 	{#snippet tableOperation()}
 		<div style="min-width: 100px;display:flex;">

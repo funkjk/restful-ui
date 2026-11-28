@@ -1,5 +1,5 @@
 
-import type { ServerConfig, ServerConfigResponse } from '$lib/restful/config-server/ServerSupport';
+import type { ServerConfig } from '$lib/restful/config-server/ServerSupport';
 
 export type McpServerCliConfig = Partial<ServerConfig> & {
   file?: string;
@@ -13,7 +13,7 @@ export const defaultConfig: McpServerCliConfig = {
 };
 
 export async function createConfig(overrides: McpServerCliConfig): Promise<ServerConfig> {
-  let config: McpServerCliConfig = overrides
+  const config: McpServerCliConfig = overrides
   if (config.file) {
     // File loading is disabled in browser environment
     throw new Error('File loading is not supported in this environment');

@@ -1,8 +1,9 @@
 export type SpecSourceKind = "url" | "raw";
 
-export type SpecSource =
-	| { kind: "url"; url: string }
-	| { kind: "raw"; text: string; label: string };
+export type UrlSpecSource = { kind: "url"; url: string };
+export type RawSpecSource = { kind: "raw"; text: string; label: string };
+
+export type SpecSource = UrlSpecSource | RawSpecSource;
 
 export type SpecSourceTab = "url" | "paste" | "file";
 
@@ -15,7 +16,7 @@ export type SpecSourceError =
 	| "File type not allowed"
 	| "Spec exceeds 2MB";
 
-export function createUrlSpecSource(url: string): SpecSource | SpecSourceError {
+export function createUrlSpecSource(url: string): UrlSpecSource | SpecSourceError {
 	const trimmed = url.trim();
 	if (!trimmed) {
 		return "Spec is empty";
@@ -26,7 +27,7 @@ export function createUrlSpecSource(url: string): SpecSource | SpecSourceError {
 export function createRawSpecSource(
 	text: string,
 	label: string,
-): SpecSource | SpecSourceError {
+): RawSpecSource | SpecSourceError {
 	if (!text.trim()) {
 		return "Spec is empty";
 	}

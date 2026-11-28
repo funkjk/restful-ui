@@ -23,9 +23,8 @@ export interface CacheBodyParameter {
 }
 
 export function compareBodyParameter(a1: CacheBodyParameter, a2: CacheBodyParameter) {
-    const a1Value = Object.values(a1).join(",") + a1.bodyParameter
-    const a2Value = Object.values(a2).join(",") + a2.bodyParameter
-    return a1Value == a2Value
+    return JSON.stringify(a1.additionalParameter) === JSON.stringify(a2.additionalParameter)
+        && a1.bodyParameter === a2.bodyParameter
 }
 
 export enum CACHE_TYPE {
@@ -42,7 +41,7 @@ export function getCacheKey(keyType: CACHE_TYPE, restfulOperation: RestfulOperat
         const key = restfulOperation.getRequestPath(inputParameters!)
         return key;
     } else if (keyType == CACHE_TYPE.BODY_PARAMETER) {
-        const key = `${restfulOperation.method}:${restfulOperation.path}}`;
+        const key = `${restfulOperation.method}:${restfulOperation.path}`;
         return key;
     }
     return ""
@@ -124,7 +123,7 @@ export interface MessageLogger {
 
 export class ConsoleMessageLogger implements MessageLogger {
     log(message: LogMessage): void {
-        defaultLogger.info(message)
+        defaultLogger.info(message.messages.join(" "), message)
     }
 }
 

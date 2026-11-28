@@ -252,7 +252,7 @@ export abstract class RestfulOperation {
         return targetPath;
     }
     getPropertyDefinition(propertyName: string) {
-        let targetPath = this.getPropertyDefinitions();
+        const targetPath = this.getPropertyDefinitions();
         if (targetPath && targetPath[propertyName]) {
             const propertyDef = targetPath[propertyName];
             // 配列型プロパティの場合、items自体を返す（x-restfului-linkがitemsに設定されているため）
@@ -268,7 +268,7 @@ export abstract class RestfulOperation {
      * プロパティが配列型かどうかを判定
      */
     isArrayProperty(propertyName: string): boolean {
-        let targetPath = this.getPropertyDefinitions();
+        const targetPath = this.getPropertyDefinitions();
         if (targetPath && targetPath[propertyName]) {
             const propertyDef = targetPath[propertyName];
             return propertyDef && typeof propertyDef === 'object' && propertyDef.type === 'array';
@@ -405,10 +405,10 @@ export class RestfulOperationOasV2 extends RestfulOperation {
     }
     getBasePath(): string {
         const doc = this.getDocument()
-        if (doc.schemes) {
-            return `${doc.schemes[0]}://${doc.host}:${doc.basePath}`
+        if (doc.schemes && doc.host) {
+            return `${doc.schemes[0]}://${doc.host}${doc.basePath ?? ""}`
         } else {
-            return `${doc.basePath}`
+            return `${doc.basePath ?? ""}`
         }
     }
     getOperation(): OpenAPIV2.OperationObject {
@@ -424,7 +424,7 @@ export class RestfulOperationOasV2 extends RestfulOperation {
         }
         return []
     }
-    getBodyDefinition(type: RequestBodyType): RequestBodyDefinition | null {
+    getBodyDefinition(_type: RequestBodyType): RequestBodyDefinition | null {
         // TODO
         return null
     }

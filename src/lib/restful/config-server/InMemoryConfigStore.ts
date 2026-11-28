@@ -31,19 +31,19 @@ async function writeConfig(configurationId:string, config: Partial<ServerConfigR
     return newConfig;
   }
 
-  async function readConfig(configurationId: string, userId?: string): Promise<ServerConfigResponse | null> {
+  async function readConfig(configurationId: string, _userId?: string): Promise<ServerConfigResponse | null> {
     // InMemoryConfigStore ignores userId for backward compatibility
     return configs.find(config => config.configurationId === configurationId) ?? null;
   }
 
 
-async function listConfigs(userId?: string): Promise<ServerConfigResponse[]> {
+async function listConfigs(_userId?: string): Promise<ServerConfigResponse[]> {
     // InMemoryConfigStore ignores userId for backward compatibility
     return configs.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
   }
 
 
-  async function deleteConfig(configurationId: string, userId?: string): Promise<void> {
+  async function deleteConfig(configurationId: string, _userId?: string): Promise<void> {
     // InMemoryConfigStore ignores userId for backward compatibility
     if (configs.findIndex(config => config.configurationId === configurationId) < 0) {
       throw new Error(`configurationId ${configurationId} not found`)

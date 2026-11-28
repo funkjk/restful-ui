@@ -24,7 +24,7 @@ async function writeConfig(configurationId:string, config: Partial<ServerConfigR
     // ディレクトリが存在しない場合は作成
     try {
       await mkdir(CONFIG_DIR, { recursive: true });
-    } catch (error) {
+    } catch {
       // ディレクトリが既に存在する場合は無視
     }
     const savedConfig = {
@@ -46,7 +46,7 @@ async function writeConfig(configurationId:string, config: Partial<ServerConfigR
       config.updatedAt = config.updatedAt ? new Date(config.updatedAt) : new Date();
       config.createdAt = config.createdAt ? new Date(config.createdAt) : new Date();
       return config;
-    } catch (error) {
+    } catch {
       return null;
     }
   }

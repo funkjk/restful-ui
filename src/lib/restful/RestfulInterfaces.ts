@@ -1,4 +1,5 @@
 import type { LinkMapping } from "$lib/types/link-mapping";
+import type { RequestSettings } from "$lib/types/request-config";
 import type { Writable } from "svelte/store";
 import type { RestfulOperation } from "./RestfulOperation";
 import type { RestfulPlugin } from "./RestfulPlugin";
@@ -37,7 +38,7 @@ export interface RestfulComponentConfig {
         dataTableSelectedColumn: any;
         dataTableDisplayTypes: any;
         selectedTableKeys: any;
-        requestSetting: any;
+        requestSetting: Writable<RequestSettings>;
         linkMappings: Writable<LinkMapping[]>;
     }
     additionalPlugins: RestfulPlugin[];
@@ -93,6 +94,7 @@ export class DefaultLinkSupport implements LinkSupport {
     createLink(parameter: LinkParameter) {
         const basePath = this.createBasePath(parameter)  
         const query = this.createQuery(parameter)
-        return new URL(basePath + query, window.location.origin).href.toString();
+        const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost";
+        return new URL(basePath + query, origin).href.toString();
     }
 } 

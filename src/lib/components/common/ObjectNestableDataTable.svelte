@@ -21,18 +21,17 @@
     import IconButton from "@smui/icon-button";
     import Short from "./Short.svelte";
     import ActionMenu from "./ActionMenu.svelte";
-    import type { Snippet } from "svelte";
-    type Component = $$Generic<typeof SvelteComponent>;
+    import type { Component, Snippet } from "svelte";
     // TODO key must string array like path?
     let {
-        columnView = $bindable({} as { [key: string]: Component }),
+        columnView = $bindable({} as { [key: string]: Component<any> }),
         items,
         displayTypes = $bindable({} as DisplayTypes),
         selectedColumns = $bindable({ selected: [] } as SelectedRoot),
         tableOperation,
         paginate
     }: {
-        columnView?: { [key: string]: Component };
+        columnView?: { [key: string]: Component<any> };
         items: Record<string, any>[];
         displayTypes?: DisplayTypes;
         selectedColumns?: SelectedRoot;
@@ -112,9 +111,6 @@
         selectedColumns = moveSelected(selectedColumns, key, direction);
     }
     function expandShrink(header: DataTableHeaderColumn) {
-        const m = header.definition?.isExpanded(selectedColumns)
-            ? "shrink"
-            : "expand";
         if (header.definition?.isExpanded(selectedColumns)) {
             selectedColumns = objectArray.expand(
                 selectedColumns,

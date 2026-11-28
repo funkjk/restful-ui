@@ -28,7 +28,7 @@
     <Card>
         <Content>
             <Select bind:value={value} label="Config List">
-                {#each configList as config}
+                {#each configList as config (config.configurationId)}
                     <Option value={config.configurationId}>{config.config.serverName}</Option>
                 {/each}
             </Select>

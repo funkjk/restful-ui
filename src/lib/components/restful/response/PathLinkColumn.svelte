@@ -116,7 +116,7 @@
 							bind:value={selectedIndex}
 							style="width: 100%;"
 						>
-							{#each arrayValue as itemValue, index}
+							{#each arrayValue as itemValue, index (index)}
 								<Option value={String(index)}>
 									[{index}] {String(itemValue).substring(0, 100)}{String(itemValue).length > 100 ? '...' : ''}
 								</Option>
@@ -145,7 +145,7 @@
 				<div style="margin-bottom: 16px;">
 					<div style="font-weight: bold; margin-bottom: 8px;">x-restfului-link:</div>
 					<div style="display: flex; flex-direction: column; gap: 8px;">
-						{#each links as link}
+						{#each links as link, linkIdx (linkIdx)}
 							{@const pathAndQuery = link.split('?')}
 							{@const path = pathAndQuery[0]}
 							{@const query = pathAndQuery[1] || ""}
@@ -168,13 +168,13 @@
 			{#if userLinkGroups.length > 0 && actualValue}
 				<div style="margin-bottom: 16px;">
 					<div style="font-weight: bold; margin-bottom: 8px;">User Links:</div>
-					{#each userLinkGroups as group}
+					{#each userLinkGroups as group (group.mapping.id)}
 						<div style="margin-bottom: 12px;">
 							<div style="font-weight: bold; font-size: 0.875rem; margin-bottom: 4px;">
 								{group.mapping.targetPath}
 							</div>
 							<div style="display: flex; flex-direction: column; gap: 4px; padding-left: 12px;">
-								{#each group.paths as pathEntry}
+								{#each group.paths as pathEntry (`${pathEntry.method}:${pathEntry.openApiPath}`)}
 									<a
 										href={pathEntry.href}
 										style="color: #1976d2; text-decoration: underline; font-size: 0.875rem; word-break: break-all; display: block;"

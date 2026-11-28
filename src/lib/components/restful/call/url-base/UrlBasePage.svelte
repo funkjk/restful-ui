@@ -72,7 +72,7 @@
 			label="Select Sample OAS File"
 			style="width: 100%;"
 		>
-			{#each sampleOasFiles as file, index}
+			{#each sampleOasFiles as file, index (index)}
 				<Option value={index}>
 					{file.name}
 				</Option>

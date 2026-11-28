@@ -66,13 +66,11 @@
         ondragging={(e) => (logHeight -= e.detail.movementY)}
     >
         <div class="log-panel-title">
-            <span onclick={() => (open = !open)}>
-                <button class="expand-button">
-                    <Icon class="material-icons expand-icon"
-                        >{open ? "expand_more" : "expand_less"}</Icon
-                    >
-                </button>
-            </span>
+            <button class="expand-button" onclick={() => (open = !open)}>
+                <Icon class="material-icons expand-icon"
+                    >{open ? "expand_more" : "expand_less"}</Icon
+                >
+            </button>
         </div>
     </DragMovable>
     {#if open}
@@ -110,6 +108,7 @@
                     <div class="no-log-message">Display log message</div>
                 {/if}
                 <table style="border-spacing: 0px;">
+                    <tbody>
                     {#each $logs as log, logIndex (logIndex)}
                         {#each log.messages as message, index (index)}
                             <tr
@@ -135,6 +134,7 @@
                             </tr>
                         {/each}
                     {/each}
+                    </tbody>
                 </table>
             </div>
         </div>

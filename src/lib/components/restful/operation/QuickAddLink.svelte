@@ -115,18 +115,18 @@
         {#if expanded}
             <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
                 <Select variant="outlined" bind:value={selectedColumn} label="Column" style="width:100%;">
-                    {#each columnOptions as col}
+                    {#each columnOptions as col (col)}
                         <Option value={col}>{col}</Option>
                     {/each}
                 </Select>
                 <Select variant="outlined" bind:value={selectedTargetPath} label="Target path prefix" style="width:100%;">
-                    {#each targetPathOptions as prefix}
+                    {#each targetPathOptions as prefix (prefix)}
                         <Option value={prefix}>{prefix}</Option>
                     {/each}
                 </Select>
                 {#if availableTargetParams.length > 0}
                     <Select variant="outlined" bind:value={selectedTargetParam} label="Target param" style="width:100%;">
-                        {#each availableTargetParams as param}
+                        {#each availableTargetParams as param (param)}
                             <Option value={param}>{param}</Option>
                         {/each}
                     </Select>

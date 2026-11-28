@@ -6,7 +6,6 @@
 		config,
 		value = "",
 		column = "",
-		item = {},
 		currentOperation
 	}: {
 		config: RestfulComponentConfig;

@@ -89,7 +89,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       content: [
         {
           type: 'text',
-          text: `Current time: ${timeString}\nTimezone: ${timezone}\nFormat: ${format}\nUnix timestamp: ${now.getTime()}`,
+          text: `Current time: ${result.currentTime}\nTimezone: ${result.timezone}\nFormat: ${result.format}\nUnix timestamp: ${result.unixTimestamp}`,
         },
       ],
     };

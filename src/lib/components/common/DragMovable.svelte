@@ -1,8 +1,6 @@
 <script lang="ts">
     let {
-		open = true,
 		disabled = false,
-		tooltip = true,
 		ondragging,
 		children
 	}: {
@@ -12,7 +10,6 @@
 		ondragging?: (e: CustomEvent<MouseEvent>) => void;
 		children?: import("svelte").Snippet;
 	} = $props();
-	let openState = $state(open);
 
     let moving = $state(false);
     function onMouseDown() {

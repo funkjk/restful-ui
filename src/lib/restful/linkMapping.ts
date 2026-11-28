@@ -96,7 +96,9 @@ export function isMappingActive(
 
 export function migrateLinkMapping(raw: LegacyLinkMapping): LinkMapping {
 	if (raw.targetParam?.trim()) {
-		const { targetMethod: _tm, paramMapping: _pm, ...mapping } = raw;
+		const { targetMethod, paramMapping, ...mapping } = raw;
+		void targetMethod;
+		void paramMapping;
 		return mapping;
 	}
 
@@ -110,7 +112,9 @@ export function migrateLinkMapping(raw: LegacyLinkMapping): LinkMapping {
 		}
 	}
 
-	const { targetMethod: _tm, paramMapping: _pm, ...rest } = raw;
+	const { targetMethod, paramMapping, ...rest } = raw;
+	void targetMethod;
+	void paramMapping;
 	return {
 		...rest,
 		targetParam,

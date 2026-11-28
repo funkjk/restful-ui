@@ -16,7 +16,6 @@ import { type SvelteCacheStore } from "$lib/adapters/svelte/RestfulSvelteAdapter
 	import ResponseViiewer from "../response/ResponseViiewer.svelte";
 	import QuickAddLink from "../operation/QuickAddLink.svelte";
     import { PAGE } from "$lib/utils/utils";
-	import { replaceState } from "$app/navigation";
 	let {
 		config,
 		currentOperation,
@@ -29,18 +28,19 @@ import { type SvelteCacheStore } from "$lib/adapters/svelte/RestfulSvelteAdapter
 		requestBodyType?: RequestBodyType;
 	} = $props();
 
-	const requestBodyTypes = currentOperation.getBodyTypes();
-	let requestBodyType = $state<RequestBodyType>(requestBodyTypeProp ?? requestBodyTypes[0]);
+	let requestBodyTypes = $derived(currentOperation.getBodyTypes());
+	let requestBodyType = $derived<RequestBodyType | undefined>(requestBodyTypeProp ?? requestBodyTypes[0]);
 
 	let operation = $derived(currentOperation.getOperation());
-	let value = $state(currentOperation.getInitialParameterValue());
+	let value = $state<Record<string, any>>({});
 	let response = $state<any>(null);
 	let executionTime = $state<string | null>(null);
 	let isErrorResponse = $state(false);
 
-	const operationStore = writable(currentOperation);
+	const operationStore = writable<RestfulOperation>();
 	$effect(() => {
 		operationStore.set(currentOperation);
+		value = currentOperation.getInitialParameterValue();
 	});
 	onMount(async () => {
 		if (currentOperation.method == "get") {
@@ -61,7 +61,7 @@ import { type SvelteCacheStore } from "$lib/adapters/svelte/RestfulSvelteAdapter
 	});
 	let requestPath = $derived(currentOperation.getRequestPath(value));
 
-	const parameterHistories = config.storage.parameterHistories;
+	const parameterHistories = $derived(config.storage.parameterHistories);
 	let histories = $derived(
 		$parameterHistories[
 			getCacheKey(CACHE_TYPE.BODY_PARAMETER, currentOperation)

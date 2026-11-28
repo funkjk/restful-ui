@@ -8,7 +8,7 @@ type ServerState = {
   serverConfig: ServerConfig | null;
 }
 
-let mcpServerInstance: Map<string, ServerState> = new Map();
+const mcpServerInstance: Map<string, ServerState> = new Map();
 
 export function setMcpServer(cid:string, server: OpenApiMcpServer, config: ServerConfig) {
   mcpServerInstance.set(cid, {mcpServer: server, serverConfig: config});

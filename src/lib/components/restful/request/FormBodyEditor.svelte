@@ -38,12 +38,21 @@
             .join("&");
     }
     export function fromFormUrlEncoded(value: string): Record<string, any> {
-        const valueObject = decodeURIComponent(value);
         const result = {} as Record<string, any>;
-        const pairs = valueObject.split("&");
+        if (!value || value.trim() === "{}") {
+            return result;
+        }
+        const pairs = value.split("&");
         for (const pair of pairs) {
-            const [key, value] = pair.split("=");
-            result[key] = value;
+            if (!pair) continue;
+            const eqIdx = pair.indexOf("=");
+            if (eqIdx === -1) {
+                result[decodeURIComponent(pair)] = "";
+            } else {
+                const k = decodeURIComponent(pair.slice(0, eqIdx));
+                const v = decodeURIComponent(pair.slice(eqIdx + 1));
+                result[k] = v;
+            }
         }
         return result;
     }
@@ -51,7 +60,7 @@
 
 <div>
     <LayoutGrid>
-        {#each Object.entries(properties) as [name, property]}
+        {#each Object.entries(properties) as [name, property] (name)}
             <Cell span={3}>
                 <Wrapper>
                     {#if property.enum}
@@ -59,7 +68,7 @@
                             bind:value={formValue[name]}
                             label={name + (required.includes(name) ? "*" : "")}
                         >
-                            {#each property.enum as enumValue}
+                            {#each property.enum as enumValue (enumValue)}
                                 <Option value={enumValue}>{enumValue}</Option>
                             {/each}
                         </Select>

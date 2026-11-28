@@ -15,7 +15,7 @@
 		open?: boolean;
 		type?: CardType;
 	} = $props();
-	let openState = $state(open);
+	let openState = $derived(open);
 
   const titleClassMap: Record<CardType, string> = {
     [CardType.NORMAL]: "",
