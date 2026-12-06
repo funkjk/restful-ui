@@ -1,266 +1,296 @@
 <script lang="ts">
-    import { convertToDataTableHeaders, DisplayType, type DisplayTypes, type DataTableHeaderColumn } from "$lib/utils/utils";
+	import type { Component, Snippet } from "svelte";
+	import dayjs from "dayjs";
+	import {
+		ArrowLeft,
+		ArrowRight,
+		Columns3,
+		EyeOff,
+		MoreVertical,
+		UnfoldHorizontal,
+		FoldHorizontal,
+	} from "@lucide/svelte";
+	import {
+		convertToDataTableHeaders,
+		DisplayType,
+		type DisplayTypes,
+		type DataTableHeaderColumn,
+	} from "$lib/utils/utils";
+	import {
+		ObjectArray,
+		ColumnDefinition,
+		type SelectedRoot,
+		MoveDirection,
+		moveSelected,
+	} from "$lib/utils/object-array";
+	import Short from "./Short.svelte";
+	import { Button } from "$lib/components/ui/button";
+	import {
+		DropdownMenu,
+		DropdownMenuContent,
+		DropdownMenuItem,
+		DropdownMenuLabel,
+		DropdownMenuSeparator,
+		DropdownMenuTrigger,
+	} from "$lib/components/ui/dropdown-menu";
 
+	let {
+		columnView = $bindable({} as { [key: string]: Component<any> }),
+		items,
+		displayTypes = $bindable({} as DisplayTypes),
+		selectedColumns = $bindable({ selected: [] } as SelectedRoot),
+		tableOperation,
+		paginate,
+	}: {
+		columnView?: { [key: string]: Component<any> };
+		items: Record<string, any>[];
+		displayTypes?: DisplayTypes;
+		selectedColumns?: SelectedRoot;
+		tableOperation?: Snippet;
+		paginate?: Snippet;
+	} = $props();
 
-    import dayjs from "dayjs";
+	const objectArray = $derived(new ObjectArray(items));
 
-    import List, { Item, Separator } from "@smui/list";
+	$effect(() => {
+		if (!selectedColumns.selected || selectedColumns.selected.length === 0) {
+			selectedColumns = objectArray.initialSelectedColumns;
+		}
+	});
 
-    import Menu from "@smui/menu";
+	const selectedColumnDefinition = $derived(
+		objectArray.getSelectedColumnDefinition(selectedColumns),
+	);
+	const headers = $derived(convertToDataTableHeaders(objectArray, selectedColumns));
+	const hiddenColumns = $derived(
+		objectArray
+			.getFlattenDefinitons()
+			.filter((e) => !e.isShowed(selectedColumns))
+			.filter((e) => !e.parentColumn || e.parentColumn?.isShowed(selectedColumns)),
+	);
 
-    import Button, { Label } from "@smui/button";
-    import {
-        ObjectArray,
-        ColumnDefinition,
-        type SelectedRoot,
-        MoveDirection,
-        moveSelected,
-    } from "$lib/utils/object-array";
+	function getCellDisplayType(column: ColumnDefinition): DisplayType {
+		const propertyName = column.getKey().join(".");
+		return displayTypes[propertyName] ?? DisplayType.DEFAULT;
+	}
 
-    import DataTable, { Head, Body, Row, Cell } from "@smui/data-table";
-    import IconButton from "@smui/icon-button";
-    import Short from "./Short.svelte";
-    import ActionMenu from "./ActionMenu.svelte";
-    import type { Component, Snippet } from "svelte";
-    // TODO key must string array like path?
-    let {
-        columnView = $bindable({} as { [key: string]: Component<any> }),
-        items,
-        displayTypes = $bindable({} as DisplayTypes),
-        selectedColumns = $bindable({ selected: [] } as SelectedRoot),
-        tableOperation,
-        paginate
-    }: {
-        columnView?: { [key: string]: Component<any> };
-        items: Record<string, any>[];
-        displayTypes?: DisplayTypes;
-        selectedColumns?: SelectedRoot;
-        tableOperation?: Snippet;
-        paginate?: Snippet;
-    } = $props();
-    let objectArray = $derived(new ObjectArray(items));
-    $effect(() => {
-        if (
-            !selectedColumns.selected ||
-            selectedColumns.selected.length === 0
-        ) {
-            selectedColumns = objectArray.initialSelectedColumns;
-        }
-    });
-    let selectedColumnDefinition = $derived(
-        objectArray.getSelectedColumnDefinition(selectedColumns)
-    );
-    let headers = $derived(convertToDataTableHeaders(objectArray, selectedColumns));
-    let hidedColumns = $derived(
-        objectArray
-            .getFlattenDefinitons()
-            .filter((e) => !e.isShowed(selectedColumns))
-            .filter(
-                (e) =>
-                    !e.parentColumn ||
-                    e.parentColumn?.isShowed(selectedColumns),
-            )
-    );
-    function getCellDisplayType(column: ColumnDefinition): DisplayType {
-        const propertyName = column.getKey().join(".");
-        return displayTypes[propertyName] ?? DisplayType.DEFAULT;
-    }
-    function getCellValue(value: any, column: ColumnDefinition) {
-        let ret = value;
-        for (let prop of column.getKey()) {
-            if (!ret[prop]) {
-                return;
-            } else {
-                ret = ret[prop];
-            }
-        }
-        if (getCellDisplayType(column) == DisplayType.TIMESTAMP) {
-            try {
-                ret = dayjs(ret).toISOString();
-            } catch (e) {
-                console.error(e);
-                ret = "timestamp format error " + ret;
-            }
-        }
-        return ret;
-    }
-    function deselect(header: DataTableHeaderColumn) {
-        selectedColumns = objectArray.deselect(
-            selectedColumns,
-            header.definition!.getKey(),
-        );
-    }
-    function changeDataType(
-        header: DataTableHeaderColumn,
-        displayType: DisplayType,
-    ) {
-        const propertyName = header.definition!.getKey().join(".");
+	function getCellValue(value: any, column: ColumnDefinition) {
+		let ret = value;
+		for (const prop of column.getKey()) {
+			if (ret === null || ret === undefined || !(prop in ret)) {
+				return undefined;
+			}
+			ret = ret[prop];
+		}
+		if (ret !== undefined && ret !== null && getCellDisplayType(column) === DisplayType.TIMESTAMP) {
+			try {
+				ret = dayjs(ret).toISOString();
+			} catch (e) {
+				console.error(e);
+				ret = "timestamp format error " + ret;
+			}
+		}
+		return ret;
+	}
 
-        if (displayType !== DisplayType.DEFAULT) {
-            displayTypes = { ...displayTypes, [propertyName]: displayType };
-        } else {
-            displayTypes = Object.entries(displayTypes)
-                .filter(([prop]) => prop !== propertyName)
-                .reduce((prev, [prop, value]) => {
-                    return { ...prev, [prop]: value };
-                }, {});
-        }
-    }
-    function move(header: DataTableHeaderColumn, direction: MoveDirection) {
-        const key = header.definition!.getKey();
-        selectedColumns = moveSelected(selectedColumns, key, direction);
-    }
-    function expandShrink(header: DataTableHeaderColumn) {
-        if (header.definition?.isExpanded(selectedColumns)) {
-            selectedColumns = objectArray.expand(
-                selectedColumns,
-                header.definition!.getKey(),
-            );
-        } else {
-            selectedColumns = objectArray.shrink(
-                selectedColumns,
-                header.definition!.getKey(),
-            );
-        }
-    }
+	function deselect(header: DataTableHeaderColumn) {
+		selectedColumns = objectArray.deselect(
+			selectedColumns,
+			header.definition!.getKey(),
+		);
+	}
 
-    function selectHidedItem(column: ColumnDefinition) {
-        selectedColumns = objectArray.select(selectedColumns, column.getKey());
-    }
-    let menu = $state<Menu | null>(null);
+	function changeDataType(
+		header: DataTableHeaderColumn,
+		displayType: DisplayType,
+	) {
+		const propertyName = header.definition!.getKey().join(".");
+		if (displayType !== DisplayType.DEFAULT) {
+			displayTypes = { ...displayTypes, [propertyName]: displayType };
+		} else {
+			displayTypes = Object.entries(displayTypes)
+				.filter(([prop]) => prop !== propertyName)
+				.reduce((prev, [prop, val]) => ({ ...prev, [prop]: val }), {});
+		}
+	}
+
+	function move(header: DataTableHeaderColumn, direction: MoveDirection) {
+		const key = header.definition!.getKey();
+		selectedColumns = moveSelected(selectedColumns, key, direction);
+	}
+
+	function expandShrink(header: DataTableHeaderColumn) {
+		if (header.definition?.isExpanded(selectedColumns)) {
+			selectedColumns = objectArray.expand(
+				selectedColumns,
+				header.definition!.getKey(),
+			);
+		} else {
+			selectedColumns = objectArray.shrink(
+				selectedColumns,
+				header.definition!.getKey(),
+			);
+		}
+	}
+
+	function selectHiddenItem(column: ColumnDefinition) {
+		selectedColumns = objectArray.select(selectedColumns, column.getKey());
+	}
+
+	function formatDisplayTypeLabel(dataType: DisplayType): string {
+		if (dataType === DisplayType.LONG_STING) return "Long text";
+		if (dataType === DisplayType.TIMESTAMP) return "Timestamp";
+		return "Default";
+	}
 </script>
 
-<div style="display:flex;justify-content: space-between; ">
-    {#if tableOperation}
-        {@render tableOperation()}
-    {/if}
-    {#if hidedColumns.length > 0}
-        <span style="min-width:180px">
-            <Button onclick={() => menu?.setOpen(true)}>
-                <Label>Show hided column</Label>
-            </Button>
-            <Menu bind:this={menu}>
-                <List>
-                    {#each hidedColumns as column, index (index)}
-                        <Item onSMUIAction={() => selectHidedItem(column)}>
-                            {column.getKey().join(".")}
-                        </Item>
-                    {/each}
-                </List>
-            </Menu>
-        </span>
-    {/if}
+<div class="flex flex-col gap-2.5">
+	{#if tableOperation || hiddenColumns.length > 0}
+		<div class="flex flex-wrap items-center justify-between gap-2">
+			<div class="flex flex-1 flex-wrap items-center gap-2 min-w-0">
+				{#if tableOperation}
+					{@render tableOperation()}
+				{/if}
+			</div>
+
+			{#if hiddenColumns.length > 0}
+				<DropdownMenu>
+					<DropdownMenuTrigger>
+						{#snippet child({ props })}
+							<Button
+								variant="outline"
+								size="sm"
+								class="h-8 gap-1.5 text-xs shrink-0"
+								{...props}
+							>
+								<Columns3 class="size-3.5" />
+								<span>Hidden ({hiddenColumns.length})</span>
+							</Button>
+						{/snippet}
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" class="w-56">
+						<DropdownMenuLabel>Restore hidden column</DropdownMenuLabel>
+						<DropdownMenuSeparator />
+						{#each hiddenColumns as column (column.getKey().join("."))}
+							<DropdownMenuItem onSelect={() => selectHiddenItem(column)}>
+								<span class="font-mono text-xs truncate">{column.getKey().join(".")}</span>
+							</DropdownMenuItem>
+						{/each}
+					</DropdownMenuContent>
+				</DropdownMenu>
+			{/if}
+		</div>
+	{/if}
+
+	<div class="w-full overflow-x-auto rounded-lg border border-border bg-card">
+		<table class="w-full border-collapse text-left text-xs">
+			<thead class="border-b border-border bg-muted/50 text-muted-foreground">
+				{#each headers as headerRow, rowIdx (rowIdx)}
+					<tr class="border-b border-border/60 last:border-b-0">
+						{#each headerRow as header, colIdx (colIdx)}
+							<th class="px-3 py-2 font-medium whitespace-nowrap align-middle">
+								{#if header.dummyFlag === false && header.definition}
+									<div class="inline-flex items-center gap-1">
+										<span class="font-mono text-[11px] font-semibold text-foreground">
+											{header.definition.name}
+										</span>
+
+										{#if header.definition.isExpandable()}
+											{@const isExpanded = header.definition.isExpanded(selectedColumns)}
+											<button
+												type="button"
+												onclick={() => expandShrink(header)}
+												title={isExpanded ? "Expand nested object" : "Collapse nested object"}
+												aria-label={isExpanded ? "Expand nested object" : "Collapse nested object"}
+												class="inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+											>
+												{#if isExpanded}
+													<UnfoldHorizontal class="size-3.5" />
+												{:else}
+													<FoldHorizontal class="size-3.5" />
+												{/if}
+											</button>
+										{/if}
+
+										{#if selectedColumns.selected.length > 1}
+											<DropdownMenu>
+												<DropdownMenuTrigger>
+													{#snippet child({ props })}
+														<button
+															type="button"
+															{...props}
+															aria-label={`Column options for ${header.definition?.name}`}
+															class="inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+														>
+															<MoreVertical class="size-3.5" />
+														</button>
+													{/snippet}
+												</DropdownMenuTrigger>
+												<DropdownMenuContent align="start" class="w-44">
+													<DropdownMenuLabel>Reorder</DropdownMenuLabel>
+													{#each Object.values(MoveDirection) as direction (direction)}
+														<DropdownMenuItem onSelect={() => move(header, direction)}>
+															{#if direction === MoveDirection.LEFT}
+																<ArrowLeft class="size-3.5 text-muted-foreground" />
+																<span>Move left</span>
+															{:else}
+																<ArrowRight class="size-3.5 text-muted-foreground" />
+																<span>Move right</span>
+															{/if}
+														</DropdownMenuItem>
+													{/each}
+													<DropdownMenuSeparator />
+													<DropdownMenuItem onSelect={() => deselect(header)}>
+														<EyeOff class="size-3.5 text-muted-foreground" />
+														<span>Hide column</span>
+													</DropdownMenuItem>
+													{#if header.parentFlag === false}
+														<DropdownMenuSeparator />
+														<DropdownMenuLabel>Display format</DropdownMenuLabel>
+														{#each Object.values(DisplayType) as dataType (dataType)}
+															<DropdownMenuItem
+																onSelect={() => changeDataType(header, dataType)}
+															>
+																<span>{formatDisplayTypeLabel(dataType)}</span>
+															</DropdownMenuItem>
+														{/each}
+													{/if}
+												</DropdownMenuContent>
+											</DropdownMenu>
+										{/if}
+									</div>
+								{/if}
+							</th>
+						{/each}
+					</tr>
+				{/each}
+			</thead>
+			<tbody class="divide-y divide-border/70">
+				{#each items as item, itemIdx (itemIdx)}
+					<tr class="transition-colors hover:bg-muted/40">
+						{#each selectedColumnDefinition as column, colIdx (colIdx)}
+							{@const displayType = getCellDisplayType(column)}
+							{@const cellVal = getCellValue(item, column)}
+							<td
+								class="px-3 py-2 align-top text-foreground {displayType === DisplayType.LONG_STING ? 'min-w-60 max-w-md whitespace-normal break-words' : 'max-w-xs whitespace-nowrap'}"
+							>
+								{#if columnView[column.name]}
+									{@const Component = columnView[column.name]}
+									<Component value={cellVal} {item} column={column.name} />
+								{:else if displayType === DisplayType.LONG_STING}
+									<Short value={cellVal} length={400} />
+								{:else}
+									<Short value={cellVal} />
+								{/if}
+							</td>
+						{/each}
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	</div>
+
+	{#if paginate}
+		{@render paginate()}
+	{/if}
 </div>
-
-<DataTable style="width: 100%;">
-    <Head>
-        {#each headers as headerRow, index (index)}
-            <Row>
-                {#each headerRow as header, index (index)}
-                    <Cell>
-                        {#if header.dummyFlag === false}
-                            {#if selectedColumns.selected.length > 1}
-                                <ActionMenu>
-                                    {#snippet content({openMenu})}
-                                        <IconButton
-                                            class="material-icons"
-                                            onclick={openMenu}
-                                        >
-                                            menu
-                                        </IconButton>
-                                    {/snippet}
-                                    <List>
-                                        {#each Object.values(MoveDirection) as direction, index (index)}
-                                            <Item
-                                                onSMUIAction={() =>
-                                                    move(header, direction)}
-                                            >
-                                                {direction.toLocaleLowerCase()}
-                                            </Item>
-                                        {/each}
-                                        <Separator />
-                                        <Item
-                                            onSMUIAction={() =>
-                                                deselect(header)}
-                                        >
-                                            delete
-                                        </Item>
-                                        {#if header.parentFlag === false}
-                                            <Separator />
-                                            {#each Object.values(DisplayType) as dataType, index (index)}
-                                                <Item
-                                                    onSMUIAction={() =>
-                                                        changeDataType(
-                                                            header,
-                                                            dataType,
-                                                        )}
-                                                >
-                                                    change to {dataType.toLocaleLowerCase()}
-                                                </Item>
-                                            {/each}
-                                        {/if}
-                                    </List>
-                                </ActionMenu>
-                            {/if}
-                            {header.definition?.name}
-                            {#if header.definition?.isExpandable()}
-                                <IconButton
-                                    class="material-icons"
-                                    onclick={() => expandShrink(header)}
-                                    >{header.definition?.isExpanded(
-                                        selectedColumns,
-                                    )
-                                        ? "expand"
-                                        : "unfold_less"}
-                                </IconButton>
-                            {/if}
-                        {/if}
-                    </Cell>
-                {/each}
-            </Row>
-        {/each}
-    </Head>
-    <Body>
-        {#each items as item, index (index)}
-            <Row>
-                {#each selectedColumnDefinition as column, index (index)}
-                    <Cell
-                        class={"datacell-" +
-                            column.columnType.toLocaleLowerCase()}
-                    >
-                        {#if columnView[column.name]}
-                            {@const Component = columnView[column.name]}
-                            <Component
-                                value={getCellValue(item, column)}
-                                {item}
-                                column={column.name}
-                            />
-                        {:else if getCellDisplayType(column) == DisplayType.LONG_STING}
-                            <Short
-                                value={getCellValue(item, column)}
-                                length={400}
-                            ></Short>
-                        {:else}
-                            <Short value={getCellValue(item, column)}></Short>
-                        {/if}
-                    </Cell>
-                {/each}
-            </Row>
-        {/each}
-    </Body>
-</DataTable>
-{#if paginate}
-    {@render paginate()}
-{/if}
-
-<style>
-    :global(.datacell-long_sting) {
-        width: inherit !important;
-        overflow-wrap: break-word;
-        word-wrap: break-word;
-        white-space: normal;
-    }
-    :global(.mdc-data-table__cell, .mdc-data-table__header-cell) {
-        width: initial;
-    }
-</style>

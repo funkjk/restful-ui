@@ -1,4 +1,5 @@
 import { sveltekit } from '@sveltejs/kit/vite';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, loadEnv } from 'vite';
 import { nodePolyfills } from 'vite-plugin-node-polyfills'
 
@@ -22,7 +23,7 @@ export default defineConfig(({ mode }) => {
 	const nodeEnv = process.env.NODE_ENV || env.NODE_ENV || 'production';
 
 	return {
-		plugins: [sveltekit(), nodePolyfills({
+		plugins: [tailwindcss(), sveltekit(), nodePolyfills({
 			// クライアントサイドのみでポリフィルを有効化
 			// サーバーサイドではcryptoとbufferのpolyfillを除外（Node.jsのネイティブ実装を使用）
 			exclude: ['crypto', 'buffer', 'fs'],

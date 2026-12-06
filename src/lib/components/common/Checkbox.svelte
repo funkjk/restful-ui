@@ -1,14 +1,15 @@
 <script lang="ts">
-    import Checkbox from "@smui/checkbox";
-    let {
+	import { Checkbox as UiCheckbox } from "$lib/components/ui/checkbox";
+
+	let {
 		checked = $bindable(false),
-		label = ""
+		label = "",
+		disabled = false,
 	}: {
 		checked?: boolean;
 		label?: string;
+		disabled?: boolean;
 	} = $props();
 </script>
-<div style="display:flex;">
-    <Checkbox bind:checked></Checkbox>
-    <span style="margin:auto 0;">{label}</span>
-</div>
+
+<UiCheckbox bind:checked {label} {disabled} />

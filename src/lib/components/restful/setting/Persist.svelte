@@ -1,26 +1,27 @@
 <script lang="ts">
+	import { get } from "svelte/store";
+	import { Copy, Download, Home, Trash2 } from "@lucide/svelte";
+	import { goto } from "$app/navigation";
 	import {
 		RuningMode,
 		type ConfigLoaderComponentConfig,
 		type RestfulComponentConfig,
 	} from "$lib/restful/RestfulInterfaces";
-
-	import Card, { Content, Actions } from "@smui/card";
 	import { notifyMessage } from "$lib/stores/ui";
 	import { PAGE } from "$lib/utils/utils";
-	import Button, { Label } from "@smui/button";
-	import Textfield from "@smui/textfield";
-	import { get } from "svelte/store";
 	import GeneralJsonCard from "$lib/components/common/GeneralJsonCard.svelte";
-	import IconButton from "@smui/icon-button";
-	import { goto } from "$app/navigation";
 	import { getAppBasePath, withAppBase } from "$lib/utils/app-base";
 	import type { ServerConfig } from "$lib/restful/config-server/ServerSupport";
 	import type { RequestSettings } from "$lib/types/request-config";
 	import { toPersistedRequestSettings } from "$lib/types/request-config";
 	import { PASTED_SPEC_LABEL } from "$lib/restful/specSource";
+	import { Button } from "$lib/components/ui/button";
+	import { Input } from "$lib/components/ui/input";
+	import { Badge } from "$lib/components/ui/badge";
+	import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "$lib/components/ui/card";
 
 	let { config }: { config: RestfulComponentConfig } = $props();
+
 	let serverName = $state("");
 	let openApiUrl = $state("");
 	let openApiDocumentLabel = $state("");
@@ -29,33 +30,34 @@
 	let timeout = $state(10000);
 	let maxRetries = $state(3);
 
-	if (config.runningMode === RuningMode.LOAD_CONFIG) {
-		const loaderConfig = config as ConfigLoaderComponentConfig;
-		serverName = loaderConfig.config.serverName;
-		openApiUrl = loaderConfig.config.openApiUrl ?? "";
-		openApiDocumentRaw = loaderConfig.config.openApiDocumentRaw ?? "";
-		openApiDocumentLabel =
-			loaderConfig.config.openApiDocumentLabel ?? PASTED_SPEC_LABEL;
-		serverVersion = loaderConfig.config.serverVersion;
-		timeout = loaderConfig.config.timeout;
-		maxRetries = loaderConfig.config.maxRetries;
-	} else {
-		openApiUrl = config.documentUrl ?? "";
-		openApiDocumentRaw = config.documentRaw ?? "";
-		openApiDocumentLabel = config.documentLabel ?? PASTED_SPEC_LABEL;
-	}
+	$effect(() => {
+		if (config.runningMode === RuningMode.LOAD_CONFIG) {
+			const loaderConfig = config as ConfigLoaderComponentConfig;
+			serverName = loaderConfig.config.serverName;
+			openApiUrl = loaderConfig.config.openApiUrl ?? "";
+			openApiDocumentRaw = loaderConfig.config.openApiDocumentRaw ?? "";
+			openApiDocumentLabel =
+				loaderConfig.config.openApiDocumentLabel ?? PASTED_SPEC_LABEL;
+			serverVersion = loaderConfig.config.serverVersion;
+			timeout = loaderConfig.config.timeout;
+			maxRetries = loaderConfig.config.maxRetries;
+		} else {
+			openApiUrl = config.documentUrl ?? "";
+			openApiDocumentRaw = config.documentRaw ?? "";
+			openApiDocumentLabel = config.documentLabel ?? PASTED_SPEC_LABEL;
+		}
+	});
 
 	const usingInlineDocument = $derived(
 		Boolean(openApiDocumentRaw.trim()) && !openApiUrl.trim(),
 	);
-
-	const serverCofig = $derived(buildServerConfig());
 
 	function buildServerConfig(): ServerConfig {
 		const requestSettings = toPersistedRequestSettings(
 			get(config.storage.requestSetting) as RequestSettings,
 		);
 		const linkMappings = get(config.storage.linkMappings);
+		const favorites = get(config.storage.favorites);
 		if (usingInlineDocument) {
 			return {
 				openApiDocumentRaw,
@@ -68,6 +70,7 @@
 				maxRetries,
 				requestSettings,
 				linkMappings,
+				favorites,
 			};
 		}
 		return {
@@ -79,8 +82,11 @@
 			maxRetries,
 			requestSettings,
 			linkMappings,
+			favorites,
 		};
 	}
+
+	const serverConfigPreview = $derived(buildServerConfig());
 
 	async function save() {
 		const request = buildServerConfig();
@@ -89,15 +95,14 @@
 			body: JSON.stringify(request),
 		});
 		if (response.ok) {
-			notifyMessage.notify("Save");
+			notifyMessage.notify("Saved configuration");
 			const data = await response.json();
 			await goto(`/cid/${data.configurationId}/#?*page=setting`);
 			window.location.reload();
 		} else {
 			const errorBody = await response.json().catch(() => null);
 			notifyMessage.notify(
-				"Save failed: " +
-					(errorBody?.error || response.statusText),
+				"Save failed: " + (errorBody?.error || response.statusText),
 			);
 		}
 	}
@@ -113,7 +118,7 @@
 			},
 		);
 		if (response.ok) {
-			notifyMessage.notify("Update");
+			notifyMessage.notify("Updated configuration");
 			const updatedConfigResponse = await fetch(
 				"/api/configs/" + loaderConfig.configurationId,
 			);
@@ -122,23 +127,18 @@
 				if (updatedConfig.config) {
 					serverName = updatedConfig.config.serverName ?? serverName;
 					openApiUrl = updatedConfig.config.openApiUrl ?? "";
-					openApiDocumentRaw =
-						updatedConfig.config.openApiDocumentRaw ?? "";
+					openApiDocumentRaw = updatedConfig.config.openApiDocumentRaw ?? "";
 					openApiDocumentLabel =
-						updatedConfig.config.openApiDocumentLabel ??
-						PASTED_SPEC_LABEL;
-					serverVersion =
-						updatedConfig.config.serverVersion ?? serverVersion;
+						updatedConfig.config.openApiDocumentLabel ?? PASTED_SPEC_LABEL;
+					serverVersion = updatedConfig.config.serverVersion ?? serverVersion;
 					timeout = updatedConfig.config.timeout ?? timeout;
-					maxRetries =
-						updatedConfig.config.maxRetries ?? maxRetries;
+					maxRetries = updatedConfig.config.maxRetries ?? maxRetries;
 				}
 			}
 		} else {
 			const errorBody = await response.json().catch(() => null);
 			notifyMessage.notify(
-				"Update failed: " +
-					(errorBody?.error || response.statusText),
+				"Update failed: " + (errorBody?.error || response.statusText),
 			);
 		}
 	}
@@ -155,33 +155,29 @@
 		const loaderConfig = config as ConfigLoaderComponentConfig;
 		const response = await fetch(
 			"/api/configs/" + loaderConfig.configurationId,
-			{
-				method: "DELETE",
-			},
+			{ method: "DELETE" },
 		);
 		if (response.ok) {
-			notifyMessage.notify("Delete");
+			notifyMessage.notify("Deleted configuration");
 			const link = config.linkSupport.createLink({
 				page: PAGE.TOP,
 				basePath: getAppBasePath(),
 			});
 			goto(link);
 		} else {
-			notifyMessage.notify("Delete failed" + response.statusText);
+			notifyMessage.notify("Delete failed: " + response.statusText);
 		}
 	}
 
-	async function copy() {
+	async function copyConfig() {
 		const loaderConfig = config as ConfigLoaderComponentConfig;
 		const response = await fetch("/api/configs/copy", {
 			method: "POST",
-			headers: {
-				"Content-Type": "application/x-www-form-urlencoded",
-			},
+			headers: { "Content-Type": "application/x-www-form-urlencoded" },
 			body: "configurationId=" + loaderConfig.configurationId,
 		});
 		if (response.ok) {
-			notifyMessage.notify("Copy");
+			notifyMessage.notify("Copied configuration");
 			const data = await response.json();
 			const link = config.linkSupport.createLink({
 				page: PAGE.SETTING,
@@ -189,12 +185,12 @@
 			});
 			window.location.href = link;
 		} else {
-			notifyMessage.notify("Copy failed" + response.statusText);
+			notifyMessage.notify("Copy failed: " + response.statusText);
 		}
 	}
 
-	async function downloadFile() {
-		const content = JSON.stringify(serverCofig);
+	function downloadFile() {
+		const content = JSON.stringify(serverConfigPreview, null, 2);
 		const blob = new Blob([content], { type: "application/json" });
 		const url = URL.createObjectURL(blob);
 
@@ -208,69 +204,90 @@
 		a.download = fileName;
 		a.href = url;
 		a.click();
+		URL.revokeObjectURL(url);
 	}
 </script>
 
-<h3>Persist</h3>
-
-{#if config.runningMode === RuningMode.LOAD_CONFIG}
-	<h4>
-		ID: <span class="configuration-id"
-			>{(config as ConfigLoaderComponentConfig).configurationId}</span
-		>
-	</h4>
-{/if}
-
-<Card>
-	<Content>
-		<h4>Server Name</h4>
-		<Textfield bind:value={serverName} label="value" style="width:100%;"
-		></Textfield>
-		{#if usingInlineDocument}
-			<h4>OpenAPI Document</h4>
-			<p>{openApiDocumentLabel || PASTED_SPEC_LABEL}</p>
-			<p style="color: #666; font-size: 0.9em;">
-				Inline document is stored with this configuration.
-			</p>
-		{:else}
-			<h4>Open API URL</h4>
-			<Textfield bind:value={openApiUrl} label="value" style="width:100%;"
-			></Textfield>
-		{/if}
-	</Content>
-	<Actions>
-		{#if config.runningMode === RuningMode.LOAD_CONFIG}
-			<Button onclick={update}>
-				<Label>Update</Label>
-			</Button>
-		{:else if config.runningMode === RuningMode.SESSION_STORAGE}
-			<Button onclick={save}>
-				<Label>Save</Label>
-			</Button>
-		{/if}
-	</Actions>
-</Card>
-
-<h3>
-	Download file <IconButton class="material-icons" onclick={downloadFile}
-		>download</IconButton
-	>
-</h3>
-<GeneralJsonCard data={serverCofig} title="Server Config"></GeneralJsonCard>
-
-{#if config.runningMode === RuningMode.LOAD_CONFIG}
-	<h3>Other actions</h3>
+<div class="flex flex-col gap-4">
 	<Card>
-		<Actions>
-			<Button onclick={copy}>
-				<Label>Copy</Label>
+		<CardHeader>
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<CardTitle>Persist Configuration</CardTitle>
+				{#if config.runningMode === RuningMode.LOAD_CONFIG}
+					<Badge variant="outline" class="font-mono text-xs configuration-id">
+						{(config as ConfigLoaderComponentConfig).configurationId}
+					</Badge>
+				{/if}
+			</div>
+			<CardDescription>
+				Save OpenAPI source, request settings, custom links, and favorites to the server ConfigStore.
+			</CardDescription>
+		</CardHeader>
+
+		<CardContent class="flex flex-col gap-3">
+			<div class="flex flex-col gap-1">
+				<label for="persist-server-name" class="text-xs font-medium text-foreground">
+					Server Name
+				</label>
+				<Input id="persist-server-name" bind:value={serverName} placeholder="My API Workspace" />
+			</div>
+
+			{#if usingInlineDocument}
+				<div class="rounded-md border border-border bg-muted/40 p-3 text-xs">
+					<div class="font-medium text-foreground">
+						Inline Document: {openApiDocumentLabel || PASTED_SPEC_LABEL}
+					</div>
+					<p class="mt-1 mb-0 text-muted-foreground">
+						Inline document is stored with this configuration.
+					</p>
+				</div>
+			{:else}
+				<div class="flex flex-col gap-1">
+					<label for="persist-openapi-url" class="text-xs font-medium text-foreground">
+						OpenAPI URL
+					</label>
+					<Input id="persist-openapi-url" bind:value={openApiUrl} class="font-mono text-xs" />
+				</div>
+			{/if}
+		</CardContent>
+
+		<CardFooter class="justify-between flex-wrap">
+			<Button variant="outline" size="sm" onclick={downloadFile}>
+				<Download class="size-3.5" />
+				<span>Download JSON</span>
 			</Button>
-			<Button onclick={deleteServer}>
-				<Label>Delete</Label>
-			</Button>
-			<Button onclick={gotoTop}>
-				<Label>GoTo Top</Label>
-			</Button>
-		</Actions>
+
+			<div class="flex items-center gap-2">
+				{#if config.runningMode === RuningMode.LOAD_CONFIG}
+					<Button onclick={update}>Update</Button>
+				{:else if config.runningMode === RuningMode.SESSION_STORAGE}
+					<Button onclick={save}>Save</Button>
+				{/if}
+			</div>
+		</CardFooter>
 	</Card>
-{/if}
+
+	<GeneralJsonCard data={serverConfigPreview} title="Server Config JSON" />
+
+	{#if config.runningMode === RuningMode.LOAD_CONFIG}
+		<Card>
+			<CardHeader class="pb-2">
+				<CardTitle>Workspace Actions</CardTitle>
+			</CardHeader>
+			<CardFooter class="flex-wrap justify-start pt-2">
+				<Button variant="outline" size="sm" onclick={copyConfig}>
+					<Copy class="size-3.5" />
+					<span>Duplicate</span>
+				</Button>
+				<Button variant="outline" size="sm" onclick={gotoTop}>
+					<Home class="size-3.5" />
+					<span>Back to Start</span>
+				</Button>
+				<Button variant="destructive" size="sm" onclick={deleteServer}>
+					<Trash2 class="size-3.5" />
+					<span>Delete</span>
+				</Button>
+			</CardFooter>
+		</Card>
+	{/if}
+</div>

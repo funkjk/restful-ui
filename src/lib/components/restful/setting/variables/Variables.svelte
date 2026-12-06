@@ -1,25 +1,33 @@
 <script lang="ts">
-	import type { RestfulComponentConfig } from "$lib/restful/RestfulInterfaces";
-	import { notifyMessage } from "$lib/stores/ui";
-	import Button from "@smui/button";
-	import Checkbox from "$lib/components/common/Checkbox.svelte";
-	import Textfield from "@smui/textfield";
 	import { onMount } from "svelte";
 	import { get } from "svelte/store";
+	import { Plus, Trash2 } from "@lucide/svelte";
+	import type { RestfulComponentConfig } from "$lib/restful/RestfulInterfaces";
+	import { notifyMessage } from "$lib/stores/ui";
+	import { Button } from "$lib/components/ui/button";
+	import { Input } from "$lib/components/ui/input";
+	import { Checkbox } from "$lib/components/ui/checkbox";
+	import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "$lib/components/ui/card";
 
 	let { config }: { config: RestfulComponentConfig } = $props();
 
-	let entries: {
-		name: string;
-		expression: string;
-		persist: boolean;
-	}[] = $state([]);
+	let entries = $state<
+		{
+			name: string;
+			expression: string;
+			persist: boolean;
+		}[]
+	>([]);
 
 	function addEntry() {
-		entries = [
-			...entries,
-			{ name: "", expression: "", persist: true },
-		];
+		entries = [...entries, { name: "", expression: "", persist: true }];
+	}
+
+	function removeEntry(index: number) {
+		entries = entries.filter((_, i) => i !== index);
+		if (entries.length === 0) {
+			addEntry();
+		}
 	}
 
 	onMount(() => {
@@ -31,8 +39,7 @@
 				persist: e.persist !== false,
 			}));
 		} else {
-			entries = [];
-			addEntry();
+			entries = [{ name: "", expression: "", persist: true }];
 		}
 	});
 
@@ -49,68 +56,70 @@
 			...current,
 			variables: filtered.length > 0 ? { entries: filtered } : undefined,
 		});
-		notifyMessage.notify("Save");
+		notifyMessage.notify("Saved variables");
 	}
 
 	function clear() {
-		entries = [];
-		addEntry();
+		entries = [{ name: "", expression: "", persist: true }];
 		const current = get(config.storage.requestSetting);
 		config.storage.requestSetting.set({
 			...current,
 			variables: undefined,
 		});
-		notifyMessage.notify("Cleared");
+		notifyMessage.notify("Cleared variables");
 	}
 </script>
 
-<h3>Variables</h3>
-	<p class="hint">
-		Each row is a CEL expression evaluated on every request. Use
-		<code>{'${name}'}</code> in Request Headers and additional Query Parameters.
-		Uncheck Persist to keep a value in session only (excluded from ConfigStore Persist).
-	</p>
-	<p class="hint">
-		Functions: <code>timestamp()</code>, <code>timestamp_s()</code>,
-		<code>uuid()</code>, <code>hmac_sha256(msg, key)</code>, <code>base64(bytes)</code>,
-		<code>hex(bytes)</code>. Context: <code>request.method</code>,
-		<code>request.path</code>, <code>request.body</code>. Example offset:
-		<code>timestamp() + 30 * 60 * 1000</code>.
-	</p>
-{#each entries as entry, index (index)}
-	<div class="row">
-		<Textfield bind:value={entry.name} label="name" style="width:20%;" />
-		<Textfield
-			bind:value={entry.expression}
-			label="expression (CEL)"
-			style="width:45%;"
-		/>
-		<div class="persist">
-			<Checkbox bind:checked={entry.persist} label="Persist" />
+<Card>
+	<CardHeader>
+		<CardTitle>Variables (CEL)</CardTitle>
+		<CardDescription>
+			Evaluated on every request and available as <code class="font-mono">{"${name}"}</code> in headers and query parameters. Uncheck Persist to keep a value session-only.
+		</CardDescription>
+	</CardHeader>
+	<CardContent class="flex flex-col gap-4">
+		<div class="rounded-md border border-border bg-muted/40 p-3 text-xs text-muted-foreground space-y-1">
+			<div>
+				<span class="font-medium text-foreground">Functions:</span>
+				<code class="font-mono">timestamp()</code>, <code class="font-mono">timestamp_s()</code>,
+				<code class="font-mono">uuid()</code>, <code class="font-mono">hmac_sha256(msg, key)</code>,
+				<code class="font-mono">base64(bytes)</code>, <code class="font-mono">hex(bytes)</code>
+			</div>
+			<div>
+				<span class="font-medium text-foreground">Context:</span>
+				<code class="font-mono">request.method</code>, <code class="font-mono">request.path</code>,
+				<code class="font-mono">request.body</code>
+			</div>
 		</div>
-	</div>
-{/each}
-<Button onclick={addEntry}>Add</Button>
-<Button onclick={save}>Save</Button>
-<Button onclick={clear}>Clear</Button>
 
-<style>
-	.hint {
-		opacity: 0.85;
-		max-width: 48rem;
-		margin: 0.5rem 0;
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-		margin: 0.5rem 0;
-	}
-	.persist {
-		min-width: 6rem;
-	}
-	code {
-		font-size: 0.9em;
-	}
-</style>
+		<div class="flex flex-col gap-2.5">
+			{#each entries as entry, index (index)}
+				<div class="grid grid-cols-1 gap-2 rounded-md border border-border/70 bg-background/40 p-2.5 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto_auto] sm:items-center">
+					<Input bind:value={entry.name} placeholder="Variable name" class="font-mono text-xs" />
+					<Input bind:value={entry.expression} placeholder="CEL expression" class="font-mono text-xs" />
+					<Checkbox bind:checked={entry.persist} label="Persist" class="text-xs" />
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						onclick={() => removeEntry(index)}
+						aria-label="Remove variable row"
+						class="justify-self-end text-muted-foreground hover:text-destructive"
+					>
+						<Trash2 class="size-4" />
+					</Button>
+				</div>
+			{/each}
+		</div>
+
+		<div>
+			<Button variant="outline" size="sm" onclick={addEntry}>
+				<Plus class="size-3.5" />
+				<span>Add variable</span>
+			</Button>
+		</div>
+	</CardContent>
+	<CardFooter class="justify-end">
+		<Button variant="outline" onclick={clear}>Clear</Button>
+		<Button onclick={save}>Save</Button>
+	</CardFooter>
+</Card>

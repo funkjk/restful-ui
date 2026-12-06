@@ -1,3 +1,4 @@
+import type { FavoriteItem } from "$lib/types/favorite";
 import type { LinkMapping } from "$lib/types/link-mapping";
 import type { RequestSettings } from "$lib/types/request-config";
 import type { Writable } from "svelte/store";
@@ -31,6 +32,8 @@ export interface RestfulComponentConfig {
     documentLabel?: string;
     /** Apply edited inline OpenAPI text (Paste/File sources only). */
     applyInlineDocument?: (text: string, label: string) => void | Promise<void>;
+    /** Optional handler to clear/switch the active OpenAPI spec (used in TopBar). */
+    onChangeSpec?: () => void;
     storage: {
         responses: any;
         parameterHistories: any;
@@ -40,6 +43,7 @@ export interface RestfulComponentConfig {
         selectedTableKeys: any;
         requestSetting: Writable<RequestSettings>;
         linkMappings: Writable<LinkMapping[]>;
+        favorites: Writable<FavoriteItem[]>;
     }
     additionalPlugins: RestfulPlugin[];
     displaySupport: RestfulDisplaySupport;

@@ -1,11 +1,12 @@
 <script lang="ts">
-	import Textfield from "@smui/textfield";
-	import Button, { Label } from "@smui/button";
+	import { ArrowRight } from "@lucide/svelte";
 	import {
 		createRawSpecSource,
 		isSpecSourceError,
 		PASTED_SPEC_LABEL,
 	} from "$lib/restful/specSource";
+	import { Button } from "$lib/components/ui/button";
+	import { Textarea } from "$lib/components/ui/textarea";
 
 	let {
 		onSet,
@@ -27,20 +28,33 @@
 	}
 </script>
 
-<div style="margin-top: 16px;">
-	<Textfield
-		textarea
-		bind:value={text}
-		label="OpenAPI spec (JSON or YAML)"
-		style="width: 100%;"
-		input$rows={16}
-	/>
+<div class="flex flex-col gap-3 pt-2">
+	<div class="flex flex-col gap-1.5">
+		<label for="paste-spec-textarea" class="text-xs font-medium text-foreground">
+			OpenAPI specification (JSON or YAML)
+		</label>
+		<Textarea
+			id="paste-spec-textarea"
+			bind:value={text}
+			rows={12}
+			placeholder="openapi: 3.0.3&#10;info:&#10;  title: My API"
+			class="font-mono text-xs"
+		/>
+	</div>
+
 	{#if error}
-		<div style="color: #b00020; margin-top: 8px;">{error}</div>
+		<p class="m-0 text-xs text-destructive">{error}</p>
 	{/if}
-	<div style="margin-top: 12px; display: flex; justify-content: flex-end;">
-		<Button onclick={handleSet}>
-			<Label>set</Label>
+
+	<div class="flex justify-end">
+		<Button
+			onclick={handleSet}
+			disabled={!text.trim()}
+			class="w-full sm:w-auto"
+			data-testid="load-paste-spec-button"
+		>
+			<span>Open Explorer</span>
+			<ArrowRight class="size-4" />
 		</Button>
 	</div>
 </div>

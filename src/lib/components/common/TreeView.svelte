@@ -1,84 +1,88 @@
 <script module lang="ts">
-    const _expansionState = {} as any;
-    export interface TreeObject {
-        label: string;
-        children: TreeObject[];
-        [key: string]: any; // Allow additional properties like targetApi
-    }
+	export interface TreeObject {
+		label: string;
+		children: TreeObject[];
+		[key: string]: any;
+	}
 </script>
 
 <script lang="ts">
-    let {
+	import type { Snippet } from "svelte";
+	import { ChevronRight } from "@lucide/svelte";
+	import TreeView from "./TreeView.svelte";
+
+	let {
 		tree,
 		selectTree,
 		treePath: treePathProp,
-		content
+		forceExpand = false,
+		content,
 	}: {
 		tree: TreeObject;
 		selectTree: string[];
 		treePath?: string[];
-		content?: import("svelte").Snippet<[{ tree: TreeObject }]>;
+		forceExpand?: boolean;
+		content?: Snippet<[{ tree: TreeObject }]>;
 	} = $props();
+
 	let treePath = $derived(treePathProp ?? [tree.label]);
-    let label = $derived(tree.label);
-    let children = $derived(tree.children);
-    let isSelectedTree = $derived(treePath.every((e,idx) => selectTree[idx] == e));
+	let label = $derived(tree.label);
+	let children = $derived(tree.children);
+	let isSelectedTree = $derived(
+		treePath.every((segment, idx) => selectTree[idx] === segment),
+	);
+	let hasChildren = $derived(Boolean(children && children.length > 0));
+	let manualExpanded = $state<boolean | null>(null);
 
-    let expanded = $derived(Boolean(_expansionState[label] || isSelectedTree));
-    const toggleExpansion = () => {
-        expanded = _expansionState[label] = !expanded;
-    };
-    let arrowDown = $derived(expanded);
+	let expanded = $derived(
+		forceExpand || (manualExpanded !== null ? manualExpanded : isSelectedTree),
+	);
+
+	function toggleExpansion() {
+		manualExpanded = !expanded;
+	}
 </script>
-<ul>
-    <li>
-        <span class={isSelectedTree? "selected": ""}>
-            {#if children && children.length > 0}
-            <span
-                role="button"
-                tabindex="0"
-                onclick={toggleExpansion}
-                onkeydown={(e) => (e.key === "Enter" || e.key === " ") && toggleExpansion()}
-            >
-                <span class="arrow" class:arrowDown>&#x25b6</span>
-                {label}
-            </span>
-        {:else}
-            <span>
-                <span class="no-arrow"></span>
-                {label}
-            </span>
-        {/if}
-            {#if content}
-                {@render content({ tree })}
-            {/if}
-        </span>
-        {#if expanded}
-            {#each children as child (child.label)}
-                <svelte:self tree={child} {selectTree} treePath={[...treePath, child.label]} {content} />
-            {/each}
-        {/if}
-    </li>
-</ul>
 
-<style>
-    ul {
-        margin: 0;
-        list-style: none;
-        padding-left: 1.2rem;
-        user-select: none;
-    }
-    .no-arrow {
-        padding-left: 1rem;
-    }
-    .arrow {
-        cursor: pointer;
-        display: inline-block;
-    }
-    .arrowDown {
-        transform: rotate(90deg);
-    }
-    .selected {
-        color: rgb(66, 66, 221);
-    }
-</style>
+<ul class="m-0 list-none select-none {treePath.length > 1 ? 'ml-2.5 border-l border-border/70 pl-2' : 'pl-0'}">
+	<li class="my-0.5">
+		<div
+			class="flex flex-wrap items-center gap-1 rounded-md px-1.5 py-1 text-xs transition-colors {isSelectedTree ? 'bg-accent/70 text-foreground font-medium' : 'text-muted-foreground hover:bg-accent/40 hover:text-foreground'}"
+		>
+			{#if hasChildren}
+				<button
+					type="button"
+					onclick={toggleExpansion}
+					aria-expanded={expanded}
+					class="inline-flex min-w-0 items-center gap-1 text-left font-mono cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+				>
+					<ChevronRight
+						class="size-3.5 shrink-0 text-muted-foreground transition-transform duration-150 {expanded ? 'rotate-90' : ''}"
+					/>
+					<span class="truncate">{label}</span>
+				</button>
+			{:else}
+				<span class="inline-flex min-w-0 items-center gap-1 pl-4 font-mono">
+					<span class="truncate">{label}</span>
+				</span>
+			{/if}
+
+			{#if content}
+				<span class="inline-flex flex-wrap items-center gap-1 ml-0.5">
+					{@render content({ tree })}
+				</span>
+			{/if}
+		</div>
+
+		{#if hasChildren && expanded}
+			{#each children as child (child.label)}
+				<TreeView
+					tree={child}
+					{selectTree}
+					treePath={[...treePath, child.label]}
+					{forceExpand}
+					{content}
+				/>
+			{/each}
+		{/if}
+	</li>
+</ul>

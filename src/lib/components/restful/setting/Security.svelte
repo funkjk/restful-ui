@@ -1,8 +1,14 @@
 <script lang="ts">
+	import { onMount } from "svelte";
+	import { get } from "svelte/store";
+	import { Check, Copy, Link2, Unlink } from "@lucide/svelte";
 	import type { OpenAPI } from "openapi-types";
 	import type { RestfulComponentConfig } from "$lib/restful/RestfulInterfaces";
 	import type { OAuth2PkceSettings, RequestSettings } from "$lib/types/request-config";
-	import { SecurityApplyPlugin, type OAuth2Status } from "$lib/restful/security/SecurityApplyPlugin";
+	import {
+		SecurityApplyPlugin,
+		type OAuth2Status,
+	} from "$lib/restful/security/SecurityApplyPlugin";
 	import {
 		findAuthorizationCodeFlows,
 		OAUTH2_CALLBACK_PATH,
@@ -13,14 +19,11 @@
 	import { notifyMessage } from "$lib/stores/ui";
 	import { withAppBase } from "$lib/utils/app-base";
 	import { isServerBuildMode } from "$lib/utils/build-mode";
-	import Checkbox from "$lib/components/common/Checkbox.svelte";
-	import SmuiCheckbox from "@smui/checkbox";
-	import Button from "@smui/button";
-	import Textfield from "@smui/textfield";
-	import Radio from "@smui/radio";
-	import FormField from "@smui/form-field";
-	import { onMount } from "svelte";
-	import { get } from "svelte/store";
+	import { Button } from "$lib/components/ui/button";
+	import { Input } from "$lib/components/ui/input";
+	import { Checkbox } from "$lib/components/ui/checkbox";
+	import { Badge } from "$lib/components/ui/badge";
+	import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "$lib/components/ui/card";
 
 	let {
 		config,
@@ -33,7 +36,10 @@
 		),
 	);
 	const flows = $derived(findAuthorizationCodeFlows(document));
-	const redirectUri = window.location.origin + withAppBase(OAUTH2_CALLBACK_PATH);
+	const redirectUri =
+		typeof window !== "undefined"
+			? window.location.origin + withAppBase(OAUTH2_CALLBACK_PATH)
+			: OAUTH2_CALLBACK_PATH;
 	const canConnect = isServerBuildMode();
 
 	let schemeName = $state("");
@@ -48,6 +54,7 @@
 	let expiresAt = $state<number | undefined>(undefined);
 	let errorMessage = $state("");
 	let busy = $state(false);
+	let redirectCopied = $state(false);
 
 	const selectedFlow = $derived(flows.find((f) => f.schemeName === schemeName));
 	const availableScopes = $derived(Object.entries(selectedFlow?.scopes ?? {}));
@@ -59,12 +66,20 @@
 
 	function applyFlowDefaults(name: string) {
 		const flow = flows.find((f) => f.schemeName === name);
-		if (!flow) {
-			return;
-		}
+		if (!flow) return;
 		authorizationUrl.value = flow.authorizationUrl;
 		tokenUrl.value = flow.tokenUrl;
 		scopes.value = scopes.value.filter((s) => s in flow.scopes);
+	}
+
+	function toggleScope(scope: string, checked: boolean) {
+		if (checked) {
+			if (!scopes.value.includes(scope)) {
+				scopes.value = [...scopes.value, scope];
+			}
+		} else {
+			scopes.value = scopes.value.filter((s) => s !== scope);
+		}
 	}
 
 	function currentScopes(): string[] {
@@ -100,13 +115,11 @@
 
 	function onSave() {
 		save();
-		notifyMessage.notify("Save");
+		notifyMessage.notify("Saved security settings");
 	}
 
 	async function connect() {
-		if (!plugin) {
-			return;
-		}
+		if (!plugin) return;
 		errorMessage = "";
 		busy = true;
 		try {
@@ -128,14 +141,21 @@
 		notifyMessage.notify("Disconnected");
 	}
 
+	async function copyRedirectUri() {
+		await navigator.clipboard.writeText(redirectUri);
+		redirectCopied = true;
+		notifyMessage.notify("Copied Redirect URI");
+		setTimeout(() => {
+			redirectCopied = false;
+		}, 1400);
+	}
+
 	async function handleCallback() {
 		const url = new URL(window.location.href);
 		const code = url.searchParams.get(OAUTH2_CODE_PARAM);
 		const state = url.searchParams.get(OAUTH2_STATE_PARAM);
 		const error = url.searchParams.get(OAUTH2_ERROR_PARAM);
-		if (!code && !error) {
-			return;
-		}
+		if (!code && !error) return;
 		busy = true;
 		try {
 			if (error) {
@@ -152,7 +172,6 @@
 			busy = false;
 			refreshStatus();
 		}
-		// Changing the URL remounts the settings page, so clean it up only after the exchange.
 		for (const name of [OAUTH2_CODE_PARAM, OAUTH2_STATE_PARAM, OAUTH2_ERROR_PARAM]) {
 			url.searchParams.delete(name);
 		}
@@ -183,128 +202,177 @@
 			applyFlowDefaults(schemeName);
 		}
 		refreshStatus();
-		handleCallback();
+		void handleCallback();
 	});
 </script>
 
-<h3>Security</h3>
-<p class="label">OAuth 2.0 Authorization Code + PKCE</p>
-<p class="hint">
-	The access token is kept in this browser session and sent as
-	<code>Authorization: Bearer</code>. An Authorization header set in the Request tab takes precedence.
-	Uncheck Persist to keep a value in session only (excluded from ConfigStore Persist).
-</p>
+<Card>
+	<CardHeader>
+		<div class="flex flex-wrap items-center justify-between gap-2">
+			<CardTitle>OAuth 2.0 Authorization Code + PKCE</CardTitle>
+			<div class="flex items-center gap-2" data-testid="oauth-status">
+				<Badge
+					variant={status === "connected" ? "default" : status === "expired" ? "destructive" : "secondary"}
+				>
+					{status === "connected" ? "Connected" : status === "expired" ? "Expired" : "Empty"}
+				</Badge>
+				{#if status === "connected" && expiresAt}
+					<span class="text-[11px] text-muted-foreground">
+						expires {new Date(expiresAt).toLocaleString()}
+					</span>
+				{/if}
+			</div>
+		</div>
+		<CardDescription>
+			The access token is kept in this browser session and sent as <code class="font-mono">Authorization: Bearer</code>.
+		</CardDescription>
+	</CardHeader>
 
-<p class="status" data-testid="oauth-status">
-	Status: {status === "connected" ? "Connected" : status === "expired" ? "Expired" : "Empty"}
-	{#if status === "connected" && expiresAt}
-		<span class="hint">(expires at {new Date(expiresAt).toLocaleString()})</span>
-	{/if}
-</p>
+	<CardContent class="flex flex-col gap-4">
+		{#if flows.length > 1}
+			<div class="flex flex-wrap gap-2">
+				{#each flows as flow (flow.schemeName)}
+					<button
+						type="button"
+						onclick={() => {
+							schemeName = flow.schemeName;
+							applyFlowDefaults(flow.schemeName);
+						}}
+						class="rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer {schemeName === flow.schemeName ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-muted/40 text-foreground hover:bg-accent'}"
+					>
+						{flow.schemeName}
+					</button>
+				{/each}
+			</div>
+		{:else if flows.length === 0}
+			<p class="m-0 text-xs text-muted-foreground">
+				No OAuth 2.0 authorization code flow found in the document. Enter the URLs manually.
+			</p>
+		{/if}
 
-{#if flows.length > 1}
-	<div class="row">
-		{#each flows as flow (flow.schemeName)}
-			<FormField>
-				<Radio
-					bind:group={schemeName}
-					value={flow.schemeName}
-					input$onchange={() => applyFlowDefaults(flow.schemeName)}
+		<div class="flex flex-col gap-3">
+			<div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
+				<div class="flex flex-col gap-1">
+					<label for="oauth-client-id" class="text-xs font-medium text-foreground">Client ID</label>
+					<Input id="oauth-client-id" bind:value={clientId.value} class="font-mono text-xs" />
+				</div>
+				<div class="pb-2">
+					<Checkbox bind:checked={clientId.persist} label="Persist" class="text-xs" />
+				</div>
+			</div>
+
+			<div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
+				<div class="flex flex-col gap-1">
+					<label for="oauth-auth-url" class="text-xs font-medium text-foreground">Authorization URL</label>
+					<Input id="oauth-auth-url" bind:value={authorizationUrl.value} class="font-mono text-xs" />
+				</div>
+				<div class="pb-2">
+					<Checkbox bind:checked={authorizationUrl.persist} label="Persist" class="text-xs" />
+				</div>
+			</div>
+
+			<div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
+				<div class="flex flex-col gap-1">
+					<label for="oauth-token-url" class="text-xs font-medium text-foreground">Token URL</label>
+					<Input id="oauth-token-url" bind:value={tokenUrl.value} class="font-mono text-xs" />
+				</div>
+				<div class="pb-2">
+					<Checkbox bind:checked={tokenUrl.persist} label="Persist" class="text-xs" />
+				</div>
+			</div>
+		</div>
+
+		<div class="flex flex-col gap-2">
+			<span class="text-xs font-medium text-foreground">Scopes</span>
+			{#if availableScopes.length > 0}
+				<div class="flex flex-wrap gap-3 rounded-md border border-border bg-background/50 p-3">
+					{#each availableScopes as [scope, description] (scope)}
+						<div title={description}>
+							<Checkbox
+								checked={scopes.value.includes(scope)}
+								onCheckedChange={(checked) => toggleScope(scope, checked)}
+								label={scope}
+								class="text-xs font-mono"
+							/>
+						</div>
+					{/each}
+				</div>
+			{:else}
+				<Input
+					bind:value={scopeText}
+					placeholder="Scopes (space separated)"
+					class="font-mono text-xs"
 				/>
-				{#snippet label()}
-					{flow.schemeName}
-				{/snippet}
-			</FormField>
-		{/each}
-	</div>
-{:else if flows.length === 0}
-	<p class="hint">No OAuth 2.0 authorization code flow found in the document. Enter the URLs manually.</p>
-{/if}
+			{/if}
+			<Checkbox bind:checked={scopes.persist} label="Persist scopes" class="text-xs" />
+		</div>
 
-<div class="row">
-	<Textfield bind:value={clientId.value} label="Client ID" style="width:60%;" />
-	<Checkbox bind:checked={clientId.persist} label="Persist" />
-</div>
-<div class="row">
-	<Textfield bind:value={authorizationUrl.value} label="Authorization URL" style="width:60%;" />
-	<Checkbox bind:checked={authorizationUrl.persist} label="Persist" />
-</div>
-<div class="row">
-	<Textfield bind:value={tokenUrl.value} label="Token URL" style="width:60%;" />
-	<Checkbox bind:checked={tokenUrl.persist} label="Persist" />
-</div>
+		<div class="flex flex-col gap-2">
+			<div class="flex flex-wrap items-center gap-4">
+				<Checkbox
+					bind:checked={offlineAccess.value}
+					label="Offline access (request refresh token)"
+					class="text-xs"
+				/>
+				<Checkbox bind:checked={offlineAccess.persist} label="Persist" class="text-xs" />
+			</div>
+			{#if offlineAccess.value}
+				<div class="pl-6">
+					<Checkbox
+						bind:checked={persistRefreshToken}
+						label="Persist refresh token"
+						class="text-xs"
+					/>
+				</div>
+			{/if}
+		</div>
 
-<h4>Scopes</h4>
-{#if availableScopes.length > 0}
-	<div class="row">
-		{#each availableScopes as [scope, description] (scope)}
-			<FormField>
-				<SmuiCheckbox bind:group={scopes.value} value={scope} />
-				{#snippet label()}
-					<span title={description}>{scope}</span>
-				{/snippet}
-			</FormField>
-		{/each}
-	</div>
-{:else}
-	<div class="row">
-		<Textfield bind:value={scopeText} label="Scopes (space separated)" style="width:60%;" />
-	</div>
-{/if}
-<div class="row">
-	<Checkbox bind:checked={scopes.persist} label="Persist scopes" />
-</div>
-<div class="row">
-	<Checkbox bind:checked={offlineAccess.value} label="Offline access (request refresh token)" />
-	<Checkbox bind:checked={offlineAccess.persist} label="Persist" />
-</div>
-{#if offlineAccess.value}
-	<div class="row">
-		<Checkbox bind:checked={persistRefreshToken} label="Persist refresh token" />
-	</div>
-{/if}
+		<div class="flex flex-col gap-1.5">
+			<span class="text-xs font-medium text-foreground">
+				Redirect URI (register this in the provider app)
+			</span>
+			<div class="flex items-center justify-between gap-2 rounded-md border border-border bg-muted/50 px-3 py-2">
+				<code class="min-w-0 flex-1 break-all font-mono text-xs text-foreground" data-testid="oauth-redirect-uri">
+					{redirectUri}
+				</code>
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					onclick={copyRedirectUri}
+					aria-label="Copy Redirect URI"
+					class="h-7 w-7 shrink-0"
+				>
+					{#if redirectCopied}
+						<Check class="size-3.5 text-emerald-600" />
+					{:else}
+						<Copy class="size-3.5" />
+					{/if}
+				</Button>
+			</div>
+			{#if !canConnect}
+				<p class="m-0 text-xs text-muted-foreground">
+					Connect requires the server build (the callback route is not available in static builds).
+				</p>
+			{/if}
+		</div>
 
-<h4>Redirect URI (register this in the provider app)</h4>
-<p><code data-testid="oauth-redirect-uri">{redirectUri}</code></p>
-{#if !canConnect}
-	<p class="hint">Connect requires the server build (the callback route is not available in static builds).</p>
-{/if}
+		{#if errorMessage}
+			<p class="m-0 text-xs text-destructive">{errorMessage}</p>
+		{/if}
+	</CardContent>
 
-{#if errorMessage}
-	<p class="error">{errorMessage}</p>
-{/if}
-
-<Button onclick={onSave}>Save</Button>
-{#if status === "connected"}
-	<Button onclick={disconnect}>Disconnect</Button>
-{:else}
-	<Button onclick={connect} disabled={!canConnect || busy || !plugin}>Connect</Button>
-{/if}
-
-<style>
-	.label {
-		font-weight: 600;
-		margin: 0.25rem 0;
-	}
-	.hint {
-		opacity: 0.85;
-		max-width: 48rem;
-		margin: 0.5rem 0;
-	}
-	.status {
-		margin: 0.75rem 0;
-	}
-	.row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.5rem;
-		margin: 0.5rem 0;
-	}
-	.error {
-		color: #b00020;
-	}
-	code {
-		font-size: 0.9em;
-	}
-</style>
+	<CardFooter class="justify-end">
+		<Button variant="outline" onclick={onSave}>Save</Button>
+		{#if status === "connected"}
+			<Button variant="destructive" onclick={disconnect}>
+				<Unlink class="size-4" />
+				<span>Disconnect</span>
+			</Button>
+		{:else}
+			<Button onclick={connect} disabled={!canConnect || busy || !plugin}>
+				<Link2 class="size-4" />
+				<span>Connect</span>
+			</Button>
+		{/if}
+	</CardFooter>
+</Card>

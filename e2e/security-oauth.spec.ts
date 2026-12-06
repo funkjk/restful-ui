@@ -51,9 +51,7 @@ test("OAuth2 PKCE connect attaches Bearer token to API calls", async ({ page }) 
 	});
 	await page.route(TOKEN_URL, (route) => {
 		const preflight = fulfillPreflight(route);
-		if (preflight) {
-			return preflight;
-		}
+		if (preflight) return preflight;
 		tokenRequestBody = new URLSearchParams(route.request().postData() ?? "");
 		return route.fulfill({
 			status: 200,
@@ -68,9 +66,7 @@ test("OAuth2 PKCE connect attaches Bearer token to API calls", async ({ page }) 
 	});
 	await page.route(API_URL, (route) => {
 		const preflight = fulfillPreflight(route);
-		if (preflight) {
-			return preflight;
-		}
+		if (preflight) return preflight;
 		apiAuthorization = route.request().headers()["authorization"];
 		return route.fulfill({
 			status: 200,
@@ -81,20 +77,20 @@ test("OAuth2 PKCE connect attaches Bearer token to API calls", async ({ page }) 
 	});
 
 	await page.goto("/");
-	await page.getByRole("textbox").fill(SPEC_URL);
-	await page.getByRole("button", { name: "SET" }).click();
-	await page.getByRole("button", { name: "SETTING" }).click();
+	await page.getByLabel("OpenAPI URL").fill(SPEC_URL);
+	await page.getByTestId("load-url-spec-button").click();
+	await page.getByTestId("topbar-settings-link").click();
 
-	const securityRadio = page.getByRole("radio", { name: "Security" });
-	const requestRadio = page.getByRole("radio", { name: "Request" });
-	const variablesRadio = page.getByRole("radio", { name: "Variables" });
-	await expect(securityRadio).toBeVisible();
-	const radioX = async (locator: typeof securityRadio) =>
+	const securityTab = page.getByRole("tab", { name: "Security" });
+	const requestTab = page.getByRole("tab", { name: "Request" });
+	const variablesTab = page.getByRole("tab", { name: "Variables" });
+	await expect(securityTab).toBeVisible();
+	const tabX = async (locator: typeof securityTab) =>
 		(await locator.boundingBox())?.x ?? 0;
-	expect(await radioX(securityRadio)).toBeGreaterThan(await radioX(variablesRadio));
-	expect(await radioX(variablesRadio)).toBeGreaterThan(await radioX(requestRadio));
+	expect(await tabX(securityTab)).toBeGreaterThan(await tabX(variablesTab));
+	expect(await tabX(variablesTab)).toBeGreaterThan(await tabX(requestTab));
 
-	await securityRadio.check();
+	await securityTab.click();
 	await expect(page.getByText("OAuth 2.0 Authorization Code + PKCE")).toBeVisible();
 	await expect(page.getByTestId("oauth-status")).toContainText("Empty");
 	await expect(page.getByLabel("Authorization URL")).toHaveValue(AUTHORIZE_URL);
@@ -104,7 +100,7 @@ test("OAuth2 PKCE connect attaches Bearer token to API calls", async ({ page }) 
 	);
 
 	await page.getByLabel("Client ID").fill("mock-client");
-	await page.getByRole("checkbox", { name: "account.read" }).check();
+	await page.getByText("account.read").click();
 	await page.getByRole("button", { name: "Connect" }).click();
 	await expect(page.getByTestId("oauth-status")).toContainText("Connected", {
 		timeout: 30000,
@@ -127,27 +123,27 @@ test("OAuth2 PKCE connect attaches Bearer token to API calls", async ({ page }) 
 	);
 
 	await page.goto("/#?*page=operation&path=/me&method=get");
-	await expect(page.getByRole("heading", { name: "get /me" })).toBeVisible({
+	await expect(page.getByTestId("execute-button")).toBeVisible({
 		timeout: 30000,
 	});
-	await page.getByRole("button", { name: "EXECUTE" }).click();
-	await expect(page.getByRole("button", { name: "response" })).toBeVisible({
+	await page.getByTestId("execute-button").click();
+	await expect(page.getByTestId("resource-detail-view")).toBeVisible({
 		timeout: 30000,
 	});
 	expect(apiAuthorization).toBe("Bearer mock-access-token");
 
 	await page.goto("/#?*page=setting");
-	await page.getByRole("radio", { name: "Request" }).check();
-	await page.getByRole("textbox", { name: "name" }).first().fill("Authorization");
-	await page.getByRole("textbox", { name: "value" }).first().fill("Bearer manual-token");
+	await page.getByRole("tab", { name: "Request" }).click();
+	await page.getByPlaceholder("Header name").first().fill("Authorization");
+	await page.getByPlaceholder("Header value").first().fill("Bearer manual-token");
 	await page.getByRole("button", { name: "Save" }).click();
 
 	apiAuthorization = undefined;
 	await page.goto("/#?*page=operation&path=/me&method=get");
-	await expect(page.getByRole("heading", { name: "get /me" })).toBeVisible({
+	await expect(page.getByTestId("execute-button")).toBeVisible({
 		timeout: 30000,
 	});
-	await page.getByRole("button", { name: "EXECUTE" }).click();
+	await page.getByTestId("execute-button").click();
 	await expect.poll(() => apiAuthorization).toBe("Bearer manual-token");
 });
 

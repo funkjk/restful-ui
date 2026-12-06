@@ -1,23 +1,22 @@
 <script lang="ts">
-	import LayoutGrid, { Cell } from "@smui/layout-grid";
-	import Textfield from "@smui/textfield";
-	import HelperText from "@smui/textfield/helper-text";
-	import Checkbox from "@smui/checkbox";
-	import FormField from "@smui/form-field";
+	import { ArrowDownToLine } from "@lucide/svelte";
 	import BodyEditor from "../../common/BodyEditor.svelte";
 	import FormBodyEditor from "../request/FormBodyEditor.svelte";
 	import ParameterHistoriesMenu from "./ParameterHistoriesMenu.svelte";
-	import Button, { Icon, Label } from "@smui/button";
-	import Select, { Option } from "@smui/select";
 	import { RequestBodyType, type RestfulOperation } from "$lib/restful/RestfulOperation";
 	import type { CacheBodyParameter } from "$lib/restful/BuiltInPlugins";
 	import { notifyMessage } from "$lib/stores/ui";
+	import { Button } from "$lib/components/ui/button";
+	import { Input } from "$lib/components/ui/input";
+	import { Select } from "$lib/components/ui/select";
+	import { Checkbox } from "$lib/components/ui/checkbox";
+	import { Badge } from "$lib/components/ui/badge";
 
 	let {
 		currentOperation,
 		value = $bindable({} as any),
 		histories = [],
-		requestBodyType = $bindable<RequestBodyType | undefined>(undefined)
+		requestBodyType = $bindable<RequestBodyType | undefined>(undefined),
 	}: {
 		currentOperation: RestfulOperation;
 		value?: any;
@@ -25,33 +24,45 @@
 		requestBodyType?: RequestBodyType;
 	} = $props();
 
-	let bodyParamName = $derived(currentOperation.getBodyValueName());
-	let operation = $derived(currentOperation.getOperation());
-
-	let params = $derived((operation.parameters as any[]) || []);
+	const bodyParamName = $derived(currentOperation.getBodyValueName());
+	const operation = $derived(currentOperation.getOperation());
+	const nonBodyParams = $derived(
+		((operation.parameters as any[]) || []).filter((p) => p?.in !== "body"),
+	);
 
 	const requestBodyTypes = $derived(currentOperation.getBodyTypes());
-	let requestBodyTypeInitialized = $derived(requestBodyType ?? requestBodyTypes[0]);
+	const requestBodyTypeInitialized = $derived(
+		requestBodyType ?? requestBodyTypes[0],
+	);
+
 	$effect(() => {
-		if (requestBodyType === undefined) {
+		if (requestBodyType === undefined && requestBodyTypes.length > 0) {
 			requestBodyType = requestBodyTypes[0];
 		}
 	});
-	let bodyDefinition = $derived(currentOperation.getBodyDefinition(requestBodyTypeInitialized));
+
+	const bodyDefinition = $derived(
+		requestBodyTypeInitialized
+			? currentOperation.getBodyDefinition(requestBodyTypeInitialized)
+			: null,
+	);
+
 	function selectHistory(bodyParameter: any) {
-		value[bodyParamName!] = bodyParameter;
+		if (!bodyParamName) return;
+		value[bodyParamName] = bodyParameter;
 	}
 
-	let canCallGet = $derived(
+	const canCallGet = $derived(
 		bodyParamName !== null &&
-		currentOperation.getPathItem()?.get !== undefined
+			currentOperation.getPathItem()?.get !== undefined,
 	);
 
 	async function callGet() {
-		let getOperation = currentOperation.copy(currentOperation.path, "get");
+		const getOperation = currentOperation.copy(currentOperation.path, "get");
 		const response = await getOperation.execute(value);
 		if (response.ok) {
-			value[bodyParamName!] = JSON.stringify(response.responseBody);
+			value[bodyParamName!] = JSON.stringify(response.responseBody, null, 2);
+			notifyMessage.notify("Loaded current resource from GET");
 		} else {
 			notifyMessage.notify("Failed to get. " + response.status);
 		}
@@ -65,98 +76,115 @@
 			param.schema?.items?.enum
 		);
 	}
+
+	function getParameterType(param: any): string | undefined {
+		return param.type ?? param.schema?.type;
+	}
 </script>
 
-<h3>parameters</h3>
-
-<div>
-	<LayoutGrid>
-		{#if params}
-			{#each params as param (param.name)}
+<div class="flex flex-col gap-4">
+	{#if nonBodyParams.length > 0}
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+			{#each nonBodyParams as param (param.name)}
 				{@const enumValues = getParameterEnum(param)}
-				<Cell span={3}>
-					{#if param.in == "body"}
-						<!-- skip to render inside grid -->
-					{:else if param.type == "boolean"}
-						<FormField>
-							<Checkbox bind:checked={value[param.name]} />
-							<span slot="label"
-								>{param.name +
-									(param.required ? "*" : "")}</span
-							>
-						</FormField>
-					{:else if param.type == "integer"}
-						<Textfield
-							bind:value={value[param.name]}
-							label={param.name + (param.required ? "*" : "")}
-							type="number"
+				{@const paramType = getParameterType(param)}
+				<div class="flex flex-col gap-1">
+					<div class="flex items-center justify-between gap-2">
+						<label
+							for={`param-${param.name}`}
+							class="text-xs font-medium text-foreground truncate"
 						>
-							<HelperText slot="helper"
-								>"used in "{param.in}</HelperText
-							>
-						</Textfield>
+							{param.name}{#if param.required}<span class="ml-0.5 text-destructive">*</span>{/if}
+						</label>
+						<Badge variant="outline" class="px-1.5 py-0 font-mono text-[10px] text-muted-foreground">
+							{param.in}
+						</Badge>
+					</div>
+
+					{#if paramType === "boolean"}
+						<div class="flex h-9 items-center">
+							<Checkbox
+								id={`param-${param.name}`}
+								bind:checked={value[param.name]}
+								label={param.name}
+							/>
+						</div>
 					{:else if enumValues}
-						<Select
-							label={param.name + (param.required ? "*" : "")}
-							bind:value={value[param.name]}
-						>
-							{#each enumValues as e, index (index)}
-								<Option value={e}>{e}</Option>
+						<Select id={`param-${param.name}`} bind:value={value[param.name]}>
+							<option value="">-- select --</option>
+							{#each enumValues as e, idx (idx)}
+								<option value={e}>{e}</option>
 							{/each}
 						</Select>
-					{:else}
-						<Textfield
+					{:else if paramType === "integer" || paramType === "number"}
+						<Input
+							id={`param-${param.name}`}
+							type="number"
 							bind:value={value[param.name]}
-							label={param.name + (param.required ? "*" : "")}
-						>
-							<HelperText slot="helper"
-								>"used in "{param.in}</HelperText
-							>
-						</Textfield>
+							placeholder={param.description || param.name}
+						/>
+					{:else}
+						<Input
+							id={`param-${param.name}`}
+							bind:value={value[param.name]}
+							placeholder={param.description || param.name}
+						/>
 					{/if}
-				</Cell>
+				</div>
 			{/each}
-		{:else}
-			none
-		{/if}
-	</LayoutGrid>
-	{#if bodyParamName}
-		<div class="body-param-header">
-			{#if requestBodyTypes.length === 1}
-				{requestBodyTypes[0]}
-			{:else}
-				<Select bind:value={requestBodyType}>
-					{#each requestBodyTypes as type (type)}
-						<Option value={type}>{type}</Option>
-					{/each}
-				</Select>
-			{/if}
-			{#if canCallGet}
-				<Button onclick={callGet} class="call-get-button"
-					><Icon class="material-icons">arrow_circle_down</Icon><Label
-						>call get</Label
-					></Button
-				>
-			{/if}
-			<ParameterHistoriesMenu
-				{histories}
-				onselect={selectHistory}
-				{currentOperation}
-				{value}
-			></ParameterHistoriesMenu>
 		</div>
-		<!-- render body outside grid -->
-		{#if requestBodyTypeInitialized === RequestBodyType.JSON}
-			<BodyEditor bind:value={value[bodyParamName]} />
-		{:else if requestBodyTypeInitialized === RequestBodyType.FORM_DATA && bodyDefinition}
-			<FormBodyEditor definition={bodyDefinition} bind:value={value[bodyParamName]}/>
-		{/if}
+	{/if}
+
+	{#if bodyParamName}
+		<div class="flex flex-col gap-2">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<div class="flex items-center gap-2">
+					<span class="text-xs font-semibold text-foreground">Request Body</span>
+					{#if requestBodyTypes.length === 1}
+						<Badge variant="secondary" class="font-mono text-[10px]">
+							{requestBodyTypes[0]}
+						</Badge>
+					{:else if requestBodyTypes.length > 1}
+						<div class="w-44">
+							<Select bind:value={requestBodyType} class="h-8 text-xs">
+								{#each requestBodyTypes as type (type)}
+									<option value={type}>{type}</option>
+								{/each}
+							</Select>
+						</div>
+					{/if}
+				</div>
+
+				<div class="flex flex-wrap items-center gap-1.5">
+					{#if canCallGet}
+						<Button
+							variant="outline"
+							size="sm"
+							onclick={callGet}
+							class="h-8 gap-1.5 text-xs call-get-button"
+							data-testid="load-from-get-button"
+						>
+							<ArrowDownToLine class="size-3.5" />
+							<span>Load from GET</span>
+						</Button>
+					{/if}
+					<ParameterHistoriesMenu
+						{histories}
+						onselect={selectHistory}
+						{currentOperation}
+						{value}
+					/>
+				</div>
+			</div>
+
+			{#if requestBodyTypeInitialized === RequestBodyType.JSON}
+				<BodyEditor bind:value={value[bodyParamName]} />
+			{:else if requestBodyTypeInitialized === RequestBodyType.FORM_DATA && bodyDefinition}
+				<FormBodyEditor
+					definition={bodyDefinition}
+					bind:value={value[bodyParamName]}
+				/>
+			{/if}
+		</div>
 	{/if}
 </div>
-
-<style>
-	.body-param-header {
-		display: flex;
-		justify-content: flex-end;
-	}
-</style>

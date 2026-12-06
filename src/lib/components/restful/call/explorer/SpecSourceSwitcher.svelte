@@ -1,11 +1,10 @@
 <script lang="ts">
-	import Tab, { Label } from "@smui/tab";
-	import TabBar from "@smui/tab-bar";
-	import Card, { Content } from "@smui/card";
 	import type { SpecSourceTab } from "$lib/restful/specSource";
 	import UrlBasePage from "../url-base/UrlBasePage.svelte";
 	import PasteSpecForm from "./PasteSpecForm.svelte";
 	import FileSpecForm from "./FileSpecForm.svelte";
+	import { Card, CardContent } from "$lib/components/ui/card";
+	import { Tabs, TabsContent, TabsList, TabsTrigger } from "$lib/components/ui/tabs";
 
 	let {
 		activeTab = $bindable("url" as SpecSourceTab),
@@ -22,38 +21,31 @@
 		onSetUrl: (url: string, proxy: { use: boolean; base: string }) => void;
 		onSetRaw: (text: string, label: string) => void;
 	} = $props();
-
-	const tabs: SpecSourceTab[] = ["url", "paste", "file"];
-	const tabLabels: Record<SpecSourceTab, string> = {
-		url: "URL",
-		paste: "Paste",
-		file: "File",
-	};
 </script>
 
 <Card>
-	<Content>
-		<TabBar tabs={tabs} bind:active={activeTab}>
-			{#snippet tab(tab)}
-				<Tab {tab}>
-					<Label>{tabLabels[tab]}</Label>
-				</Tab>
-			{/snippet}
-		</TabBar>
+	<CardContent class="p-4 sm:p-5">
+		<Tabs bind:value={activeTab}>
+			<TabsList class="w-full sm:w-auto">
+				<TabsTrigger value="url" class="flex-1 sm:flex-initial">URL</TabsTrigger>
+				<TabsTrigger value="paste" class="flex-1 sm:flex-initial">Paste</TabsTrigger>
+				<TabsTrigger value="file" class="flex-1 sm:flex-initial">File</TabsTrigger>
+			</TabsList>
 
-		<div hidden={activeTab !== "url"}>
-			<UrlBasePage
-				bind:editingUrl
-				bind:useProxy
-				bind:proxyBaseUrl
-				onSet={onSetUrl}
-			/>
-		</div>
-		<div hidden={activeTab !== "paste"}>
-			<PasteSpecForm onSet={onSetRaw} />
-		</div>
-		<div hidden={activeTab !== "file"}>
-			<FileSpecForm onSet={onSetRaw} />
-		</div>
-	</Content>
+			<TabsContent value="url">
+				<UrlBasePage
+					bind:editingUrl
+					bind:useProxy
+					bind:proxyBaseUrl
+					onSet={onSetUrl}
+				/>
+			</TabsContent>
+			<TabsContent value="paste">
+				<PasteSpecForm onSet={onSetRaw} />
+			</TabsContent>
+			<TabsContent value="file">
+				<FileSpecForm onSet={onSetRaw} />
+			</TabsContent>
+		</Tabs>
+	</CardContent>
 </Card>

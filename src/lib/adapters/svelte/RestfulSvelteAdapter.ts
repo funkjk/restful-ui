@@ -5,6 +5,8 @@ import { AbstractRequestSettingApplyPlugin, UseRestfulUIProxyPlugin } from "$lib
 import { EmptyRestfulPlugin, FetchPluginChain, type RestfulPlugin } from "$lib/restful/RestfulPlugin";
 import type { InputRestParameters, RestfulOperation } from "$lib/restful/RestfulOperation";
 import { getDefaultProxyBaseUrl, resolveProxyBaseUrl } from "$lib/utils/proxy";
+import type { FavoriteItem } from "$lib/types/favorite";
+import { migrateFavorites } from "$lib/restful/favorite";
 import type { LinkMapping } from "$lib/types/link-mapping";
 import { migrateLinkMappings } from "$lib/restful/linkMapping";
 import type { RestfulComponentConfig } from "$lib/restful/RestfulInterfaces";
@@ -157,6 +159,14 @@ export function createRestfulComponentConfig(storageKey: string, baseConfig?: Pa
             beforeRead: (value) => migrateLinkMappings(Array.isArray(value) ? value : []),
         },
     );
+    const favorites = baseConfig?.storage?.favorites ?? persisted(
+        storageKey + "-favorites",
+        [] as FavoriteItem[],
+        {
+            storage: "local",
+            beforeRead: (value) => migrateFavorites(Array.isArray(value) ? value : []),
+        },
+    );
     return {
         ...baseConfig,
         storage: {
@@ -169,6 +179,7 @@ export function createRestfulComponentConfig(storageKey: string, baseConfig?: Pa
             selectedTableKeys,
             requestSetting,
             linkMappings,
+            favorites,
         },
         additionalPlugins: [
             new SetRequestPlugin(requestSetting),

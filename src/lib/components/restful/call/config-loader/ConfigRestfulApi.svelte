@@ -17,17 +17,15 @@
 		LogMessage,
 	} from "$lib/restful/BuiltInPlugins";
 	import { loading, logMessages } from "$lib/stores/ui";
+	import type { FavoriteItem } from "$lib/types/favorite";
+	import { migrateFavorites } from "$lib/restful/favorite";
 	import type { LinkMapping } from "$lib/types/link-mapping";
 	import { migrateLinkMappings } from "$lib/restful/linkMapping";
 	import { get, writable, type Writable } from "svelte/store";
-	import Card, { Content } from "@smui/card";
-	import { withAppBase } from "$lib/utils/app-base";
+	import { goto } from "$app/navigation";
+	import { getAppBasePath, withAppBase } from "$lib/utils/app-base";
 	import { createProxyUrl } from "$lib/utils/proxy";
 	import type { ServerConfig } from "$lib/restful/config-server/ServerSupport";
-	import {
-		getOpenApiSourceDisplay,
-		isInlineOpenApiSource,
-	} from "$lib/restful/config-server/ServerSupport";
 	import {
 		createRawSpecSource,
 		isSpecSourceError,
@@ -57,15 +55,14 @@
 		configurationId,
 	}: { serverConfig: ServerConfig; configurationId: string } = $props();
 
-	let serverConfig = $state(initialServerConfig);
+	let serverConfigOverride = $state<ServerConfig | null>(null);
+	let serverConfig = $derived(serverConfigOverride ?? initialServerConfig);
 	let documentRevision = $state(0);
-
-	let sourceDisplay = $derived(getOpenApiSourceDisplay(serverConfig));
-	let inlineSource = $derived(isInlineOpenApiSource(serverConfig));
 
 	let requestSetting: Writable<ServerConfig["requestSettings"]> | null =
 		null;
 	let linkMappings: Writable<LinkMapping[]> | null = null;
+	let favorites: Writable<FavoriteItem[]> | null = null;
 
 	let config = $derived(createConfig());
 
@@ -113,6 +110,12 @@
 			);
 			linkMappings.subscribe(() => persistServerConfig());
 		}
+		if (!favorites) {
+			favorites = writable<FavoriteItem[]>(
+				migrateFavorites(serverConfig.favorites ?? []),
+			);
+			favorites.subscribe(() => persistServerConfig());
+		}
 
 		localConfig.additionalPlugins = [
 			new LoggingRestfulPlugin(messageLogger),
@@ -123,12 +126,16 @@
 		];
 		localConfig.storage.requestSetting = requestSetting;
 		localConfig.storage.linkMappings = linkMappings;
+		localConfig.storage.favorites = favorites;
 		localConfig.linkSupport = new PathParameterLinkSupport(configurationId);
+		localConfig.onChangeSpec = () => {
+			goto(getAppBasePath() || "/");
+		};
 		return localConfig;
 	}
 
 	function persistServerConfig() {
-		if (!requestSetting || !linkMappings) {
+		if (!requestSetting || !linkMappings || !favorites) {
 			return;
 		}
 		fetch("/api/configs/" + configurationId, {
@@ -139,6 +146,7 @@
 					get(requestSetting),
 				),
 				linkMappings: get(linkMappings),
+				favorites: get(favorites),
 			}),
 		});
 	}
@@ -148,7 +156,7 @@
 		if (isSpecSourceError(result)) {
 			throw new Error(result);
 		}
-		serverConfig = {
+		serverConfigOverride = {
 			...serverConfig,
 			openApiUrl: undefined,
 			openApiDocumentRaw: result.text,
@@ -162,6 +170,7 @@
 					get(requestSetting!),
 				),
 				linkMappings: get(linkMappings!),
+				favorites: get(favorites!),
 			}),
 		});
 		if (!response.ok) {
@@ -174,24 +183,10 @@
 	}
 </script>
 
-<Card style="margin-bottom: 10px;">
-	<Content>
-		<div>id: {configurationId}</div>
-		{#if serverConfig.serverName}
-			<div>name: {serverConfig.serverName}</div>
-		{/if}
-		{#if inlineSource}
-			<div>document: {sourceDisplay}</div>
-		{:else}
-			<div>
-				url: <a href={sourceDisplay} target="_blank">{sourceDisplay}</a>
-			</div>
-		{/if}
-	</Content>
-</Card>
-
 {#await config}
-	<div>loading...</div>
+	<div class="flex min-h-dvh items-center justify-center text-sm text-muted-foreground">
+		Loading configuration...
+	</div>
 {:then resolvedConfig}
 	{#key documentRevision}
 		<RestfulApi config={resolvedConfig}></RestfulApi>
