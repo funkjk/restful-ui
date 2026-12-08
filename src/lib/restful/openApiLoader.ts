@@ -7,6 +7,8 @@ export interface LoadOpenApiOptions {
   documentRaw?: string;
   documentHeaders?: Record<string, string>;
   fetchFunction?: typeof fetch;
+  /** Disable resolving external $ref URLs (recommended for server-side loading). */
+  allowExternalRefs?: boolean;
 }
 
 /** Parse raw JSON or YAML OpenAPI text into a plain document object. */
@@ -49,7 +51,12 @@ export async function loadOpenApiDocument(
   options: LoadOpenApiOptions,
 ): Promise<OpenAPI.Document> {
   const parser = new SwaggerParser.default();
+  const allowExternalRefs = options.allowExternalRefs ?? true;
   const dereferenceOptions = {
+    resolve: {
+      file: false as const,
+      external: allowExternalRefs,
+    },
     dereference: {
       circular: "ignore" as const,
     },
@@ -76,8 +83,11 @@ export async function loadOpenApiDocument(
       return await parser.dereference(parsed as any, dereferenceOptions);
     } catch (error) {
       // Fallback to URL-based dereference when the document contains external relative $refs
-      // and no custom authentication headers are required.
-      if (!options.documentHeaders || Object.keys(options.documentHeaders).length === 0) {
+      // and external refs are explicitly allowed with no custom authentication headers.
+      if (
+        allowExternalRefs &&
+        (!options.documentHeaders || Object.keys(options.documentHeaders).length === 0)
+      ) {
         return await parser.dereference(options.documentUrl, dereferenceOptions);
       }
       throw error;

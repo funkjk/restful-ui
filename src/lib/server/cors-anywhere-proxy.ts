@@ -1,7 +1,11 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { isOriginAllowed } from '$lib/server/cors';
+import { assertSafeExternalUrl, SsrfBlockedError } from '$lib/server/ssrf';
 
 const PROXY_PATH_SEGMENT = '/api/proxy/';
+const PROXY_TIMEOUT_MS = 30_000;
+const MAX_PROXY_REQUEST_BYTES = 10 * 1024 * 1024; // 10MB
+const MAX_PROXY_RESPONSE_BYTES = 15 * 1024 * 1024; // 15MB
 
 const HOP_BY_HOP_HEADERS = new Set([
 	'connection',
@@ -136,11 +140,70 @@ function buildForwardHeaders(request: Request, target: URL): Headers {
 	headers.delete('host');
 	headers.delete('origin');
 	headers.delete('referer');
+	// Never forward app session cookies (e.g. Clerk __session) to external targets
+	headers.delete('cookie');
+	headers.delete('x-forwarded-for');
+	headers.delete('x-real-ip');
+	headers.delete('x-vercel-forwarded-for');
+	headers.delete('x-vercel-id');
 	headers.set('host', target.host);
 	return headers;
 }
 
-function buildProxyResponse(request: Request, upstream: Response): Response {
+class PayloadTooLargeError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = 'PayloadTooLargeError';
+	}
+}
+
+async function readBoundedBody(
+	body: ReadableStream<Uint8Array> | null,
+	maxBytes: number,
+): Promise<Uint8Array | null> {
+	if (!body) {
+		return null;
+	}
+	const reader = body.getReader();
+	const chunks: Uint8Array[] = [];
+	let total = 0;
+	try {
+		while (true) {
+			const { done, value } = await reader.read();
+			if (done) {
+				break;
+			}
+			total += value.byteLength;
+			if (total > maxBytes) {
+				await reader.cancel();
+				throw new PayloadTooLargeError(`Payload exceeds maximum size of ${maxBytes} bytes`);
+			}
+			chunks.push(value);
+		}
+	} finally {
+		reader.releaseLock();
+	}
+
+	const combined = new Uint8Array(total);
+	let offset = 0;
+	for (const chunk of chunks) {
+		combined.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return combined;
+}
+
+async function buildProxyResponse(request: Request, upstream: Response): Promise<Response> {
+	const contentLengthHeader = upstream.headers.get('content-length');
+	if (contentLengthHeader) {
+		const contentLength = Number(contentLengthHeader);
+		if (Number.isFinite(contentLength) && contentLength > MAX_PROXY_RESPONSE_BYTES) {
+			throw new PayloadTooLargeError('Upstream response exceeds maximum allowed size');
+		}
+	}
+
+	const boundedBody = await readBoundedBody(upstream.body, MAX_PROXY_RESPONSE_BYTES);
+
 	const headers = new Headers();
 	for (const [key, value] of upstream.headers.entries()) {
 		if (!STRIP_UPSTREAM_RESPONSE_HEADERS.has(key.toLowerCase())) {
@@ -160,7 +223,7 @@ function buildProxyResponse(request: Request, upstream: Response): Response {
 		headers.set('Access-Control-Expose-Headers', exposed);
 	}
 
-	return new Response(upstream.body, {
+	return new Response(boundedBody ? (boundedBody.buffer as ArrayBuffer) : null, {
 		status: upstream.status,
 		statusText: upstream.statusText,
 		headers,
@@ -183,11 +246,14 @@ async function fetchWithSafeRedirects(
 	let currentBody = body;
 
 	for (let hop = 0; hop <= MAX_PROXY_REDIRECTS; hop++) {
+		await assertSafeExternalUrl(currentUrl);
+
 		const response = await fetch(currentUrl.href, {
 			method: currentMethod,
 			headers: currentHeaders,
 			body: currentBody && currentBody.byteLength > 0 ? currentBody : undefined,
 			redirect: 'manual',
+			signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
 		});
 
 		if (!REDIRECT_STATUSES.has(response.status)) {
@@ -263,15 +329,41 @@ export async function handleCorsAnywhereProxy(event: RequestEvent): Promise<Resp
 	}
 
 	try {
+		await assertSafeExternalUrl(target);
+
+		const reqLengthHeader = request.headers.get('content-length');
+		if (reqLengthHeader) {
+			const reqLength = Number(reqLengthHeader);
+			if (Number.isFinite(reqLength) && reqLength > MAX_PROXY_REQUEST_BYTES) {
+				const headers = buildProxyCorsHeaders(request);
+				return new Response('Request payload exceeds maximum allowed size.', {
+					status: 413,
+					headers,
+				});
+			}
+		}
+
 		const forwardHeaders = buildForwardHeaders(request, target);
-		const body =
-			request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.arrayBuffer();
+		let body: ArrayBuffer | undefined;
+		if (request.method !== 'GET' && request.method !== 'HEAD') {
+			const bytes = await readBoundedBody(request.body, MAX_PROXY_REQUEST_BYTES);
+			body = bytes ? (bytes.buffer as ArrayBuffer) : undefined;
+		}
 
 		const upstream = await fetchWithSafeRedirects(target, request.method, forwardHeaders, body);
 
-		return buildProxyResponse(request, upstream);
+		return await buildProxyResponse(request, upstream);
 	} catch (error) {
 		const headers = buildProxyCorsHeaders(request);
+		if (error instanceof SsrfBlockedError) {
+			return new Response(error.message, { status: 403, headers });
+		}
+		if (error instanceof PayloadTooLargeError) {
+			return new Response(error.message, { status: 413, headers });
+		}
+		if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError')) {
+			return new Response('Proxy upstream request timed out.', { status: 504, headers });
+		}
 		const message = error instanceof Error ? error.message : String(error);
 		return new Response(`Proxy error: ${message}`, { status: 502, headers });
 	}

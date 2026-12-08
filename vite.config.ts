@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
 		plugins: [tailwindcss(), sveltekit(), nodePolyfills({
 			// クライアントサイドのみでポリフィルを有効化
 			// サーバーサイドではcryptoとbufferのpolyfillを除外（Node.jsのネイティブ実装を使用）
-			exclude: ['crypto', 'buffer', 'fs'],
+			exclude: ['crypto', 'buffer', 'fs', 'dns', 'net'],
 			globals: {
 				Buffer: true,
 			},
@@ -35,7 +35,7 @@ export default defineConfig(({ mode }) => {
 		ssr: {
 			// サーバーサイドではポリフィルを無効化し、Node.jsのネイティブ実装を使用
 			noExternal: [],
-			external: ['fs', 'fs/promises', 'path'],
+			external: ['fs', 'fs/promises', 'path', 'dns', 'dns/promises', 'net'],
 			resolve: {
 				// サーバーサイドではブラウザ用のpolyfillを無視し、Node.jsのネイティブ実装を使用
 				conditions: ['node', 'import', 'module'],
