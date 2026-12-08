@@ -17,7 +17,7 @@ const meta = {
       }
     }
   },
-} satisfies Meta<Short>;
+} satisfies Meta<any>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

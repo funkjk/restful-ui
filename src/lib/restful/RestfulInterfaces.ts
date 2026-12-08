@@ -1,4 +1,6 @@
+import type { FavoriteItem } from "$lib/types/favorite";
 import type { LinkMapping } from "$lib/types/link-mapping";
+import type { RequestSettings } from "$lib/types/request-config";
 import type { Writable } from "svelte/store";
 import type { RestfulOperation } from "./RestfulOperation";
 import type { RestfulPlugin } from "./RestfulPlugin";
@@ -25,11 +27,14 @@ export enum RuningMode {
 
 export interface RestfulComponentConfig {
     documentUrl?: string;
+    documentHeaders?: Record<string, string>;
     documentRaw?: string;
     /** Display label for documentRaw (filename or "pasted spec"). */
     documentLabel?: string;
     /** Apply edited inline OpenAPI text (Paste/File sources only). */
     applyInlineDocument?: (text: string, label: string) => void | Promise<void>;
+    /** Optional handler to clear/switch the active OpenAPI spec (used in TopBar). */
+    onChangeSpec?: () => void;
     storage: {
         responses: any;
         parameterHistories: any;
@@ -37,8 +42,9 @@ export interface RestfulComponentConfig {
         dataTableSelectedColumn: any;
         dataTableDisplayTypes: any;
         selectedTableKeys: any;
-        requestSetting: any;
+        requestSetting: Writable<RequestSettings>;
         linkMappings: Writable<LinkMapping[]>;
+        favorites: Writable<FavoriteItem[]>;
     }
     additionalPlugins: RestfulPlugin[];
     displaySupport: RestfulDisplaySupport;
@@ -93,6 +99,7 @@ export class DefaultLinkSupport implements LinkSupport {
     createLink(parameter: LinkParameter) {
         const basePath = this.createBasePath(parameter)  
         const query = this.createQuery(parameter)
-        return new URL(basePath + query, window.location.origin).href.toString();
+        const origin = typeof window !== "undefined" ? window.location.origin : "http://localhost";
+        return new URL(basePath + query, origin).href.toString();
     }
 } 

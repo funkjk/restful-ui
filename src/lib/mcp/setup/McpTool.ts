@@ -26,14 +26,14 @@ export async function createTools(
                             const searchParams = new OperationParameter(path, method, []);
                             const currentOperation = createRestfulOperation(searchParams, openApiDoc, plugins);
 
-                            let bodyParamName = currentOperation.getBodyValueName();
-                            let operation = currentOperation.getOperation();
+                            const bodyParamName = currentOperation.getBodyValueName();
+                            const operation = currentOperation.getOperation();
 
-                            let params = currentOperation.getOperation().parameters ?? [] as any[];
+                            const params = currentOperation.getOperation().parameters ?? [] as any[];
                             const inputParameters = {} as any
                             for (const param of params) {
                                 const paramName = param.name;
-                                let schema = {
+                                const schema = {
                                     type: "string",
                                 } as any
                                 inputParameters[paramName] = schema
@@ -94,7 +94,6 @@ export async function executeTool(
     try {
       // Parse tool name to extract method and path
       const [method, ...pathParts] = toolName.split('_');
-      const path = pathParts.join('_').replace(/_/g, '/');
 
       // Find the actual path in the OpenAPI document
       let actualPath: string | null = null;
@@ -110,7 +109,7 @@ export async function executeTool(
       }
 
       if (!actualPath) {
-        throw new McpError(ErrorCode.InvalidRequest, `Path not found for tool: ${name}`);
+        throw new McpError(ErrorCode.InvalidRequest, `Path not found for tool: ${toolName}`);
       }
 
       // Create URLSearchParams for RestfulOperation
@@ -145,10 +144,10 @@ export async function executeTool(
         ],
       };
     } catch (error) {
-      defaultLogger.error(`Failed to execute tool ${name}: ${error instanceof Error ? error.message : String(error)}`, error)
+      defaultLogger.error(`Failed to execute tool ${toolName}: ${error instanceof Error ? error.message : String(error)}`, error)
       throw new McpError(
         ErrorCode.InternalError,
-        `Failed to execute tool ${name}: ${error instanceof Error ? error.message : String(error)}`
+        `Failed to execute tool ${toolName}: ${error instanceof Error ? error.message : String(error)}`
       );
     }
 }

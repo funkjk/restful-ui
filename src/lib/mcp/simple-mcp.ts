@@ -82,7 +82,7 @@ async function main() {
         }
         if (request.params.name === "my_test") {
             const paramArguments = request.params.arguments as any;
-            logger.info("paramArguments", arguments)
+            logger.info("paramArguments", paramArguments)
             return {
                 content: [
                     {
@@ -92,6 +92,14 @@ async function main() {
                 ]
             };
         }
+        return {
+            content: [
+                {
+                    type: "text",
+                    text: `Unknown tool: ${request.params.name}`
+                }
+            ]
+        };
     });
 
     const transport = new StdioServerTransport();

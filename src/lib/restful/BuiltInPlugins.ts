@@ -2,7 +2,7 @@ import { defaultLogger } from "$lib/utils/logger";
 import { buildProxyRequestUrl } from "$lib/utils/proxy";
 import type { RequestSettings } from "$lib/types/request-config";
 import type { RestApiResponse } from "./apiFetch";
-import type { InputRestParameters, RestfulOperation } from "./RestfulOperation";
+import { joinUrlPath, type InputRestParameters, type RestfulOperation } from "./RestfulOperation";
 import { EmptyRestfulPlugin, ExecutePluginChain, FetchPluginChain, RequestPathPluginChain } from "./RestfulPlugin";
 import { evaluateEntries } from "./variables/evaluateEntries";
 import { interpolate, interpolateHeaders } from "./variables/interpolate";
@@ -23,9 +23,8 @@ export interface CacheBodyParameter {
 }
 
 export function compareBodyParameter(a1: CacheBodyParameter, a2: CacheBodyParameter) {
-    const a1Value = Object.values(a1).join(",") + a1.bodyParameter
-    const a2Value = Object.values(a2).join(",") + a2.bodyParameter
-    return a1Value == a2Value
+    return JSON.stringify(a1.additionalParameter) === JSON.stringify(a2.additionalParameter)
+        && a1.bodyParameter === a2.bodyParameter
 }
 
 export enum CACHE_TYPE {
@@ -42,7 +41,7 @@ export function getCacheKey(keyType: CACHE_TYPE, restfulOperation: RestfulOperat
         const key = restfulOperation.getRequestPath(inputParameters!)
         return key;
     } else if (keyType == CACHE_TYPE.BODY_PARAMETER) {
-        const key = `${restfulOperation.method}:${restfulOperation.path}}`;
+        const key = `${restfulOperation.method}:${restfulOperation.path}`;
         return key;
     }
     return ""
@@ -124,7 +123,7 @@ export interface MessageLogger {
 
 export class ConsoleMessageLogger implements MessageLogger {
     log(message: LogMessage): void {
-        defaultLogger.info(message)
+        defaultLogger.info(message.messages.join(" "), message)
     }
 }
 
@@ -181,11 +180,13 @@ export abstract class AbstractRequestSettingApplyPlugin extends EmptyRestfulPlug
     doRequestPath(restfulOperation: RestfulOperation, chain: RequestPathPluginChain): string {
         const setting = this.getRequestSetting()
         let requestPath = chain.next()
-        if (setting.basePath) {
-            const basePath = restfulOperation.getBasePath()
-            // Replace basePath if it exists at the start of the requestPath
-            if (requestPath.startsWith(basePath)) {
-                requestPath = setting.basePath + requestPath.substring(basePath.length)
+        if (setting.basePath?.trim()) {
+            const overrideBase = setting.basePath.trim()
+            const basePath = restfulOperation.getBasePath().replace(/\/+$/, "")
+            if (basePath && requestPath.startsWith(basePath)) {
+                requestPath = joinUrlPath(overrideBase, requestPath.substring(basePath.length))
+            } else if (!basePath && requestPath.startsWith("/")) {
+                requestPath = joinUrlPath(overrideBase, requestPath)
             }
         }
         if (setting.additionalQueryParameter) {

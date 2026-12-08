@@ -1,100 +1,112 @@
 <script lang="ts">
-  import Button, { Icon, Label } from "@smui/button";
-  import type { CacheBodyParameter } from "$lib/restful/BuiltInPlugins";
-  import Checkbox from "@smui/checkbox";
-  import Dialog, { Actions, Content, Title } from "@smui/dialog";
-  import DataTable, { Body, Cell, Head, Row } from "@smui/data-table";
-  import type { RestfulOperation } from "$lib/restful/RestfulOperation";
-  import FormField from "@smui/form-field";
-  let {
+	import { History } from "@lucide/svelte";
+	import type { CacheBodyParameter } from "$lib/restful/BuiltInPlugins";
+	import type { RestfulOperation } from "$lib/restful/RestfulOperation";
+	import { Button } from "$lib/components/ui/button";
+	import { Checkbox } from "$lib/components/ui/checkbox";
+	import {
+		Dialog,
+		DialogContent,
+		DialogFooter,
+		DialogHeader,
+		DialogTitle,
+	} from "$lib/components/ui/dialog";
+
+	let {
 		histories = [],
 		currentOperation,
 		value,
-		onselect
+		onselect,
 	}: {
 		histories?: CacheBodyParameter[];
 		currentOperation: RestfulOperation;
 		value: any;
 		onselect?: (bodyParameter: any) => void;
 	} = $props();
-  let open = $state(false);
-  let onlySamePathFilter = $state(false);
-  let pathParameters = $derived(currentOperation.getPathParameters());
-  let filteredHistories = $derived(histories.filter((history) => {
-    return (
-      !onlySamePathFilter ||
-      pathParameters.every(
-        (param) =>
-          history.additionalParameter &&
-          history.additionalParameter[param] == value[param],
-      )
-    );
-  }));
-  let pathParameterValue = $derived(pathParameters.map(param => value[param]).filter(e => e));
 
-  function select(selectedIndex: number) {
-    onselect?.(histories[selectedIndex].bodyParameter);
-    open = false;
-  }
+	let open = $state(false);
+	let onlySamePathFilter = $state(false);
+
+	const pathParameters = $derived(currentOperation.getPathParameters());
+	const filteredHistories = $derived(
+		histories.filter((history) => {
+			return (
+				!onlySamePathFilter ||
+				pathParameters.every(
+					(param) =>
+						history.additionalParameter &&
+						history.additionalParameter[param] == value[param],
+				)
+			);
+		}),
+	);
+	const pathParameterValues = $derived(
+		pathParameters.map((param) => value?.[param]).filter(Boolean),
+	);
+
+	function select(bodyParameter: any) {
+		onselect?.(bodyParameter);
+		open = false;
+	}
 </script>
 
-<span>
-  <Button onclick={() => (open = true)} disabled={histories.length == 0}
-    ><Icon class="material-icons">history</Icon><Label>Histories</Label></Button
-  >
-</span>
-<Dialog bind:open surface$style="width: 850px; max-width: calc(100vw - 32px); position:absolute; top: 200px;">
-  <Title>Select History</Title>
-  <Content>
-    {#if pathParameterValue.length > 0}
-      <div>
-        <FormField>
-          <Checkbox bind:checked={onlySamePathFilter} />
-          <span slot="label"
-            >Only Same Path (
-            {#each pathParameters as param, index (index)}
-              {value[param]} &nbsp;
-            {/each}
-            )
-          </span>
-        </FormField>
-      </div>
-    {/if}
-    <DataTable class="history-table">
-      <Head>
-        <Row>
-          {#each pathParameters as param, index (index)}
-            <Cell>{param}</Cell>
-          {/each}
-          <Cell>Value</Cell>
-        </Row>
-      </Head>
-      <Body>
-        {#each filteredHistories as history, historyIndex (historyIndex)}
-          <Row onclick={() => select(historyIndex)}>
-            {#each pathParameters as param, index (index)}
-              <Cell
-                >{history.additionalParameter
-                  ? history.additionalParameter[param]
-                  : ""}</Cell
-              >
-            {/each}
-            <Cell>{history.bodyParameter}</Cell>
-          </Row>
-        {/each}
-      </Body>
-    </DataTable>
-  </Content>
+<Button
+	variant="outline"
+	size="sm"
+	class="h-8 gap-1.5 text-xs"
+	onclick={() => (open = true)}
+	disabled={histories.length === 0}
+	data-testid="histories-button"
+>
+	<History class="size-3.5" />
+	<span>History ({histories.length})</span>
+</Button>
 
-  <Actions>
-    <Button onclick={() => (open = false)}>
-      <Label>close</Label>
-    </Button>
-  </Actions>
+<Dialog bind:open>
+	<DialogContent class="max-w-2xl">
+		<DialogHeader>
+			<DialogTitle>Body History</DialogTitle>
+		</DialogHeader>
+
+		{#if pathParameterValues.length > 0}
+			<Checkbox
+				bind:checked={onlySamePathFilter}
+				label={`Only same path (${pathParameterValues.join(", ")})`}
+				class="text-xs"
+			/>
+		{/if}
+
+		{#if filteredHistories.length === 0}
+			<div class="py-6 text-center text-xs text-muted-foreground">
+				No matching body histories found.
+			</div>
+		{:else}
+			<div class="flex max-h-[55dvh] flex-col gap-2 overflow-y-auto">
+				{#each filteredHistories as history, idx (idx)}
+					<button
+						type="button"
+						onclick={() => select(history.bodyParameter)}
+						class="flex flex-col gap-1.5 rounded-lg border border-border bg-background/60 p-3 text-left transition-colors hover:border-foreground/30 hover:bg-accent/50 cursor-pointer"
+					>
+						{#if pathParameters.length > 0}
+							<div class="flex flex-wrap gap-1.5">
+								{#each pathParameters as param (param)}
+									{#if history.additionalParameter?.[param]}
+										<span class="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+											{param}={history.additionalParameter[param]}
+										</span>
+									{/if}
+								{/each}
+							</div>
+						{/if}
+						<pre class="m-0 max-h-28 overflow-hidden font-mono text-xs text-foreground whitespace-pre-wrap break-all">{history.bodyParameter}</pre>
+					</button>
+				{/each}
+			</div>
+		{/if}
+
+		<DialogFooter>
+			<Button variant="outline" onclick={() => (open = false)}>Close</Button>
+		</DialogFooter>
+	</DialogContent>
 </Dialog>
-
-<style>
-  .history-table {
-    width: 100%;
-  }
-</style>

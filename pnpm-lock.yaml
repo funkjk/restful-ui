@@ -14,108 +14,18 @@ importers:
       '@beyonk/svelte-datepicker':
         specifier: ^13.0.4
         version: 13.0.4
+      '@lucide/svelte':
+        specifier: ^1.88.0
+        version: 1.88.0(svelte@5.45.6)
       '@marcbachmann/cel-js':
         specifier: ^8.0.0
         version: 8.0.0
-      '@material/checkbox':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/chips':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/circular-progress':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/data-table':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/drawer':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/floating-label':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/form-field':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/layout-grid':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/line-ripple':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/list':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/menu':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/menu-surface':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/notched-outline':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/radio':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/select':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/snackbar':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/textfield':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/tooltip':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/top-app-bar':
-        specifier: ^14.0.0
-        version: 14.0.0
       '@modelcontextprotocol/sdk':
         specifier: ^1.13.3
         version: 1.17.2
-      '@smui/button':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/card':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/circular-progress':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/common':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/data-table':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/form-field':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/list':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/menu-surface':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/paper':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/radio':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/snackbar':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/tooltip':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
       '@sveltejs/adapter-vercel':
         specifier: ^6.2.0
-        version: 6.2.0(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(rollup@4.44.1)
+        version: 6.2.0(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(rollup@4.44.1)
       '@sveltejs/svelte-virtual-list':
         specifier: ^3.0.1
         version: 3.0.1
@@ -136,7 +46,13 @@ importers:
         version: 1.38.0
       '@vercel/speed-insights':
         specifier: ^1.2.0
-        version: 1.2.0(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(react@19.1.0)(svelte@5.45.6)
+        version: 1.2.0(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(react@19.1.0)(svelte@5.45.6)
+      bits-ui:
+        specifier: ^2.23.0
+        version: 2.23.0(@internationalized/date@3.12.4)(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
       dayjs:
         specifier: ^1.11.13
         version: 1.11.13
@@ -155,24 +71,24 @@ importers:
       setimmediate:
         specifier: ^1.0.5
         version: 1.0.5
-      smui-theme:
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
       svelte-asyncable:
         specifier: ^2.2.1
         version: 2.2.1(svelte@5.45.6)
       svelte-clerk:
         specifier: ^0.20.0
-        version: 0.20.0(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(svelte@5.45.6)
+        version: 0.20.0(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(svelte@5.45.6)
       svelte-jsoneditor:
         specifier: ^3.6.1
         version: 3.6.1(svelte@5.45.6)
-      svelte-material-ui:
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
       svelte-persisted-store:
         specifier: ^0.12.0
         version: 0.12.0(svelte@5.45.6)
+      tailwind-merge:
+        specifier: ^3.7.3
+        version: 3.7.3
+      tailwind-variants:
+        specifier: ^4.1.0
+        version: 4.1.0
       uri-template-lite:
         specifier: ^23.4.0
         version: 23.4.0
@@ -195,141 +111,33 @@ importers:
       '@fontsource/fira-mono':
         specifier: ^5.2.6
         version: 5.2.6
-      '@material/animation':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/base':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/button':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/card':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/density':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/dialog':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/dom':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/elevation':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/focus-ring':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/icon-button':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/ripple':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/rtl':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/shape':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/tab':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/tab-bar':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/tab-indicator':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/tab-scroller':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/theme':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/tokens':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/touch-target':
-        specifier: ^14.0.0
-        version: 14.0.0
-      '@material/typography':
-        specifier: ^14.0.0
-        version: 14.0.0
       '@neoconfetti/svelte':
         specifier: ^2.2.2
         version: 2.2.2(svelte@5.45.6)
       '@playwright/test':
         specifier: 1.53.2
         version: 1.53.2
-      '@smui-extra/accordion':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui-extra/autocomplete':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/checkbox':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/dialog':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/drawer':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/icon-button':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/layout-grid':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/menu':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/ripple':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/select':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/tab':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/tab-bar':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/tab-indicator':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/tab-scroller':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/textfield':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
-      '@smui/top-app-bar':
-        specifier: 8.0.0-beta.3
-        version: 8.0.0-beta.3
       '@storybook/addon-docs':
         specifier: ^9.0.18
         version: 9.0.18(@types/react@19.1.8)(storybook@9.0.18(@testing-library/dom@10.4.0))
       '@storybook/sveltekit':
         specifier: ^9.0.18
-        version: 9.0.18(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(storybook@9.0.18(@testing-library/dom@10.4.0))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+        version: 9.0.18(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(storybook@9.0.18(@testing-library/dom@10.4.0))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       '@sveltejs/adapter-auto':
         specifier: ^6.0.1
-        version: 6.0.1(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))
+        version: 6.0.1(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))
       '@sveltejs/adapter-static':
         specifier: ^3.0.8
-        version: 3.0.8(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))
+        version: 3.0.8(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))
       '@sveltejs/kit':
         specifier: ^2.49.1
-        version: 2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+        version: 2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       '@sveltejs/vite-plugin-svelte':
         specifier: ^6.2.1
-        version: 6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+        version: 6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
+      '@tailwindcss/vite':
+        specifier: ^4.3.5
+        version: 4.3.5(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       '@types/pg':
         specifier: ^8.15.6
         version: 8.15.6
@@ -338,7 +146,7 @@ importers:
         version: 10.0.0
       '@vitest/browser':
         specifier: ^3.2.4
-        version: 3.2.4(playwright@1.53.2)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))(vitest@3.2.4)
+        version: 3.2.4(playwright@1.53.2)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))(vitest@3.2.4)
       '@vitest/coverage-v8':
         specifier: ^3.2.4
         version: 3.2.4(@vitest/browser@3.2.4)(supports-color@5.5.0)(vitest@3.2.4)
@@ -350,13 +158,13 @@ importers:
         version: 1.5.1
       eslint:
         specifier: ^9.30.1
-        version: 9.30.1(supports-color@5.5.0)
+        version: 9.30.1(jiti@2.7.0)(supports-color@5.5.0)
       eslint-plugin-storybook:
         specifier: ^9.0.18
-        version: 9.0.18(eslint@9.30.1(supports-color@5.5.0))(storybook@9.0.18(@testing-library/dom@10.4.0))(typescript@5.8.3)
+        version: 9.0.18(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(storybook@9.0.18(@testing-library/dom@10.4.0))(typescript@5.8.3)
       eslint-plugin-svelte:
         specifier: ^3.10.1
-        version: 3.10.1(eslint@9.30.1(supports-color@5.5.0))(svelte@5.45.6)(ts-node@10.9.2(@types/node@24.0.10)(typescript@5.8.3))
+        version: 3.10.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(svelte@5.45.6)(ts-node@10.9.2(@types/node@24.0.10)(typescript@5.8.3))
       globals:
         specifier: ^16.3.0
         version: 16.3.0
@@ -375,6 +183,9 @@ importers:
       svelte-check:
         specifier: ^4.3.4
         version: 4.3.4(picomatch@4.0.2)(svelte@5.45.6)(typescript@5.8.3)
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
       ts-node:
         specifier: ^10.9.2
         version: 10.9.2(@types/node@24.0.10)(typescript@5.8.3)
@@ -386,16 +197,16 @@ importers:
         version: 5.8.3
       typescript-eslint:
         specifier: ^8.35.1
-        version: 8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3)
+        version: 8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3)
       vite:
         specifier: ^7.0.0
-        version: 7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)
+        version: 7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)
       vite-plugin-node-polyfills:
         specifier: ^0.23.0
-        version: 0.23.0(rollup@4.44.1)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+        version: 0.23.0(rollup@4.44.1)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       vitest:
         specifier: ^3.2.4
-        version: 3.2.4(@types/node@24.0.10)(@vitest/browser@3.2.4)(sass@1.89.2)(supports-color@5.5.0)(tsx@4.20.3)
+        version: 3.2.4(@types/node@24.0.10)(@vitest/browser@3.2.4)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(supports-color@5.5.0)(tsx@4.20.3)
 
 packages:
 
@@ -714,11 +525,20 @@ packages:
   '@floating-ui/core@1.7.2':
     resolution: {integrity: sha512-wNB5ooIKHQc+Kui96jE/n69rHFWAVoxn5CAzL1Xdd8FG03cgY3MLO+GF9U3W737fYDSgPWA6MReKhBQBop6Pcw==}
 
+  '@floating-ui/core@1.8.0':
+    resolution: {integrity: sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ==}
+
   '@floating-ui/dom@1.7.2':
     resolution: {integrity: sha512-7cfaOQuCS27HD7DX+6ib2OrnW+b4ZBwDNnCcT0uTyidcmyWb03FnQqJybDBoCnpdxwBSfA94UAYlRCt7mV+TbA==}
 
+  '@floating-ui/dom@1.8.0':
+    resolution: {integrity: sha512-yXSrzeHZBTZadLOlfyhCkJHNeLJnHRnRInwdZ40L7ZiaAtrBwoYlsDrX3v5zB1Utk7CLfzcOVnVVWoXEky7Ceg==}
+
   '@floating-ui/utils@0.2.10':
     resolution: {integrity: sha512-aGTxbpbg8/b5JfU1HXSrbH3wXZuLPJcNEcZQFMxLs3oSzgtVu6nFPkbbGGUvBcUjKV2YyB9Wxxabo+HEH9tcRQ==}
+
+  '@floating-ui/utils@0.2.12':
+    resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
   '@fontsource/fira-mono@5.2.6':
     resolution: {integrity: sha512-6pyiGeFH+5DP5sICSwx5wu+9BlTEMTKki7bTppsEqXJysi1MiK82n6oSUaYkQWRLH51+DK7zv2JJsi82cOIS3g==}
@@ -754,6 +574,9 @@ packages:
   '@humanwhocodes/retry@0.4.3':
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
+
+  '@internationalized/date@3.12.4':
+    resolution: {integrity: sha512-M1dEn4c1U1HsSlaVR8upZtSqvXrTkHDfv18H01uCSJyjVLDxnBR38v/fMxecmlwXKR4i9HeZcmgQAPE6A+aGJQ==}
 
   '@isaacs/balanced-match@4.0.1':
     resolution: {integrity: sha512-yzMTt9lEb8Gv7zRioUilSglI0c0smZ9k5D65677DLWLtWJaXIS3CqcGyUFByYKlnUj6TkjLVs54fBl6+TiGQDQ==}
@@ -794,6 +617,9 @@ packages:
   '@jridgewell/sourcemap-codec@1.5.5':
     resolution: {integrity: sha512-cYQ9310grqxueWbl+WuIUIaiUaDcj7WOq5fVhEljNVgRfOUhY9fy2zTvfoqWsnebh8Sl70VScFbICvJnLKB0Og==}
 
+  '@jridgewell/sourcemap-codec@1.6.0':
+    resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
+
   '@jridgewell/trace-mapping@0.3.29':
     resolution: {integrity: sha512-uw6guiW/gcAGPDhLmd77/6lW8QLeiV5RUTsAX46Db6oLhGaVj4lhnPwb184s1bkc8kdVg/+h988dro8GRDpmYQ==}
 
@@ -831,6 +657,11 @@ packages:
   '@lezer/lr@1.4.2':
     resolution: {integrity: sha512-pu0K1jCIdnQ12aWNaAVU5bzi7Bd1w54J3ECgANPmYLtQKP0HBj2cE/5coBD66MT10xbtIuUr7tg0Shbsvk0mDA==}
 
+  '@lucide/svelte@1.88.0':
+    resolution: {integrity: sha512-Qk8ryAov44f/WUUc1JHHdglzq13xzlI9yeqbsxCsOQ2Q3w5JrjXLLbI24CI9RLoLIIOhaG9T51sC0rc2AZUQOg==}
+    peerDependencies:
+      svelte: ^5
+
   '@mapbox/node-pre-gyp@2.0.3':
     resolution: {integrity: sha512-uwPAhccfFJlsfCxMYTwOdVfOz3xqyj8xYL3zJj8f0pb30tLohnnFPhLuqp4/qoEz8sNxe4SESZedcBojRefIzg==}
     engines: {node: '>=18'}
@@ -843,153 +674,6 @@ packages:
 
   '@marijn/find-cluster-break@1.0.2':
     resolution: {integrity: sha512-l0h88YhZFyKdXIFNfSWpyjStDjGHwZ/U7iobcK1cQQD8sejsONdQtTVU+1wVN1PBw40PiiHB1vA5S7VTfQiP9g==}
-
-  '@material/animation@14.0.0':
-    resolution: {integrity: sha512-VlYSfUaIj/BBVtRZI8Gv0VvzikFf+XgK0Zdgsok5c1v5DDnNz5tpB8mnGrveWz0rHbp1X4+CWLKrTwNmjrw3Xw==}
-
-  '@material/banner@14.0.0':
-    resolution: {integrity: sha512-z0WPBVQxbQVcV1km4hFD40xBEeVWYtCzl2jrkHd8xXexP/fMvXkFU1UfwSWvY3jlWx//j4/Xd7VpnRdEXS4RLQ==}
-
-  '@material/base@14.0.0':
-    resolution: {integrity: sha512-Ou7vS7n1H4Y10MUZyYAbt6H0t67c6urxoCgeVT7M38aQlaNUwFMODp7KT/myjYz2YULfhu3PtfSV3Sltgac9mA==}
-
-  '@material/button@14.0.0':
-    resolution: {integrity: sha512-dqqHaJq0peyXBZupFzCjmvScrfljyVU66ZCS3oldsaaj5iz8sn33I/45Z4zPzdR5F5z8ExToHkRcXhakj1UEAA==}
-
-  '@material/card@14.0.0':
-    resolution: {integrity: sha512-SnpYWUrCb92meGYLXV7qa/k40gnHR6rPki6A1wz0OAyG2twY48f0HLscAqxBLvbbm1LuRaqjz0RLKGH3VzxZHw==}
-
-  '@material/checkbox@14.0.0':
-    resolution: {integrity: sha512-OoqwysCqvj1d0cRmEwVWPvg5OqYAiCFpE6Wng6me/Cahfe4xgRxSPa37WWqsClw20W7PG/5RrYRCBtc6bUUUZA==}
-
-  '@material/chips@14.0.0':
-    resolution: {integrity: sha512-SfZX/Ovdq4NgjdtIr/N1O3fEHisZC+t8G8629OV/NrniSS6rKOa+q1mImzna8R4pfuYO+7nT5nZewQpL/JSYaQ==}
-
-  '@material/circular-progress@14.0.0':
-    resolution: {integrity: sha512-7EdkP6ty54g6qs6zzlsw29vWlUyrcSWr9b4pGGx4D/iNJww+eyxXZ07iWoNOr4uLgguauWEft2axpQiFCwFD0g==}
-
-  '@material/data-table@14.0.0':
-    resolution: {integrity: sha512-tnmLawGaMtnp29KH8pX99bqeKmFODE+MtRUTt6TauupkEfQE/wd0Um4JQDFiI0kCch7uF3r/NmQKyKuan10hXw==}
-
-  '@material/density@14.0.0':
-    resolution: {integrity: sha512-NlxXBV5XjNsKd8UXF4K/+fOXLxoFNecKbsaQO6O2u+iG8QBfFreKRmkhEBb2hPPwC3w8nrODwXX0lHV+toICQw==}
-
-  '@material/dialog@14.0.0':
-    resolution: {integrity: sha512-E07NEE4jP8jHaw/y2Il2R1a3f4wDFh2sgfCBtRO/Xh0xxJUMuQ7YXo/F3SAA8jfMbbkUv/PHdJUM3I3HmI9mAA==}
-
-  '@material/dom@14.0.0':
-    resolution: {integrity: sha512-8t88XyacclTj8qsIw9q0vEj4PI2KVncLoIsIMzwuMx49P2FZg6TsLjor262MI3Qs00UWAifuLMrhnOnfyrbe7Q==}
-
-  '@material/drawer@14.0.0':
-    resolution: {integrity: sha512-VPrxMIhbkXVbfH7aMFV+Um0tjOVrU/Y65X2hWsVdmjASadE8C5UYjIE3vjL1DM1M+zIa3qZZRUWqz0j1zqbr3w==}
-
-  '@material/elevation@14.0.0':
-    resolution: {integrity: sha512-Di3tkxTpXwvf1GJUmaC8rd+zVh5dB2SWMBGagL4+kT8UmjSISif/OPRGuGnXs3QhF6nmEjkdC0ijdZLcYQkepw==}
-
-  '@material/fab@14.0.0':
-    resolution: {integrity: sha512-s4rrw2TLU8ITKopHSTEHuJEFsGEZsb+ijwW16pQt0h9GArxPGaALT+CCJIPjf75D3wPEEMW0vnLj7oMoII2VFg==}
-
-  '@material/feature-targeting@14.0.0':
-    resolution: {integrity: sha512-a5WGgHEq5lJeeNL5yevtgoZjBjXWy6+klfVWQEh8oyix/rMJygGgO7gEc52uv8fB8uAIoYEB3iBMOv8jRq8FeA==}
-
-  '@material/floating-label@14.0.0':
-    resolution: {integrity: sha512-Aq8BboP1sbNnOtsV72AfaYirHyOrQ/GKFoLrZ1Jt+ZGIAuXPETcj9z7nQDznst0ZeKcz420PxNn9tsybTbeL/Q==}
-
-  '@material/focus-ring@14.0.0':
-    resolution: {integrity: sha512-fqqka6iSfQGJG3Le48RxPCtnOiaLGPDPikhktGbxlyW9srBVMgeCiONfHM7IT/1eu80O0Y67Lh/4ohu5+C+VAQ==}
-
-  '@material/form-field@14.0.0':
-    resolution: {integrity: sha512-k1GNBj6Sp8A7Xsn5lTMp5DkUkg60HX7YkQIRyFz1qCDCKJRWh/ou7Z45GMMgKmG3aF6LfjIavc7SjyCl8e5yVg==}
-
-  '@material/icon-button@14.0.0':
-    resolution: {integrity: sha512-wHMqzm7Q/UwbWLoWv32Li1r2iVYxadIrwTNxT0+p+7NdfI3lEwMN3NoB0CvoJnHTljjXDzce0KJ3nZloa0P0gA==}
-
-  '@material/image-list@14.0.0':
-    resolution: {integrity: sha512-vx/7WCMbiZoy/R+DmO7r0N3jWzFjlvvDMeBpXt0btglWP3EYbVnDqzseW4u1TtY+IBbJldW/DsiCN1oLnlEVxw==}
-
-  '@material/layout-grid@14.0.0':
-    resolution: {integrity: sha512-tAce0PR/c85VI2gf1HUdM0Y15ZWpfZWAFIwaCRW1+jnOLWnG1/aOJYLlzqtVEv2m0TS1R1WRRGN3Or+CWvpDRA==}
-
-  '@material/line-ripple@14.0.0':
-    resolution: {integrity: sha512-Rx9eSnfp3FcsNz4O+fobNNq2PSm5tYHC3hRpY2ZK3ghTvgp3Y40/soaGEi/Vdg0F7jJXRaBSNOe6p5t9CVfy8Q==}
-
-  '@material/linear-progress@14.0.0':
-    resolution: {integrity: sha512-MGIAWMHMW6TSV/TNWyl5N/escpDHk3Rq6hultFif+D9adqbOXrtfZZIFPLj1FpMm1Ucnj6zgOmJHgCDsxRVNIA==}
-
-  '@material/list@14.0.0':
-    resolution: {integrity: sha512-AFaBGV9vQyfnG8BT2R3UGVdF5w2SigQqBH+qbOSxQhk4BgVvhDfJUIKT415poLNMdnaDtcuYz+ZWvVNoRDaL7w==}
-
-  '@material/menu-surface@14.0.0':
-    resolution: {integrity: sha512-wRz3UCrhJ4kRrijJEbvIPRa0mqA5qkQmKXjBH4Xu1ApedZruP+OM3Qb2Bj4XugCA3eCXpiohg+gdyTAX3dVQyw==}
-
-  '@material/menu@14.0.0':
-    resolution: {integrity: sha512-oU6GjbYnkG6a5nX9HUSege5OQByf6yUteEij8fpf0ci3f5BWf/gr39dnQ+rfl+q119cW0WIEmVK2YJ/BFxMzEQ==}
-
-  '@material/notched-outline@14.0.0':
-    resolution: {integrity: sha512-6S58DlWmhCDr4RQF2RuwqANxlmLdHtWy2mF4JQLD9WOiCg4qY9eCQnMXu3Tbhr7f/nOZ0vzc7AtA3vfJoZmCSw==}
-
-  '@material/progress-indicator@14.0.0':
-    resolution: {integrity: sha512-09JRTuIySxs670Tcy4jVlqCUbyrO+Ad6z3nHnAi8pYl74duco4n/9jTROV0mlFdr9NIFifnd08lKbiFLDmfJGQ==}
-
-  '@material/radio@14.0.0':
-    resolution: {integrity: sha512-VwPOi5fAoZXL3RhQJ6iDWTR34L6JXlwd5VXli8ZhzNHnUzcmpMODrRhGVew4Z5uuNj6/n2Jbn1zcS9XmmqjssA==}
-
-  '@material/ripple@14.0.0':
-    resolution: {integrity: sha512-9XoGBFd5JhFgELgW7pqtiLy+CnCIcV2s9cQ2BWbOQeA8faX9UZIDUx/g76nHLZ7UzKFtsULJxZTwORmsEt2zvw==}
-
-  '@material/rtl@14.0.0':
-    resolution: {integrity: sha512-xl6OZYyRjuiW2hmbjV2omMV8sQtfmKAjeWnD1RMiAPLCTyOW9Lh/PYYnXjxUrNa0cRwIIbOn5J7OYXokja8puA==}
-
-  '@material/segmented-button@14.0.0':
-    resolution: {integrity: sha512-6es7PPNX3T3h7bOLyb8L38hMoTXqBs5XX8XCKycKZG2Dm4stac/yYMKKO/q3MOn36t37s+JAVTjyRB8HnJu5Gg==}
-
-  '@material/select@14.0.0':
-    resolution: {integrity: sha512-4aY1kUHEnbOCRG3Tkuuk8yFfyNYSvOstBbjiYE/Z1ZGF3P1z+ON35iLatP84LvNteX4F1EMO2QAta2QbLRMAkw==}
-
-  '@material/shape@14.0.0':
-    resolution: {integrity: sha512-o0mJB0+feOv473KckI8gFnUo8IQAaEA6ynXzw3VIYFjPi48pJwrxa0mZcJP/OoTXrCbDzDeFJfDPXEmRioBb9A==}
-
-  '@material/slider@14.0.0':
-    resolution: {integrity: sha512-m5RqySIps1vhAQnGp2eg4Sh2Ss6bzrZm10TWBw2cNFHmbiI72rK2EeFnMsBXAarplY0cot/FaMuj91VP36gKFQ==}
-
-  '@material/snackbar@14.0.0':
-    resolution: {integrity: sha512-28uQBj9bw7BalNarK9j8/aVW4Ys5aRaGHoWH+CeYvAjqQUJkrYoqM52aiKhBwqrjBPMJHk1aXthe3YbzMBm6vA==}
-
-  '@material/switch@14.0.0':
-    resolution: {integrity: sha512-vHVKzbvHVKGSrkMB1lZAl8z3eJ8sPRnSR+DWn+IhqHcTsDdDyly2NNj4i2vTSrEA39CztGqkx0OnKM4vkpiZHw==}
-
-  '@material/tab-bar@14.0.0':
-    resolution: {integrity: sha512-G/UYEOIcljCHlkj3iCRGIz4zE9RVcsdC9wuOR6LE2rla6EGyT0x2psNlL0pIMROjXoB0HGda/gB90ovzKcbURA==}
-
-  '@material/tab-indicator@14.0.0':
-    resolution: {integrity: sha512-wfq136fsJGqtCIW8x1wFQHgRr7dIQ9SWqp6WG4FQGHpSzliNDA23/bdBUjh3lX2U+mfbdsFmZWEPy06jg2uc5g==}
-
-  '@material/tab-scroller@14.0.0':
-    resolution: {integrity: sha512-wadETsRM7vT4mRjXedaPXxI/WFSSgqHRNI//dORJ6627hoiJfLb5ixwUKTYk9zTz6gNwAlRTrKh98Dr9T7n7Kw==}
-
-  '@material/tab@14.0.0':
-    resolution: {integrity: sha512-jGSQdp6BvZOVnvGbv0DvNDJL2lHYVFtKGehV0gSZ7FrjHK6gZnKZjWOVwt1NPu9ig9zy85vPRFpvFTeje1KZpg==}
-
-  '@material/textfield@14.0.0':
-    resolution: {integrity: sha512-HGbtAlvlIB2vWBq85yw5wQeeP3Kndl6Z0TJzQ6piVtcfdl2mPyWhuuVHQRRAOis3rCIaAAaxCQYYTJh8wIi0XQ==}
-
-  '@material/theme@14.0.0':
-    resolution: {integrity: sha512-6/SENWNIFuXzeHMPHrYwbsXKgkvCtWuzzQ3cUu4UEt3KcQ5YpViazIM6h8ByYKZP8A9d8QpkJ0WGX5btGDcVoA==}
-
-  '@material/tokens@14.0.0':
-    resolution: {integrity: sha512-SXgB9VwsKW4DFkHmJfDIS0x0cGdMWC1D06m6z/WQQ5P5j6/m0pKrbHVlrLzXcRjau+mFhXGvj/KyPo9Pp/Rc8Q==}
-
-  '@material/tooltip@14.0.0':
-    resolution: {integrity: sha512-rp7sOuVE1hmg4VgBJMnSvtDbSzctL42X7y1yv8ukuu40Sli+H5FT0Zbn351EfjJgQWg/AlXA6+reVXkXje8JzQ==}
-
-  '@material/top-app-bar@14.0.0':
-    resolution: {integrity: sha512-uPej5vHgZnlSB1+koiA9FnabXrHh3O/Npl2ifpUgDVwHDSOxKvLp2LNjyCO71co1QLNnNHIU0xXv3B97Gb0rpA==}
-
-  '@material/touch-target@14.0.0':
-    resolution: {integrity: sha512-o3kvxmS4HkmZoQTvtzLJrqSG+ezYXkyINm3Uiwio1PTg67pDgK5FRwInkz0VNaWPcw9+5jqjUQGjuZMtjQMq8w==}
-
-  '@material/typography@14.0.0':
-    resolution: {integrity: sha512-/QtHBYiTR+TPMryM/CT386B2WlAQf/Ae32V324Z7P40gHLKY/YBXx7FDutAWZFeOerq/two4Nd2aAHBcMM2wMw==}
 
   '@mdx-js/react@3.1.0':
     resolution: {integrity: sha512-QjHtSaoameoalGnKDT3FoIl4+9RwyTmo9ZJGBdLOks/YOiWHoRDI3PUwEzOE7kEmGcV3AFcp9K6dYu9rEuKLAQ==}
@@ -1257,135 +941,6 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@smui-extra/accordion@8.0.0-beta.3':
-    resolution: {integrity: sha512-uZPvjd2qZj80WYMvjOS2S2jVFq0qI809Y2f4LHEoshxBuck56HyC96ryh9333mcFqD60/DgpplsTIaV/XxqUxg==}
-
-  '@smui-extra/autocomplete@8.0.0-beta.3':
-    resolution: {integrity: sha512-JkH4COurBXg32NkbQM8v2UjGjkSQLPKpmNtVT9lbC/0WQvckrafiZSOlS2j6EcP6vvvs+dnf2Cs3ulCHPgfW/w==}
-
-  '@smui-extra/badge@8.0.0-beta.3':
-    resolution: {integrity: sha512-7SL7VapJtQ1O/9UwLYhAaGpcIu7em/DBEHfspreTxQmst3CodQuEMGBhj/6u9p33MruthOoPni1ZSuFb9yB8Kg==}
-
-  '@smui-extra/bottom-app-bar@8.0.0-beta.3':
-    resolution: {integrity: sha512-eqyeoB0bjLBsB5D3SUd0df2K30TA9aEE1D1w3AZ9BS1TrahRC4rnWSUXZY0HbLARzHZAVkj+YdUupqZb3hOdiw==}
-
-  '@smui-extra/chip-input@8.0.0-beta.3':
-    resolution: {integrity: sha512-qPTin4SG0VrRKNihSYW0Y62XKE/RaIBXvbKogaLp6MNy9sDhq/nWqhMow6z8Y/3BL9pwwEdTSPyBqZkAx1qxWA==}
-
-  '@smui/banner@8.0.0-beta.3':
-    resolution: {integrity: sha512-xv6TMV89xUeeyUx3YhBM7dhrl7Qp4naEzBlelJUTlcA2tfdUMI1tVzmQJHUgltxd1EjnUrY0Px6kNFOWbpeqwg==}
-
-  '@smui/button@8.0.0-beta.3':
-    resolution: {integrity: sha512-1jzK3wznd18kQxOyyrzGEijtcUcvuRcLhTaQwrYk6E7McjTD6O8gvLMTUCwLnQO4r3x9DHuUpBHnPxB4kBcg5w==}
-
-  '@smui/card@8.0.0-beta.3':
-    resolution: {integrity: sha512-mxTg8u74YC2F7UwcwjJfNcyoqxBJVrcx6zhyBti/BFrIJ0QdV/QpMqLNndrvCPV8amrODeBlNApiaqBmU4mLKQ==}
-
-  '@smui/checkbox@8.0.0-beta.3':
-    resolution: {integrity: sha512-aiYURQBlph7DNuKzfKmNHbS1FJLVcVdOMrXqB4pJoTrtT6iQKrnbVfhn/+zz8t2arwZwtzvIdOCp/GbhKC2Ttg==}
-
-  '@smui/chips@8.0.0-beta.3':
-    resolution: {integrity: sha512-bp1VVMcRl/dAVTsNZykh7EvdPCsPqENioIR9qAdE30pxGI8Xf/lnu4u6gViYXL4IQiKSvtyUPRkb28nvM1hLyw==}
-
-  '@smui/circular-progress@8.0.0-beta.3':
-    resolution: {integrity: sha512-3HguJAek80OUaOoNUeKghhIfhSNbt/lvhIbqe+YX2s3O++3HKXxykBRsAlSrtXbUdjWxB7A/d4RcSdbsQvGdVQ==}
-
-  '@smui/common@8.0.0-beta.3':
-    resolution: {integrity: sha512-j4XE0cGn1O4PgfAFyemNE6KQicnjOUnSb+gWD52GJntatBEhszz1GdaKUTIF4oxM/V7RW5nSX2xzrilPytLEwg==}
-
-  '@smui/data-table@8.0.0-beta.3':
-    resolution: {integrity: sha512-jXs23ZsUnDMxyI1xMR+wFb+JDmBW22nSBTbwSyK0odfed+dHyGGKGMHTt3eWsz1ImUJNod6eVLrhQ0vnST6wPA==}
-
-  '@smui/dialog@8.0.0-beta.3':
-    resolution: {integrity: sha512-bsOviW/jsSQwhBHOMjz+5iEpsaI2HZ6Baszp5Z1bVhgh+waVWcIZRTXV0TGLJEcQpian759Z7GaOkiaLFYsc6A==}
-
-  '@smui/drawer@8.0.0-beta.3':
-    resolution: {integrity: sha512-hMRopQV+oKTSf3IvV9t/Dc1gtalBMYj0fyiYpElfXP85ZNSmN0EfSoD39M7E9CgLywTgAmNTFUql10hNo5mdNw==}
-
-  '@smui/fab@8.0.0-beta.3':
-    resolution: {integrity: sha512-Bw02W+SuyDNuxiPv7RvvGOXMsFkW/e+tF0DbqPoC9sDmx9Ivjt4mOSohxaqhlsfCWhJd5w+nHV1QsTEcSpO9yQ==}
-
-  '@smui/floating-label@8.0.0-beta.3':
-    resolution: {integrity: sha512-lZmvDahjla7JDKspF9tBUq2sFpeaK5R22f2WCQGOmAV39ygV68ZZg7jKcwqDJJlLLflZXDmISmS/O2GTZQRyvg==}
-
-  '@smui/form-field@8.0.0-beta.3':
-    resolution: {integrity: sha512-gHXEMmj3ABDZ+P9s7zCHmOioLlyyPowomVhzVMBcuTqhBRXIfVwJkybcYseWtLrzE3eEjf0Ifi9m7LKzMeLYGg==}
-
-  '@smui/icon-button@8.0.0-beta.3':
-    resolution: {integrity: sha512-3tT3RHGsGaelfdl8o9lzvcHhg9XiaOFBYjz4cBPhkJIJ01/FBo2x9M/jno37+7Ic8CTffA8cZlQSqtF5P9epKA==}
-
-  '@smui/image-list@8.0.0-beta.3':
-    resolution: {integrity: sha512-idPfFM1uNocR4DXxOp5Xjb1JJ1hQ7Vm9KLQw2db83ALWHuJtMdExlyCl3PabgWuwG95ffOsdxOb8yDGMN+B6+g==}
-
-  '@smui/layout-grid@8.0.0-beta.3':
-    resolution: {integrity: sha512-YbK/3ppXONkeMKsHQMgAVKO8NQ/y+I4tMe2fAklXnU/q7UnoG8ltcD2zv9Y8M0fF7psDYl3Agt122ASyvZtnxQ==}
-
-  '@smui/line-ripple@8.0.0-beta.3':
-    resolution: {integrity: sha512-hnrLfyw6D7b8pBnd0Lcq+xVFTzAkAhL4D/hqzWhaA62PZmMGzpiju2/7CsTo80qfWqjHU43ku/C+2b4DMSFWMg==}
-
-  '@smui/linear-progress@8.0.0-beta.3':
-    resolution: {integrity: sha512-Vty0o1JanOcO0NDOBty+KVzmXv2UVWOiLJZ8RGhDWDBLlNkyqxUXvRS8KUhuT9YdGeSckU2Lvf7efqeCSm13ZQ==}
-
-  '@smui/list@8.0.0-beta.3':
-    resolution: {integrity: sha512-4ePgtxZwegu7poHL5HPtRQ3cyHIafoSsoy3JOV2Xs7ZZ+i1Kka9f1Fe9QPjvpdOoFg7XrdblRX15lGap0uaQfg==}
-
-  '@smui/menu-surface@8.0.0-beta.3':
-    resolution: {integrity: sha512-92ZFy5TMs4kDmqaxOWBLAju6jDaBahWPiNHZLuNyGzzMUU+5L3iaBzIkHRy9H5eSILJfEd6rpz0JlPNTT29scQ==}
-
-  '@smui/menu@8.0.0-beta.3':
-    resolution: {integrity: sha512-AKkHOGIKihpkfgyOODlQeHibrmuT7bo+b8GQTmkv61FLpX9AlAQ/YBo3cs4wJWvUGu4QmdS1JyGB9uPNW+ut8Q==}
-
-  '@smui/notched-outline@8.0.0-beta.3':
-    resolution: {integrity: sha512-l4n6b/VlQX51STktWi4sRk4wY3uhKe7XVAj7SO8yb1235djEucifKXsPnk49sKlPOUW5xUJVmn1VLKIhEAlFJA==}
-
-  '@smui/paper@8.0.0-beta.3':
-    resolution: {integrity: sha512-RKTC+VCIei7XsEOSrU79dnDg5NAauObHt9iFX0hu2vkubViPE1f8tnxCLo16nVapQiC0kVtLbh42AI6w4UErQw==}
-
-  '@smui/radio@8.0.0-beta.3':
-    resolution: {integrity: sha512-PkbXEBoSmniFQPx8b5uh3k9a+yeRnXrXpBpKANEn7AaItdIrfe84YpgNeenP16TuT4sbXefk5hiyckBUrrRqCw==}
-
-  '@smui/ripple@8.0.0-beta.3':
-    resolution: {integrity: sha512-4CCrNNuj7a0DD4LmR1SRT9TsDyP529bbbIzS3C3f0fcJvH5cQfvGjf/jkcz0nK2alMqbCKA3CEC3SZ3D9o3bRg==}
-
-  '@smui/segmented-button@8.0.0-beta.3':
-    resolution: {integrity: sha512-Vj+s5zk3YbzyH5B8DvlurkRc4afls99AYKE/ONvQX7G1fA+m0lqeJ57KgRxGH2Snf1t5EAd36agAXTXtfFvpow==}
-
-  '@smui/select@8.0.0-beta.3':
-    resolution: {integrity: sha512-/NHr6zwbHRGdcwGZPstYcRo0AOV2iftqmiqgLqpAGhWW/2OsR3eC5CFTY5SqE+dMwCkPcQEi1rYcCScYSyuZpQ==}
-
-  '@smui/slider@8.0.0-beta.3':
-    resolution: {integrity: sha512-34jN+OW4oMmIINt6nu1h5KvwVU4GwTIu2Ub324z5o1kjTfStLP0jw2Nx1T0gUmLWRZIqKU8kuuhAQsCh4vySZA==}
-
-  '@smui/snackbar@8.0.0-beta.3':
-    resolution: {integrity: sha512-RyudbDPBuprxqsCirfx/OzaZgRoipaeY6rt8bu1e2xlMvSM4R5HM335mz2WwXkHedsdg8Ng941JNLbYaYOwGFg==}
-
-  '@smui/switch@8.0.0-beta.3':
-    resolution: {integrity: sha512-c/e0AXVV9cdcz9/okt8EGYi597T2ZmLEm0i1f8Yikw/oghsrmHD2VzaLvMYNVmG6iXQ9resuy/RaWw+OJXZw0A==}
-
-  '@smui/tab-bar@8.0.0-beta.3':
-    resolution: {integrity: sha512-P34pWnwpdrENk2OB4Nbjnq4tzaPbaQHDxVq02Eqs2CPHYwkroSJQJAWkMo1Y2g0T51JQYaZeoFftpaqvt08s9w==}
-
-  '@smui/tab-indicator@8.0.0-beta.3':
-    resolution: {integrity: sha512-C3xjXEDssh6/3+rbpsEQ9qOH1zx12+bnvO5eVu5DhPUWrFuFWPAY+m/1/FIkQSZZ1CaSKHcqJQM3GTTdRwbhIg==}
-
-  '@smui/tab-scroller@8.0.0-beta.3':
-    resolution: {integrity: sha512-OS5RigcYj5CM78bg0igIVTEDv7aAUTqHIoCt89AFP3QtG5hp+X33rr4x0i3q42+QD6xpVYAHsleMUEJevxzauw==}
-
-  '@smui/tab@8.0.0-beta.3':
-    resolution: {integrity: sha512-fejlJ/VNvfn5DpeQxuhtmybh+4fro6XbHbkeAQ5ECEi2LqOOOHgu9nlgSE8raXoJ5dQMTzgB0YOwJA4/FIoVBg==}
-
-  '@smui/textfield@8.0.0-beta.3':
-    resolution: {integrity: sha512-+82oCsIvp/mOp7yi4J/lE+U040fWFXDaoo0aGoYurePhzlX8LIoEupAfIeQ56EBfkDwwW9ZkDpkfsFUc1oYU8A==}
-
-  '@smui/tooltip@8.0.0-beta.3':
-    resolution: {integrity: sha512-WYDwa+iBMZg+eYlJDj4OQRLnsZMxSsiWp+LY/X2MQxMtNlxHF6MVb90Q3VHIsHRw11lyzV8cDsKkP+i7ZJ0hCA==}
-
-  '@smui/top-app-bar@8.0.0-beta.3':
-    resolution: {integrity: sha512-/C5jZ/Zhdu9WmuouD3wTpSBNJPzZQLLLR77VBoEGLIwMs31LOKaMv96aO9RPYOlWAJb2isgN8kdFBOEN/2Lvnw==}
-
-  '@smui/touch-target@8.0.0-beta.3':
-    resolution: {integrity: sha512-Ut5ILLwneSLgRjUhsjV6GzyUTOAxBEKX/e085PmyLpZZdxPmlmx9NV8o3FZF0fgsmjSqiL9V6hND820mDBOgtQ==}
-
   '@sphinxxxx/color-conversion@2.2.2':
     resolution: {integrity: sha512-XExJS3cLqgrmNBIP3bBw6+1oQ1ksGjFh0+oClDKFYpCCqx/hlqwWO5KO/S63fzUo67SxI9dMrF0y5T/Ey7h8Zw==}
 
@@ -1503,6 +1058,102 @@ packages:
     peerDependencies:
       svelte: ^5.0.0
       vite: ^6.3.0 || ^7.0.0
+
+  '@swc/helpers@0.5.24':
+    resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
+
+  '@tailwindcss/node@4.3.5':
+    resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
+
+  '@tailwindcss/oxide-android-arm64@4.3.5':
+    resolution: {integrity: sha512-Se0z5xMqcSQanJD1IYmO0cGpK3iv0fp3ZsIT7xRJZ1Da5PghvNoc46zz4jIQn+aan3dV9T8AermFNN9QPmsh0Q==}
+    engines: {node: '>= 20'}
+    cpu: [arm64]
+    os: [android]
+
+  '@tailwindcss/oxide-darwin-arm64@4.3.5':
+    resolution: {integrity: sha512-UPrgTDuUbvmqGMZuCnmI3FKee/tYKzKdp00/kuB4oSGB213VYg8QTdF7lVhnPoBXq/mIfJ+ILoBFqNOboWcMwQ==}
+    engines: {node: '>= 20'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@tailwindcss/oxide-darwin-x64@4.3.5':
+    resolution: {integrity: sha512-E+p7HEtjI0b8D7kbbWxH067cGui6d4c79COGko9fAPVE3rwc1E7ld2HFCbaG86AOGWS5VKQYqZOaf38ya4uxTQ==}
+    engines: {node: '>= 20'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@tailwindcss/oxide-freebsd-x64@4.3.5':
+    resolution: {integrity: sha512-yWEWcWyAG7rWOcTpJTjdhQ3pcaFY2h+0bqTRfgU3G2fz87ZU3AKdvdZKhslD+kyHnjBUWKvNdRYwIYC5dI1tIg==}
+    engines: {node: '>= 20'}
+    cpu: [x64]
+    os: [freebsd]
+
+  '@tailwindcss/oxide-linux-arm-gnueabihf@4.3.5':
+    resolution: {integrity: sha512-WmeVjtJhZlr+smpqcdR2kQkkn6arHIJnUIBxTO2EJcTLGY1ecVXNo2hbSn8xc0IH2aEtys936iMWKGyj0GaKnA==}
+    engines: {node: '>= 20'}
+    cpu: [arm]
+    os: [linux]
+
+  '@tailwindcss/oxide-linux-arm64-gnu@4.3.5':
+    resolution: {integrity: sha512-DTCSyucc6ShMp1QMqV5R94Z7xlgNgUzkGmFF1rL5HH2Qjy4eSmEqy+YLGkqqYvWa4sILtgrBt1JjRKbneQtiFQ==}
+    engines: {node: '>= 20'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@tailwindcss/oxide-linux-arm64-musl@4.3.5':
+    resolution: {integrity: sha512-H9lsvO4x9E4nE4Hi8h7NHHw0O/kcVSu+iOyFHNGdYzazGgDjFHZbE6S3hQ8kMcbNXSBlMdNi67LV5EVqtpaJtw==}
+    engines: {node: '>= 20'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@tailwindcss/oxide-linux-x64-gnu@4.3.5':
+    resolution: {integrity: sha512-4uxQvtBvPuIdl13WfUBj9xMZHH14PtHZ8OZdtLmdyDtG66sCa1t599NZT+jagkUzRtWhuul1qRZQ1nAJscXN5g==}
+    engines: {node: '>= 20'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@tailwindcss/oxide-linux-x64-musl@4.3.5':
+    resolution: {integrity: sha512-0JQAzs7jwbA7O6+z/adU+Jk3AXwsu3npAhtr5escXS7TqEqWcaDV7qHuI+0Vy/KQRuVGnLQREcSJWYauyV3oqg==}
+    engines: {node: '>= 20'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@tailwindcss/oxide-wasm32-wasi@4.3.5':
+    resolution: {integrity: sha512-OJhFmlEfdzMr+avACdi40RPtnkW0B6hXyxL/8r+tnEHBWZji36CYRjEXrrvgBmaYsD3oEOBqwYFRKsYvzFe7Bw==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
+    bundledDependencies:
+      - '@napi-rs/wasm-runtime'
+      - '@emnapi/core'
+      - '@emnapi/runtime'
+      - '@tybys/wasm-util'
+      - '@emnapi/wasi-threads'
+      - tslib
+
+  '@tailwindcss/oxide-win32-arm64-msvc@4.3.5':
+    resolution: {integrity: sha512-9o8jgthi+QE5eandnboiJT64VQfnIArfZzSTdgbhEK5aafdiu2jTW9Honi/mwYHxBZuH1vAC57IFyrh+0iK5Gg==}
+    engines: {node: '>= 20'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@tailwindcss/oxide-win32-x64-msvc@4.3.5':
+    resolution: {integrity: sha512-XiKFfIy1RWe7qK4WqByxNW7Oz1/nkOy8o/BWhHminyV1PmpUd8Eedj5v2A8h2kpqeVlz6xRnwk9Fr/ZXNLcZfg==}
+    engines: {node: '>= 20'}
+    cpu: [x64]
+    os: [win32]
+
+  '@tailwindcss/oxide@4.3.5':
+    resolution: {integrity: sha512-PynqGLZsZvwM9tqD/CUxkOIfyd6K5elZ2MooauzJryP/UqXYgi3yYbtt3N0Xe+MHV/eFKPFQCEfIKAqlAS1CBg==}
+    engines: {node: '>= 20'}
+
+  '@tailwindcss/vite@4.3.5':
+    resolution: {integrity: sha512-BCNiY0a1ZjdOHVqw7kyb7U72BwfMF3dfUuN+tQsLWky/J5JOI/r7abibglXfygrZhVO/3u3V+E25kkKTeMkXaQ==}
+    peerDependencies:
+      vite: ^5.2.0 || ^6 || ^7 || ^8
 
   '@testing-library/dom@10.4.0':
     resolution: {integrity: sha512-pemlzrSESWbdAloYml3bAJMEfNh1Z7EduzqPKprCH5S341frlpYnUEW0H72dLxa6IsYr+mPno20GiSm+h9dEdQ==}
@@ -1848,6 +1499,13 @@ packages:
   bindings@1.5.0:
     resolution: {integrity: sha512-p2q/t/mhvuOj/UeLlV6566GD/guowlr0hHxClI0W9m7MWYkL1F0hLo+0Aexs9HSPCtR1SXQ0TD3MMKrXZajbiQ==}
 
+  bits-ui@2.23.0:
+    resolution: {integrity: sha512-RJ3YNFiJTAEVJacCj6GfeeilediU6cubid8DFQCMiHH7UeyQHxs4WZKrt+YXQ0AG6MwMeOC1jUM9fBH5WXB6fA==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      '@internationalized/date': ^3.8.1
+      svelte: ^5.33.0
+
   bn.js@4.12.2:
     resolution: {integrity: sha512-n4DSx829VRTRByMRGdjQ9iqsN0Bh4OolPsFnaZBLcbi8iXcB+kJ9s7EnRt4wILZNV3kPLHkRVfOc/HvhC3ovDw==}
 
@@ -1973,10 +1631,6 @@ packages:
   cipher-base@1.0.6:
     resolution: {integrity: sha512-3Ek9H3X6pj5TgenXYtNWdaBon1tgYCaebd+XPg0keyjEbEfkD4KkmAxkQ/i1vYvxdcT5nscLBfq9VJRmCBcFSw==}
     engines: {node: '>= 0.10'}
-
-  cliui@8.0.1:
-    resolution: {integrity: sha512-BSeNnyus75C4//NQ9gQt1/csTXyo/8Sb+afLAkzAptFuMsod9HFokGNudZpi/oQV73hnVK+sR+5PVRMd+Dr7YQ==}
-    engines: {node: '>=12'}
 
   clsx@2.1.1:
     resolution: {integrity: sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA==}
@@ -2220,6 +1874,10 @@ packages:
     resolution: {integrity: sha512-Q0n9HRi4m6JuGIV1eFlmvJB7ZEVxu93IrMyiMsGC0lrMJMWzRgx6WGquyfQgZVb31vhGgXnfmPNNXmxnOkRBrg==}
     engines: {node: '>= 0.8'}
 
+  enhanced-resolve@5.27.2:
+    resolution: {integrity: sha512-Cpp3nuaI7ZdgEsvVP6zzk08uxrfGTSUnDwijv6PZfe8qHjcUYv5X9bJF71WTt5HwOeaeVandf9zACK4jcWroNw==}
+    engines: {node: '>=10.13.0'}
+
   es-define-property@1.0.1:
     resolution: {integrity: sha512-e3nRfgfUZ4rNGL232gUgX06QNyyez04KdjFrF+LTRoOXmrOgFKDg4BCdsjW8EnT69eqdYGmRpJwiPVYNrCaW3g==}
     engines: {node: '>= 0.4'}
@@ -2244,10 +1902,6 @@ packages:
     resolution: {integrity: sha512-P8OtKZRv/5J5hhz0cUAdu/cLuPIKXpQl1R9pZtvmHWQvrAUVd0UNIPT4IB4W3rNOqVO0rlqHmCIbSwxh/c9yUQ==}
     engines: {node: '>=18'}
     hasBin: true
-
-  escalade@3.2.0:
-    resolution: {integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==}
-    engines: {node: '>=6'}
 
   escape-html@1.0.3:
     resolution: {integrity: sha512-NiSupZ4OeuGwr68lGIeym/ksIZMJodUGOSCZ/FSnTxcrekbvqrgdUxlJOMpijaKZVjAJrWrGs/6Jy8OMuyj9ow==}
@@ -2470,10 +2124,6 @@ packages:
   function-bind@1.1.2:
     resolution: {integrity: sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==}
 
-  get-caller-file@2.0.5:
-    resolution: {integrity: sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==}
-    engines: {node: 6.* || 8.* || >= 10.*}
-
   get-intrinsic@1.3.0:
     resolution: {integrity: sha512-9fSjSaos/fRIVIp+xSJlE6lfwhES7LNtKaCBIamHsjr2na1BiABJPo0mOjjz8GJDURarmCPGqaiVg5mfjb98CQ==}
     engines: {node: '>= 0.4'}
@@ -2612,6 +2262,9 @@ packages:
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==}
 
+  inline-style-parser@0.2.7:
+    resolution: {integrity: sha512-Nb2ctOyNR8DqQoR0OwRG95uNWIC0C1lCgf5Naz5H6Ji72KZ8OcFZLz2P5sNgwlyoJ8Yif11oMuYs5pBQa86csA==}
+
   ipaddr.js@1.9.1:
     resolution: {integrity: sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g==}
     engines: {node: '>= 0.10'}
@@ -2718,6 +2371,10 @@ packages:
   jackspeak@3.4.3:
     resolution: {integrity: sha512-OGlZQpz2yfahA/Rd1Y8Cd9SIEsqvXkLVoSw/cgwhnhFMDbsQFeZYoJJ7bIZBS9BcamUW96asq/npPWugM+RQBw==}
 
+  jiti@2.7.0:
+    resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
+    hasBin: true
+
   jmespath@0.16.0:
     resolution: {integrity: sha512-9FzQjJ7MATs1tSpnco1K6ayiYE3figslrXA72G2HQ/n76RzvYlofyi5QM+iX4YRs/pu3yzxlVQSST23+dMDknw==}
     engines: {node: '>= 0.6.0'}
@@ -2784,6 +2441,80 @@ packages:
     resolution: {integrity: sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==}
     engines: {node: '>= 0.8.0'}
 
+  lightningcss-android-arm64@1.33.0:
+    resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [arm64]
+    os: [android]
+
+  lightningcss-darwin-arm64@1.33.0:
+    resolution: {integrity: sha512-Sciaz8eenNTKn9b3t7+xr0ipTp9YxKQY4npwQ3mrRuL0BAVHBLyZxofhaKBAVtzmtRZ/zTyo0/to4B1uWG/Djg==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [arm64]
+    os: [darwin]
+
+  lightningcss-darwin-x64@1.33.0:
+    resolution: {integrity: sha512-Z5UPAxzrjlWNNyGy6i65cJzzvgJ5D3T6wMvs+gWpY9d7qRhANrxqAp6LhxIgZhWEw18RfJTGcRxjuLIBr+m8XQ==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  lightningcss-freebsd-x64@1.33.0:
+    resolution: {integrity: sha512-QQM/Ti/hQajJwCY+RiWuCZ9sdtI/XQk7nDK5vC8kkdwixezOlDgvDx7+RT+QjK6FcFT4MpsuoBnHIo/O3StRRg==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [x64]
+    os: [freebsd]
+
+  lightningcss-linux-arm-gnueabihf@1.33.0:
+    resolution: {integrity: sha512-N7FVBe6iS24MlM6R/4RBTxGhQheZGs7tiQ9U32UtF75NzP5Q7xWPRqLBCKxlRQRk3rY1jCIPLzx7WzOhuUIRLQ==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [arm]
+    os: [linux]
+
+  lightningcss-linux-arm64-gnu@1.33.0:
+    resolution: {integrity: sha512-j2v/itmy4HlNxlc6voKXYgBqNi0Ng2LShg4z7GufpEgs05P+2suBVyi9I6YHq5uoVFx9ETin3eCEhLVyXGQnKg==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  lightningcss-linux-arm64-musl@1.33.0:
+    resolution: {integrity: sha512-yiO5ROMuYQgXbC60yjZU5CYSFZGKXL0HFATXt9mHJn1+zW55oCtMI9NfcVhYLMFDL7gV7oBPon/EmMMGg2OvtQ==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  lightningcss-linux-x64-gnu@1.33.0:
+    resolution: {integrity: sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  lightningcss-linux-x64-musl@1.33.0:
+    resolution: {integrity: sha512-RYiYbkokw0trfKqqzfF55lginwEPrD3OJDfTuJzFs1MK6iFnDenaz1fqLLtX4ITG3OktJQXOeTaw1awrBAlZPw==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  lightningcss-win32-arm64-msvc@1.33.0:
+    resolution: {integrity: sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [arm64]
+    os: [win32]
+
+  lightningcss-win32-x64-msvc@1.33.0:
+    resolution: {integrity: sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA==}
+    engines: {node: '>= 12.0.0'}
+    cpu: [x64]
+    os: [win32]
+
+  lightningcss@1.33.0:
+    resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
+    engines: {node: '>= 12.0.0'}
+
   lilconfig@2.1.0:
     resolution: {integrity: sha512-utWOt/GHzuUxnLKxB6dk81RoOeoNeHgbrXiuGk4yyF5qlRz+iIVWu56E2fqGHFrXz0QNUhLB/8nKqvRH66JKGQ==}
     engines: {node: '>=10'}
@@ -2830,6 +2561,9 @@ packages:
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
+
+  magic-string@1.4.5:
+    resolution: {integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==}
 
   magicast@0.3.5:
     resolution: {integrity: sha512-L0WhttDl+2BOsybvEOLK7fW3UA0OQ0IQ2d6Zl2x/a6vVRs3bAY0ECOSHHeL5jD+SbOpOCUEi0y1DgHEn9Qn1AQ==}
@@ -3288,10 +3022,6 @@ packages:
     resolution: {integrity: sha512-6tDA8g98We0zd0GvVeMT9arEOnTw9qM03L9cJXaCjrip1OO764RDBLBfrB4cwzNGDj5OA5ioymC9GkizgWJDUg==}
     engines: {node: '>=8'}
 
-  require-directory@2.1.1:
-    resolution: {integrity: sha512-fGxEI7+wsG9xrvdjsrlmL22OMTTiHRwAMroiEeMgq8gzoLC/PQr7RsRDSTLUg/bZAZtF+TVIkHc6/4RIKrui+Q==}
-    engines: {node: '>=0.10.0'}
-
   require-from-string@2.0.2:
     resolution: {integrity: sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==}
     engines: {node: '>=0.10.0'}
@@ -3333,6 +3063,15 @@ packages:
 
   run-parallel@1.2.0:
     resolution: {integrity: sha512-5l4VyZR86LZ/lDxZTR6jqL8AFE2S0IFLMP26AbjsLVADxHdhB/c0GUsH+y39UfCi3dzz8OlQuPmnaJOMoDHQBA==}
+
+  runed@0.35.1:
+    resolution: {integrity: sha512-2F4Q/FZzbeJTFdIS/PuOoPRSm92sA2LhzTnv6FXhCoENb3huf5+fDuNOg1LNvGOouy3u/225qxmuJvcV3IZK5Q==}
+    peerDependencies:
+      '@sveltejs/kit': ^2.21.0
+      svelte: ^5.7.0
+    peerDependenciesMeta:
+      '@sveltejs/kit':
+        optional: true
 
   sade@1.8.1:
     resolution: {integrity: sha512-xal3CZX1Xlo/k4ApwCFrHVACi9fBqJ7V+mwhBsuf/1IOKbBy098Fex+Wa/5QMubw09pSZ/u8EY8PWgevJsXp1A==}
@@ -3440,10 +3179,6 @@ packages:
     resolution: {integrity: sha512-2wcC/oGxHis/BoHkkPwldgiPSYcpZK3JU28WoMVv55yHJgcZ8rlXvuG9iZggz+sU1d4bRgIGASwyWqjxu3FM0g==}
     engines: {node: '>=18'}
 
-  smui-theme@8.0.0-beta.3:
-    resolution: {integrity: sha512-zim2sP1GxO8oQr8jbxd9T7w56apDZpm1i8+GGu67BdLk+x7E/Lm3ppRFyR8HrFENGJJiuJUo1CWZf/IeuvTKYQ==}
-    hasBin: true
-
   source-map-js@1.2.1:
     resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
     engines: {node: '>=0.10.0'}
@@ -3527,6 +3262,9 @@ packages:
   style-mod@4.1.2:
     resolution: {integrity: sha512-wnD1HyVqpJUI2+eKZ+eo1UwghftP6yuFheBqqe+bWCotBjC2K1YnteJILRMs3SM4V/0dLEW1SC27MWP5y+mwmw==}
 
+  style-to-object@1.0.14:
+    resolution: {integrity: sha512-LIN7rULI0jBscWQYaSswptyderlarFkjQ+t79nzty8tcIAceVomEVlLzH5VP4Cmsv6MtKhs7qaAiwlcp+Mgaxw==}
+
   supports-color@5.5.0:
     resolution: {integrity: sha512-QjVjwdXIt408MIiAqCX4oUKsgU2EqAGzs2Ppkm4aQYbjm+ZEWEcW4SfFNTr4uMNZma0ey4f5lgLrkB0aX0QMow==}
     engines: {node: '>=4'}
@@ -3584,9 +3322,6 @@ packages:
     peerDependencies:
       svelte: ^5.0.0
 
-  svelte-material-ui@8.0.0-beta.3:
-    resolution: {integrity: sha512-X1qifLdsIGgsfu3WkaAEbDumFYc6KpdHTZwwSaSFgO5se4wUs5LuLCszFG2GYdBcOi+wVa3Ko7FenMu+zz28XQ==}
-
   svelte-persisted-store@0.12.0:
     resolution: {integrity: sha512-BdBQr2SGSJ+rDWH8/aEV5GthBJDapVP0GP3fuUCA7TjYG5ctcB+O9Mj9ZC0+Jo1oJMfZUd1y9H68NFRR5MyIJA==}
     engines: {node: '>=0.14'}
@@ -3595,6 +3330,12 @@ packages:
 
   svelte-select@5.8.3:
     resolution: {integrity: sha512-nQsvflWmTCOZjssdrNptzfD1Ok45hHVMTL5IHay5DINk7dfu5Er+8KsVJnZMJdSircqtR0YlT4YkCFlxOUhVPA==}
+
+  svelte-toolbelt@0.10.7:
+    resolution: {integrity: sha512-gjuUVEEpo38UJCeI1ssE3NxG31tYENczPTcTGTXf4338qAQNdR9I1oAEbQY0KQFmbdUojNIhHuRNix7ThwFNxQ==}
+    engines: {node: '>=18', pnpm: '>=8.7.0'}
+    peerDependencies:
+      svelte: ^5.30.2
 
   svelte2tsx@0.7.40:
     resolution: {integrity: sha512-Fgqe2lzC9DWT/kQTIXqN39O2ot9rUqzUu9dqpbuI6EsaEJ6+RSXVmXnxcNYMlKb2LRPDoIg9TVzXYWwi0zhCmQ==}
@@ -3610,6 +3351,23 @@ packages:
     resolution: {integrity: sha512-bYd2lrhc+VarcpkgWclcUi92wYCpOgMws9Sd1hG1ntAu0NEy+14CbotuFjshBU2kt9rYj9TSmDcybpxpeTU1fg==}
     peerDependencies:
       react: ^16.11.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+
+  tabbable@6.5.2:
+    resolution: {integrity: sha512-XgdnB1nGU6KU4VgMnZPaZCx7M1hBrLyEiZYau2G2gq9UT0d7d4FUBlNX7vvPlm/B1vk1PjrzJBx9Lbv4fsqS9g==}
+
+  tailwind-merge@3.7.3:
+    resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
+
+  tailwind-variants@4.1.0:
+    resolution: {integrity: sha512-oAYpaB3eFFpitkhcaVD+q9Q+evW2L2AHC6uNuIMHqa8WZGVi17OanN4j5d1l99fGDYBWq9LYg0ew/458XVXWlQ==}
+    engines: {node: '>=16.9.x', pnpm: '>=7.x'}
+
+  tailwindcss@4.3.5:
+    resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
+
+  tapable@2.3.6:
+    resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
+    engines: {node: '>=6'}
 
   tar@7.5.2:
     resolution: {integrity: sha512-7NyxrTE4Anh8km8iEy7o0QYPs+0JKBTj5ZaqHg6B39erLg0qYXN3BijtShwbsNSvQ+LN75+KV+C4QR/f6Gwnpg==}
@@ -3955,10 +3713,6 @@ packages:
     resolution: {integrity: sha512-LKYU1iAXJXUgAXn9URjiu+MWhyUXHsvfp7mcuYm9dSUKK0/CjtrUwFAxD82/mCWbtLsGjFIad0wIsod4zrTAEQ==}
     engines: {node: '>=0.4'}
 
-  y18n@5.0.8:
-    resolution: {integrity: sha512-0pfFzegeDWJHJIAmTLRP2DwHjdF5s7jo9tuztdQxAhINCdvS+3nGINqPd00AphqJR/0LhANUS6/+7SCb98YOfA==}
-    engines: {node: '>=10'}
-
   yallist@5.0.0:
     resolution: {integrity: sha512-YgvUTfwqyc7UXVMrB+SImsVYSmTS8X/tSrtdNZMImM+n7+QTriRXyXim0mBrTXNeqzVF0KWGgHPeiyViFFrNDw==}
     engines: {node: '>=18'}
@@ -3966,14 +3720,6 @@ packages:
   yaml@1.10.2:
     resolution: {integrity: sha512-r3vXyErRCYJ7wg28yvBY5VSoAF8ZvlcW9/BwUzEtUsjvX/DKs24dIkuwjtuprwJJHsbyUbLApepYTR1BN4uHrg==}
     engines: {node: '>= 6'}
-
-  yargs-parser@21.1.1:
-    resolution: {integrity: sha512-tVpsJW7DdjecAiFpbIB1e3qxIQsE6NoPc5/eTdrbbIC4h0LVsWhnoa3g+m2HclBIujHzsxZ4VJVA+GUuc2/LBw==}
-    engines: {node: '>=12'}
-
-  yargs@17.7.2:
-    resolution: {integrity: sha512-7dSzzRQ++CKnNI/krKnYRV7JKKPUXMEh61soaHKg9mrWEhzFWhFnxPxGl+69cD1Ou63C13NUPCnmIcrvqCuM6w==}
-    engines: {node: '>=12'}
 
   yn@3.1.1:
     resolution: {integrity: sha512-Ux4ygGWsu2c7isFWe8Yu1YluJmqVhxqK2cLXNQA5AcC3QfbGNpM7fu0Y8b/z16pXLnFxZYvWhd3fhBY9DLmC6Q==}
@@ -4229,9 +3975,9 @@ snapshots:
   '@esbuild/win32-x64@0.25.5':
     optional: true
 
-  '@eslint-community/eslint-utils@4.7.0(eslint@9.30.1(supports-color@5.5.0))':
+  '@eslint-community/eslint-utils@4.7.0(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))':
     dependencies:
-      eslint: 9.30.1(supports-color@5.5.0)
+      eslint: 9.30.1(jiti@2.7.0)(supports-color@5.5.0)
       eslint-visitor-keys: 3.4.3
 
   '@eslint-community/regexpp@4.12.1': {}
@@ -4281,12 +4027,23 @@ snapshots:
     dependencies:
       '@floating-ui/utils': 0.2.10
 
+  '@floating-ui/core@1.8.0':
+    dependencies:
+      '@floating-ui/utils': 0.2.12
+
   '@floating-ui/dom@1.7.2':
     dependencies:
       '@floating-ui/core': 1.7.2
       '@floating-ui/utils': 0.2.10
 
+  '@floating-ui/dom@1.8.0':
+    dependencies:
+      '@floating-ui/core': 1.8.0
+      '@floating-ui/utils': 0.2.12
+
   '@floating-ui/utils@0.2.10': {}
+
+  '@floating-ui/utils@0.2.12': {}
 
   '@fontsource/fira-mono@5.2.6': {}
 
@@ -4312,6 +4069,10 @@ snapshots:
   '@humanwhocodes/retry@0.3.1': {}
 
   '@humanwhocodes/retry@0.4.3': {}
+
+  '@internationalized/date@3.12.4':
+    dependencies:
+      '@swc/helpers': 0.5.24
 
   '@isaacs/balanced-match@4.0.1': {}
 
@@ -4355,6 +4116,8 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.5.5': {}
 
+  '@jridgewell/sourcemap-codec@1.6.0': {}
+
   '@jridgewell/trace-mapping@0.3.29':
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
@@ -4396,6 +4159,10 @@ snapshots:
     dependencies:
       '@lezer/common': 1.2.3
 
+  '@lucide/svelte@1.88.0(svelte@5.45.6)':
+    dependencies:
+      svelte: 5.45.6
+
   '@mapbox/node-pre-gyp@2.0.3':
     dependencies:
       consola: 3.4.2
@@ -4412,535 +4179,6 @@ snapshots:
   '@marcbachmann/cel-js@8.0.0': {}
 
   '@marijn/find-cluster-break@1.0.2': {}
-
-  '@material/animation@14.0.0':
-    dependencies:
-      tslib: 2.8.1
-
-  '@material/banner@14.0.0':
-    dependencies:
-      '@material/base': 14.0.0
-      '@material/button': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/tokens': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/base@14.0.0':
-    dependencies:
-      tslib: 2.8.1
-
-  '@material/button@14.0.0':
-    dependencies:
-      '@material/density': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/focus-ring': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/tokens': 14.0.0
-      '@material/touch-target': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/card@14.0.0':
-    dependencies:
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      tslib: 2.8.1
-
-  '@material/checkbox@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/density': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/focus-ring': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/touch-target': 14.0.0
-      tslib: 2.8.1
-
-  '@material/chips@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/checkbox': 14.0.0
-      '@material/density': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/focus-ring': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/tokens': 14.0.0
-      '@material/touch-target': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/circular-progress@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/progress-indicator': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/theme': 14.0.0
-      tslib: 2.8.1
-
-  '@material/data-table@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/checkbox': 14.0.0
-      '@material/density': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/icon-button': 14.0.0
-      '@material/linear-progress': 14.0.0
-      '@material/list': 14.0.0
-      '@material/menu': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/select': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/touch-target': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/density@14.0.0':
-    dependencies:
-      tslib: 2.8.1
-
-  '@material/dialog@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/button': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/icon-button': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/tokens': 14.0.0
-      '@material/touch-target': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/dom@14.0.0':
-    dependencies:
-      '@material/feature-targeting': 14.0.0
-      tslib: 2.8.1
-
-  '@material/drawer@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/list': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/elevation@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/theme': 14.0.0
-      tslib: 2.8.1
-
-  '@material/fab@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/focus-ring': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/tokens': 14.0.0
-      '@material/touch-target': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/feature-targeting@14.0.0':
-    dependencies:
-      tslib: 2.8.1
-
-  '@material/floating-label@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/focus-ring@14.0.0':
-    dependencies:
-      '@material/dom': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/rtl': 14.0.0
-
-  '@material/form-field@14.0.0':
-    dependencies:
-      '@material/base': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/icon-button@14.0.0':
-    dependencies:
-      '@material/base': 14.0.0
-      '@material/density': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/focus-ring': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/touch-target': 14.0.0
-      tslib: 2.8.1
-
-  '@material/image-list@14.0.0':
-    dependencies:
-      '@material/feature-targeting': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/layout-grid@14.0.0':
-    dependencies:
-      tslib: 2.8.1
-
-  '@material/line-ripple@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/theme': 14.0.0
-      tslib: 2.8.1
-
-  '@material/linear-progress@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/progress-indicator': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/theme': 14.0.0
-      tslib: 2.8.1
-
-  '@material/list@14.0.0':
-    dependencies:
-      '@material/base': 14.0.0
-      '@material/density': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/menu-surface@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      tslib: 2.8.1
-
-  '@material/menu@14.0.0':
-    dependencies:
-      '@material/base': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/list': 14.0.0
-      '@material/menu-surface': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/theme': 14.0.0
-      tslib: 2.8.1
-
-  '@material/notched-outline@14.0.0':
-    dependencies:
-      '@material/base': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/floating-label': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      tslib: 2.8.1
-
-  '@material/progress-indicator@14.0.0':
-    dependencies:
-      tslib: 2.8.1
-
-  '@material/radio@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/density': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/focus-ring': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/touch-target': 14.0.0
-      tslib: 2.8.1
-
-  '@material/ripple@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/theme': 14.0.0
-      tslib: 2.8.1
-
-  '@material/rtl@14.0.0':
-    dependencies:
-      '@material/theme': 14.0.0
-      tslib: 2.8.1
-
-  '@material/segmented-button@14.0.0':
-    dependencies:
-      '@material/base': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/touch-target': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/select@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/density': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/floating-label': 14.0.0
-      '@material/line-ripple': 14.0.0
-      '@material/list': 14.0.0
-      '@material/menu': 14.0.0
-      '@material/menu-surface': 14.0.0
-      '@material/notched-outline': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/tokens': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/shape@14.0.0':
-    dependencies:
-      '@material/feature-targeting': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/theme': 14.0.0
-      tslib: 2.8.1
-
-  '@material/slider@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/snackbar@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/button': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/icon-button': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/switch@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/density': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/focus-ring': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/tokens': 14.0.0
-      tslib: 2.8.1
-
-  '@material/tab-bar@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/density': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/tab': 14.0.0
-      '@material/tab-indicator': 14.0.0
-      '@material/tab-scroller': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/tab-indicator@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/theme': 14.0.0
-      tslib: 2.8.1
-
-  '@material/tab-scroller@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/tab': 14.0.0
-      tslib: 2.8.1
-
-  '@material/tab@14.0.0':
-    dependencies:
-      '@material/base': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/focus-ring': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/tab-indicator': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/textfield@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/density': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/floating-label': 14.0.0
-      '@material/line-ripple': 14.0.0
-      '@material/notched-outline': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/tokens': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/theme@14.0.0':
-    dependencies:
-      '@material/feature-targeting': 14.0.0
-      tslib: 2.8.1
-
-  '@material/tokens@14.0.0':
-    dependencies:
-      '@material/elevation': 14.0.0
-
-  '@material/tooltip@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/top-app-bar@14.0.0':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/base': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      tslib: 2.8.1
-
-  '@material/touch-target@14.0.0':
-    dependencies:
-      '@material/base': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/rtl': 14.0.0
-      tslib: 2.8.1
-
-  '@material/typography@14.0.0':
-    dependencies:
-      '@material/feature-targeting': 14.0.0
-      '@material/theme': 14.0.0
-      tslib: 2.8.1
 
   '@mdx-js/react@3.1.0(@types/react@19.1.8)(react@19.1.0)':
     dependencies:
@@ -5135,320 +4373,6 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.44.1':
     optional: true
 
-  '@smui-extra/accordion@8.0.0-beta.3':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/paper': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui-extra/autocomplete@8.0.0-beta.3':
-    dependencies:
-      '@smui/common': 8.0.0-beta.3
-      '@smui/list': 8.0.0-beta.3
-      '@smui/menu': 8.0.0-beta.3
-      '@smui/menu-surface': 8.0.0-beta.3
-      '@smui/textfield': 8.0.0-beta.3
-
-  '@smui-extra/badge@8.0.0-beta.3':
-    dependencies:
-      '@material/feature-targeting': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui-extra/bottom-app-bar@8.0.0-beta.3':
-    dependencies:
-      '@material/feature-targeting': 14.0.0
-      '@material/theme': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/paper': 8.0.0-beta.3
-
-  '@smui-extra/chip-input@8.0.0-beta.3':
-    dependencies:
-      '@smui-extra/autocomplete': 8.0.0-beta.3
-      '@smui/chips': 8.0.0-beta.3
-      '@smui/common': 8.0.0-beta.3
-      '@smui/floating-label': 8.0.0-beta.3
-      '@smui/line-ripple': 8.0.0-beta.3
-      '@smui/list': 8.0.0-beta.3
-      '@smui/textfield': 8.0.0-beta.3
-
-  '@smui/banner@8.0.0-beta.3':
-    dependencies:
-      '@material/banner': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/button@8.0.0-beta.3':
-    dependencies:
-      '@material/button': 14.0.0
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/card@8.0.0-beta.3':
-    dependencies:
-      '@material/card': 14.0.0
-      '@smui/button': 8.0.0-beta.3
-      '@smui/common': 8.0.0-beta.3
-      '@smui/icon-button': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/checkbox@8.0.0-beta.3':
-    dependencies:
-      '@material/checkbox': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/chips@8.0.0-beta.3':
-    dependencies:
-      '@material/chips': 14.0.0
-      '@material/dom': 14.0.0
-      '@material/rtl': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/circular-progress@8.0.0-beta.3':
-    dependencies:
-      '@material/circular-progress': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/common@8.0.0-beta.3':
-    dependencies:
-      '@material/dom': 14.0.0
-
-  '@smui/data-table@8.0.0-beta.3':
-    dependencies:
-      '@material/data-table': 14.0.0
-      '@material/dom': 14.0.0
-      '@smui/checkbox': 8.0.0-beta.3
-      '@smui/common': 8.0.0-beta.3
-      '@smui/icon-button': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-      '@smui/select': 8.0.0-beta.3
-
-  '@smui/dialog@8.0.0-beta.3':
-    dependencies:
-      '@material/button': 14.0.0
-      '@material/dialog': 14.0.0
-      '@material/dom': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/drawer@8.0.0-beta.3':
-    dependencies:
-      '@material/dom': 14.0.0
-      '@material/drawer': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/fab@8.0.0-beta.3':
-    dependencies:
-      '@material/fab': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/floating-label@8.0.0-beta.3':
-    dependencies:
-      '@material/floating-label': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/form-field@8.0.0-beta.3':
-    dependencies:
-      '@material/feature-targeting': 14.0.0
-      '@material/form-field': 14.0.0
-      '@material/rtl': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/icon-button@8.0.0-beta.3':
-    dependencies:
-      '@material/density': 14.0.0
-      '@material/icon-button': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/image-list@8.0.0-beta.3':
-    dependencies:
-      '@material/image-list': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/layout-grid@8.0.0-beta.3':
-    dependencies:
-      '@material/layout-grid': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/line-ripple@8.0.0-beta.3':
-    dependencies:
-      '@material/line-ripple': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/linear-progress@8.0.0-beta.3':
-    dependencies:
-      '@material/linear-progress': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/list@8.0.0-beta.3':
-    dependencies:
-      '@material/dom': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/list': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/menu-surface@8.0.0-beta.3':
-    dependencies:
-      '@material/animation': 14.0.0
-      '@material/menu-surface': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/menu@8.0.0-beta.3':
-    dependencies:
-      '@material/dom': 14.0.0
-      '@material/menu': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/list': 8.0.0-beta.3
-      '@smui/menu-surface': 8.0.0-beta.3
-
-  '@smui/notched-outline@8.0.0-beta.3':
-    dependencies:
-      '@material/notched-outline': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/floating-label': 8.0.0-beta.3
-
-  '@smui/paper@8.0.0-beta.3':
-    dependencies:
-      '@material/elevation': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/shape': 14.0.0
-      '@material/theme': 14.0.0
-      '@material/typography': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/radio@8.0.0-beta.3':
-    dependencies:
-      '@material/radio': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/ripple@8.0.0-beta.3':
-    dependencies:
-      '@material/dom': 14.0.0
-      '@material/ripple': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/segmented-button@8.0.0-beta.3':
-    dependencies:
-      '@material/base': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/segmented-button': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/select@8.0.0-beta.3':
-    dependencies:
-      '@material/feature-targeting': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/select': 14.0.0
-      '@material/theme': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/floating-label': 8.0.0-beta.3
-      '@smui/line-ripple': 8.0.0-beta.3
-      '@smui/list': 8.0.0-beta.3
-      '@smui/menu': 8.0.0-beta.3
-      '@smui/menu-surface': 8.0.0-beta.3
-      '@smui/notched-outline': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/slider@8.0.0-beta.3':
-    dependencies:
-      '@material/dom': 14.0.0
-      '@material/slider': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/snackbar@8.0.0-beta.3':
-    dependencies:
-      '@material/dom': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/snackbar': 14.0.0
-      '@smui/button': 8.0.0-beta.3
-      '@smui/common': 8.0.0-beta.3
-      '@smui/icon-button': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/switch@8.0.0-beta.3':
-    dependencies:
-      '@material/feature-targeting': 14.0.0
-      '@material/switch': 14.0.0
-      '@material/theme': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/tab-bar@8.0.0-beta.3':
-    dependencies:
-      '@material/tab-bar': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/tab': 8.0.0-beta.3
-      '@smui/tab-scroller': 8.0.0-beta.3
-
-  '@smui/tab-indicator@8.0.0-beta.3':
-    dependencies:
-      '@material/tab-indicator': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/tab-scroller@8.0.0-beta.3':
-    dependencies:
-      '@material/dom': 14.0.0
-      '@material/tab-scroller': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/tab@8.0.0-beta.3':
-    dependencies:
-      '@material/tab': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-      '@smui/tab-indicator': 8.0.0-beta.3
-
-  '@smui/textfield@8.0.0-beta.3':
-    dependencies:
-      '@material/dom': 14.0.0
-      '@material/feature-targeting': 14.0.0
-      '@material/ripple': 14.0.0
-      '@material/rtl': 14.0.0
-      '@material/textfield': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-      '@smui/floating-label': 8.0.0-beta.3
-      '@smui/line-ripple': 8.0.0-beta.3
-      '@smui/notched-outline': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-
-  '@smui/tooltip@8.0.0-beta.3':
-    dependencies:
-      '@material/tooltip': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/top-app-bar@8.0.0-beta.3':
-    dependencies:
-      '@material/feature-targeting': 14.0.0
-      '@material/top-app-bar': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
-  '@smui/touch-target@8.0.0-beta.3':
-    dependencies:
-      '@material/touch-target': 14.0.0
-      '@smui/common': 8.0.0-beta.3
-
   '@sphinxxxx/color-conversion@2.2.2': {}
 
   '@stablelib/base64@1.0.1': {}
@@ -5468,12 +4392,12 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@storybook/builder-vite@9.0.18(storybook@9.0.18(@testing-library/dom@10.4.0))(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))':
+  '@storybook/builder-vite@9.0.18(storybook@9.0.18(@testing-library/dom@10.4.0))(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))':
     dependencies:
       '@storybook/csf-plugin': 9.0.18(storybook@9.0.18(@testing-library/dom@10.4.0))
       storybook: 9.0.18(@testing-library/dom@10.4.0)
       ts-dedent: 2.2.0
-      vite: 7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)
+      vite: 7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)
 
   '@storybook/csf-plugin@9.0.18(storybook@9.0.18(@testing-library/dom@10.4.0))':
     dependencies:
@@ -5493,17 +4417,17 @@ snapshots:
       react-dom: 19.1.0(react@19.1.0)
       storybook: 9.0.18(@testing-library/dom@10.4.0)
 
-  '@storybook/svelte-vite@9.0.18(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(storybook@9.0.18(@testing-library/dom@10.4.0))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))':
+  '@storybook/svelte-vite@9.0.18(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(storybook@9.0.18(@testing-library/dom@10.4.0))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))':
     dependencies:
-      '@storybook/builder-vite': 9.0.18(storybook@9.0.18(@testing-library/dom@10.4.0))(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@storybook/builder-vite': 9.0.18(storybook@9.0.18(@testing-library/dom@10.4.0))(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       '@storybook/svelte': 9.0.18(storybook@9.0.18(@testing-library/dom@10.4.0))(svelte@5.45.6)
-      '@sveltejs/vite-plugin-svelte': 6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@sveltejs/vite-plugin-svelte': 6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       magic-string: 0.30.17
       storybook: 9.0.18(@testing-library/dom@10.4.0)
       svelte: 5.45.6
       svelte2tsx: 0.7.40(svelte@5.45.6)(typescript@5.8.3)
       typescript: 5.8.3
-      vite: 7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)
+      vite: 7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)
 
   '@storybook/svelte@9.0.18(storybook@9.0.18(@testing-library/dom@10.4.0))(svelte@5.45.6)':
     dependencies:
@@ -5512,14 +4436,14 @@ snapshots:
       ts-dedent: 2.2.0
       type-fest: 2.19.0
 
-  '@storybook/sveltekit@9.0.18(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(storybook@9.0.18(@testing-library/dom@10.4.0))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))':
+  '@storybook/sveltekit@9.0.18(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(storybook@9.0.18(@testing-library/dom@10.4.0))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))':
     dependencies:
-      '@storybook/builder-vite': 9.0.18(storybook@9.0.18(@testing-library/dom@10.4.0))(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@storybook/builder-vite': 9.0.18(storybook@9.0.18(@testing-library/dom@10.4.0))(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       '@storybook/svelte': 9.0.18(storybook@9.0.18(@testing-library/dom@10.4.0))(svelte@5.45.6)
-      '@storybook/svelte-vite': 9.0.18(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(storybook@9.0.18(@testing-library/dom@10.4.0))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@storybook/svelte-vite': 9.0.18(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(storybook@9.0.18(@testing-library/dom@10.4.0))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       storybook: 9.0.18(@testing-library/dom@10.4.0)
       svelte: 5.45.6
-      vite: 7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)
+      vite: 7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)
     transitivePeerDependencies:
       - '@sveltejs/vite-plugin-svelte'
 
@@ -5527,17 +4451,17 @@ snapshots:
     dependencies:
       acorn: 8.15.0
 
-  '@sveltejs/adapter-auto@6.0.1(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))':
+  '@sveltejs/adapter-auto@6.0.1(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))':
     dependencies:
-      '@sveltejs/kit': 2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@sveltejs/kit': 2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
 
-  '@sveltejs/adapter-static@3.0.8(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))':
+  '@sveltejs/adapter-static@3.0.8(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))':
     dependencies:
-      '@sveltejs/kit': 2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@sveltejs/kit': 2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
 
-  '@sveltejs/adapter-vercel@6.2.0(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(rollup@4.44.1)':
+  '@sveltejs/adapter-vercel@6.2.0(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(rollup@4.44.1)':
     dependencies:
-      '@sveltejs/kit': 2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@sveltejs/kit': 2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       '@vercel/nft': 1.1.1(rollup@4.44.1)
       esbuild: 0.25.5
     transitivePeerDependencies:
@@ -5545,11 +4469,11 @@ snapshots:
       - rollup
       - supports-color
 
-  '@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))':
+  '@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))':
     dependencies:
       '@standard-schema/spec': 1.0.0
       '@sveltejs/acorn-typescript': 1.0.8(acorn@8.15.0)
-      '@sveltejs/vite-plugin-svelte': 6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@sveltejs/vite-plugin-svelte': 6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       '@types/cookie': 0.6.0
       acorn: 8.15.0
       cookie: 0.6.0
@@ -5562,30 +4486,100 @@ snapshots:
       set-cookie-parser: 2.7.2
       sirv: 3.0.2
       svelte: 5.45.6
-      vite: 7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)
+      vite: 7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)
 
   '@sveltejs/svelte-virtual-list@3.0.1': {}
 
-  '@sveltejs/vite-plugin-svelte-inspector@5.0.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))':
+  '@sveltejs/vite-plugin-svelte-inspector@5.0.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))':
     dependencies:
-      '@sveltejs/vite-plugin-svelte': 6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@sveltejs/vite-plugin-svelte': 6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       debug: 4.4.3
       svelte: 5.45.6
-      vite: 7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)
+      vite: 7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)
     transitivePeerDependencies:
       - supports-color
 
-  '@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))':
+  '@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))':
     dependencies:
-      '@sveltejs/vite-plugin-svelte-inspector': 5.0.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@sveltejs/vite-plugin-svelte-inspector': 5.0.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       debug: 4.4.3
       deepmerge: 4.3.1
       magic-string: 0.30.21
       svelte: 5.45.6
-      vite: 7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)
-      vitefu: 1.1.1(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      vite: 7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)
+      vitefu: 1.1.1(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
     transitivePeerDependencies:
       - supports-color
+
+  '@swc/helpers@0.5.24': {}
+
+  '@tailwindcss/node@4.3.5':
+    dependencies:
+      '@jridgewell/remapping': 2.3.5
+      enhanced-resolve: 5.27.2
+      jiti: 2.7.0
+      lightningcss: 1.33.0
+      magic-string: 1.4.5
+      source-map-js: 1.2.1
+      tailwindcss: 4.3.5
+
+  '@tailwindcss/oxide-android-arm64@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-darwin-arm64@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-darwin-x64@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-freebsd-x64@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-linux-arm-gnueabihf@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-linux-arm64-gnu@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-linux-arm64-musl@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-linux-x64-gnu@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-linux-x64-musl@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-wasm32-wasi@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-win32-arm64-msvc@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide-win32-x64-msvc@4.3.5':
+    optional: true
+
+  '@tailwindcss/oxide@4.3.5':
+    optionalDependencies:
+      '@tailwindcss/oxide-android-arm64': 4.3.5
+      '@tailwindcss/oxide-darwin-arm64': 4.3.5
+      '@tailwindcss/oxide-darwin-x64': 4.3.5
+      '@tailwindcss/oxide-freebsd-x64': 4.3.5
+      '@tailwindcss/oxide-linux-arm-gnueabihf': 4.3.5
+      '@tailwindcss/oxide-linux-arm64-gnu': 4.3.5
+      '@tailwindcss/oxide-linux-arm64-musl': 4.3.5
+      '@tailwindcss/oxide-linux-x64-gnu': 4.3.5
+      '@tailwindcss/oxide-linux-x64-musl': 4.3.5
+      '@tailwindcss/oxide-wasm32-wasi': 4.3.5
+      '@tailwindcss/oxide-win32-arm64-msvc': 4.3.5
+      '@tailwindcss/oxide-win32-x64-msvc': 4.3.5
+
+  '@tailwindcss/vite@4.3.5(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))':
+    dependencies:
+      '@tailwindcss/node': 4.3.5
+      '@tailwindcss/oxide': 4.3.5
+      tailwindcss: 4.3.5
+      vite: 7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)
 
   '@testing-library/dom@10.4.0':
     dependencies:
@@ -5660,15 +4654,15 @@ snapshots:
 
   '@types/uuid@10.0.0': {}
 
-  '@typescript-eslint/eslint-plugin@8.35.1(@typescript-eslint/parser@8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3))(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3)':
+  '@typescript-eslint/eslint-plugin@8.35.1(@typescript-eslint/parser@8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3))(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3)':
     dependencies:
       '@eslint-community/regexpp': 4.12.1
-      '@typescript-eslint/parser': 8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3)
+      '@typescript-eslint/parser': 8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3)
       '@typescript-eslint/scope-manager': 8.35.1
-      '@typescript-eslint/type-utils': 8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3)
-      '@typescript-eslint/utils': 8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3)
+      '@typescript-eslint/type-utils': 8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3)
+      '@typescript-eslint/utils': 8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3)
       '@typescript-eslint/visitor-keys': 8.35.1
-      eslint: 9.30.1(supports-color@5.5.0)
+      eslint: 9.30.1(jiti@2.7.0)(supports-color@5.5.0)
       graphemer: 1.4.0
       ignore: 7.0.5
       natural-compare: 1.4.0
@@ -5677,14 +4671,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/parser@8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3)':
+  '@typescript-eslint/parser@8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3)':
     dependencies:
       '@typescript-eslint/scope-manager': 8.35.1
       '@typescript-eslint/types': 8.35.1
       '@typescript-eslint/typescript-estree': 8.35.1(typescript@5.8.3)
       '@typescript-eslint/visitor-keys': 8.35.1
       debug: 4.4.3
-      eslint: 9.30.1(supports-color@5.5.0)
+      eslint: 9.30.1(jiti@2.7.0)(supports-color@5.5.0)
       typescript: 5.8.3
     transitivePeerDependencies:
       - supports-color
@@ -5707,12 +4701,12 @@ snapshots:
     dependencies:
       typescript: 5.8.3
 
-  '@typescript-eslint/type-utils@8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3)':
+  '@typescript-eslint/type-utils@8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3)':
     dependencies:
       '@typescript-eslint/typescript-estree': 8.35.1(typescript@5.8.3)
-      '@typescript-eslint/utils': 8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3)
+      '@typescript-eslint/utils': 8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3)
       debug: 4.4.3
-      eslint: 9.30.1(supports-color@5.5.0)
+      eslint: 9.30.1(jiti@2.7.0)(supports-color@5.5.0)
       ts-api-utils: 2.1.0(typescript@5.8.3)
       typescript: 5.8.3
     transitivePeerDependencies:
@@ -5736,13 +4730,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3)':
+  '@typescript-eslint/utils@8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3)':
     dependencies:
-      '@eslint-community/eslint-utils': 4.7.0(eslint@9.30.1(supports-color@5.5.0))
+      '@eslint-community/eslint-utils': 4.7.0(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))
       '@typescript-eslint/scope-manager': 8.35.1
       '@typescript-eslint/types': 8.35.1
       '@typescript-eslint/typescript-estree': 8.35.1(typescript@5.8.3)
-      eslint: 9.30.1(supports-color@5.5.0)
+      eslint: 9.30.1(jiti@2.7.0)(supports-color@5.5.0)
       typescript: 5.8.3
     transitivePeerDependencies:
       - supports-color
@@ -5775,22 +4769,22 @@ snapshots:
       - rollup
       - supports-color
 
-  '@vercel/speed-insights@1.2.0(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(react@19.1.0)(svelte@5.45.6)':
+  '@vercel/speed-insights@1.2.0(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(react@19.1.0)(svelte@5.45.6)':
     optionalDependencies:
-      '@sveltejs/kit': 2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@sveltejs/kit': 2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       react: 19.1.0
       svelte: 5.45.6
 
-  '@vitest/browser@3.2.4(playwright@1.53.2)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))(vitest@3.2.4)':
+  '@vitest/browser@3.2.4(playwright@1.53.2)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))(vitest@3.2.4)':
     dependencies:
       '@testing-library/dom': 10.4.0
       '@testing-library/user-event': 14.6.1(@testing-library/dom@10.4.0)
-      '@vitest/mocker': 3.2.4(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@vitest/mocker': 3.2.4(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       '@vitest/utils': 3.2.4
       magic-string: 0.30.17
       sirv: 3.0.1
       tinyrainbow: 2.0.0
-      vitest: 3.2.4(@types/node@24.0.10)(@vitest/browser@3.2.4)(sass@1.89.2)(supports-color@5.5.0)(tsx@4.20.3)
+      vitest: 3.2.4(@types/node@24.0.10)(@vitest/browser@3.2.4)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(supports-color@5.5.0)(tsx@4.20.3)
       ws: 8.18.3
     optionalDependencies:
       playwright: 1.53.2
@@ -5815,9 +4809,9 @@ snapshots:
       std-env: 3.9.0
       test-exclude: 7.0.1
       tinyrainbow: 2.0.0
-      vitest: 3.2.4(@types/node@24.0.10)(@vitest/browser@3.2.4)(sass@1.89.2)(supports-color@5.5.0)(tsx@4.20.3)
+      vitest: 3.2.4(@types/node@24.0.10)(@vitest/browser@3.2.4)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(supports-color@5.5.0)(tsx@4.20.3)
     optionalDependencies:
-      '@vitest/browser': 3.2.4(playwright@1.53.2)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))(vitest@3.2.4)
+      '@vitest/browser': 3.2.4(playwright@1.53.2)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))(vitest@3.2.4)
     transitivePeerDependencies:
       - supports-color
 
@@ -5829,13 +4823,13 @@ snapshots:
       chai: 5.2.0
       tinyrainbow: 2.0.0
 
-  '@vitest/mocker@3.2.4(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))':
+  '@vitest/mocker@3.2.4(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))':
     dependencies:
       '@vitest/spy': 3.2.4
       estree-walker: 3.0.3
       magic-string: 0.30.17
     optionalDependencies:
-      vite: 7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)
+      vite: 7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)
 
   '@vitest/pretty-format@3.2.4':
     dependencies:
@@ -5980,6 +4974,19 @@ snapshots:
   bindings@1.5.0:
     dependencies:
       file-uri-to-path: 1.0.0
+
+  bits-ui@2.23.0(@internationalized/date@3.12.4)(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6):
+    dependencies:
+      '@floating-ui/core': 1.8.0
+      '@floating-ui/dom': 1.8.0
+      '@internationalized/date': 3.12.4
+      esm-env: 1.2.2
+      runed: 0.35.1(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)
+      svelte: 5.45.6
+      svelte-toolbelt: 0.10.7(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)
+      tabbable: 6.5.2
+    transitivePeerDependencies:
+      - '@sveltejs/kit'
 
   bn.js@4.12.2: {}
 
@@ -6141,12 +5148,6 @@ snapshots:
     dependencies:
       inherits: 2.0.4
       safe-buffer: 5.2.1
-
-  cliui@8.0.1:
-    dependencies:
-      string-width: 4.2.3
-      strip-ansi: 6.0.1
-      wrap-ansi: 7.0.0
 
   clsx@2.1.1: {}
 
@@ -6375,6 +5376,11 @@ snapshots:
 
   encodeurl@2.0.0: {}
 
+  enhanced-resolve@5.27.2:
+    dependencies:
+      graceful-fs: 4.2.11
+      tapable: 2.3.6
+
   es-define-property@1.0.1: {}
 
   es-errors@1.3.0: {}
@@ -6420,26 +5426,24 @@ snapshots:
       '@esbuild/win32-ia32': 0.25.5
       '@esbuild/win32-x64': 0.25.5
 
-  escalade@3.2.0: {}
-
   escape-html@1.0.3: {}
 
   escape-string-regexp@4.0.0: {}
 
-  eslint-plugin-storybook@9.0.18(eslint@9.30.1(supports-color@5.5.0))(storybook@9.0.18(@testing-library/dom@10.4.0))(typescript@5.8.3):
+  eslint-plugin-storybook@9.0.18(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(storybook@9.0.18(@testing-library/dom@10.4.0))(typescript@5.8.3):
     dependencies:
-      '@typescript-eslint/utils': 8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3)
-      eslint: 9.30.1(supports-color@5.5.0)
+      '@typescript-eslint/utils': 8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3)
+      eslint: 9.30.1(jiti@2.7.0)(supports-color@5.5.0)
       storybook: 9.0.18(@testing-library/dom@10.4.0)
     transitivePeerDependencies:
       - supports-color
       - typescript
 
-  eslint-plugin-svelte@3.10.1(eslint@9.30.1(supports-color@5.5.0))(svelte@5.45.6)(ts-node@10.9.2(@types/node@24.0.10)(typescript@5.8.3)):
+  eslint-plugin-svelte@3.10.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(svelte@5.45.6)(ts-node@10.9.2(@types/node@24.0.10)(typescript@5.8.3)):
     dependencies:
-      '@eslint-community/eslint-utils': 4.7.0(eslint@9.30.1(supports-color@5.5.0))
+      '@eslint-community/eslint-utils': 4.7.0(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))
       '@jridgewell/sourcemap-codec': 1.5.4
-      eslint: 9.30.1(supports-color@5.5.0)
+      eslint: 9.30.1(jiti@2.7.0)(supports-color@5.5.0)
       esutils: 2.0.3
       globals: 16.3.0
       known-css-properties: 0.37.0
@@ -6462,9 +5466,9 @@ snapshots:
 
   eslint-visitor-keys@4.2.1: {}
 
-  eslint@9.30.1(supports-color@5.5.0):
+  eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0):
     dependencies:
-      '@eslint-community/eslint-utils': 4.7.0(eslint@9.30.1(supports-color@5.5.0))
+      '@eslint-community/eslint-utils': 4.7.0(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))
       '@eslint-community/regexpp': 4.12.1
       '@eslint/config-array': 0.21.0(supports-color@5.5.0)
       '@eslint/config-helpers': 0.3.0
@@ -6499,6 +5503,8 @@ snapshots:
       minimatch: 3.1.2
       natural-compare: 1.4.0
       optionator: 0.9.4
+    optionalDependencies:
+      jiti: 2.7.0
     transitivePeerDependencies:
       - supports-color
 
@@ -6677,8 +5683,6 @@ snapshots:
 
   function-bind@1.1.2: {}
 
-  get-caller-file@2.0.5: {}
-
   get-intrinsic@1.3.0:
     dependencies:
       call-bind-apply-helpers: 1.0.2
@@ -6820,6 +5824,8 @@ snapshots:
 
   inherits@2.0.4: {}
 
+  inline-style-parser@0.2.7: {}
+
   ipaddr.js@1.9.1: {}
 
   is-arguments@1.2.0:
@@ -6921,6 +5927,8 @@ snapshots:
     optionalDependencies:
       '@pkgjs/parseargs': 0.11.0
 
+  jiti@2.7.0: {}
+
   jmespath@0.16.0: {}
 
   js-cookie@3.0.5: {}
@@ -6974,6 +5982,55 @@ snapshots:
       prelude-ls: 1.2.1
       type-check: 0.4.0
 
+  lightningcss-android-arm64@1.33.0:
+    optional: true
+
+  lightningcss-darwin-arm64@1.33.0:
+    optional: true
+
+  lightningcss-darwin-x64@1.33.0:
+    optional: true
+
+  lightningcss-freebsd-x64@1.33.0:
+    optional: true
+
+  lightningcss-linux-arm-gnueabihf@1.33.0:
+    optional: true
+
+  lightningcss-linux-arm64-gnu@1.33.0:
+    optional: true
+
+  lightningcss-linux-arm64-musl@1.33.0:
+    optional: true
+
+  lightningcss-linux-x64-gnu@1.33.0:
+    optional: true
+
+  lightningcss-linux-x64-musl@1.33.0:
+    optional: true
+
+  lightningcss-win32-arm64-msvc@1.33.0:
+    optional: true
+
+  lightningcss-win32-x64-msvc@1.33.0:
+    optional: true
+
+  lightningcss@1.33.0:
+    dependencies:
+      detect-libc: 2.1.2
+    optionalDependencies:
+      lightningcss-android-arm64: 1.33.0
+      lightningcss-darwin-arm64: 1.33.0
+      lightningcss-darwin-x64: 1.33.0
+      lightningcss-freebsd-x64: 1.33.0
+      lightningcss-linux-arm-gnueabihf: 1.33.0
+      lightningcss-linux-arm64-gnu: 1.33.0
+      lightningcss-linux-arm64-musl: 1.33.0
+      lightningcss-linux-x64-gnu: 1.33.0
+      lightningcss-linux-x64-musl: 1.33.0
+      lightningcss-win32-arm64-msvc: 1.33.0
+      lightningcss-win32-x64-msvc: 1.33.0
+
   lilconfig@2.1.0: {}
 
   locate-character@3.0.0: {}
@@ -7016,6 +6073,10 @@ snapshots:
   magic-string@0.30.21:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.5.5
+
+  magic-string@1.4.5:
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
 
   magicast@0.3.5:
     dependencies:
@@ -7474,8 +6535,6 @@ snapshots:
       indent-string: 4.0.0
       strip-indent: 3.0.0
 
-  require-directory@2.1.1: {}
-
   require-from-string@2.0.2: {}
 
   resolve-from@4.0.0: {}
@@ -7541,6 +6600,15 @@ snapshots:
   run-parallel@1.2.0:
     dependencies:
       queue-microtask: 1.2.3
+
+  runed@0.35.1(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6):
+    dependencies:
+      dequal: 2.0.3
+      esm-env: 1.2.2
+      lz-string: 1.5.0
+      svelte: 5.45.6
+    optionalDependencies:
+      '@sveltejs/kit': 2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
 
   sade@1.8.1:
     dependencies:
@@ -7676,17 +6744,6 @@ snapshots:
       mrmime: 2.0.1
       totalist: 3.0.1
 
-  smui-theme@8.0.0-beta.3:
-    dependencies:
-      '@material/theme': 14.0.0
-      https-proxy-agent: 7.0.6
-      node-fetch: 2.7.0
-      sass: 1.89.2
-      yargs: 17.7.2
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-
   source-map-js@1.2.1: {}
 
   source-map@0.6.1: {}
@@ -7779,6 +6836,10 @@ snapshots:
 
   style-mod@4.1.2: {}
 
+  style-to-object@1.0.14:
+    dependencies:
+      inline-style-parser: 0.2.7
+
   supports-color@5.5.0:
     dependencies:
       has-flag: 3.0.0
@@ -7809,14 +6870,14 @@ snapshots:
     transitivePeerDependencies:
       - picomatch
 
-  svelte-clerk@0.20.0(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(svelte@5.45.6):
+  svelte-clerk@0.20.0(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(svelte@5.45.6):
     dependencies:
       '@clerk/backend': 2.25.1(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       '@clerk/shared': 3.38.0(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
       set-cookie-parser: 2.7.2
       svelte: 5.45.6
     optionalDependencies:
-      '@sveltejs/kit': 2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@sveltejs/kit': 2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
     transitivePeerDependencies:
       - react
       - react-dom
@@ -7869,52 +6930,6 @@ snapshots:
       svelte-select: 5.8.3
       vanilla-picker: 2.12.3
 
-  svelte-material-ui@8.0.0-beta.3:
-    dependencies:
-      '@smui-extra/accordion': 8.0.0-beta.3
-      '@smui-extra/autocomplete': 8.0.0-beta.3
-      '@smui-extra/badge': 8.0.0-beta.3
-      '@smui-extra/bottom-app-bar': 8.0.0-beta.3
-      '@smui-extra/chip-input': 8.0.0-beta.3
-      '@smui/banner': 8.0.0-beta.3
-      '@smui/button': 8.0.0-beta.3
-      '@smui/card': 8.0.0-beta.3
-      '@smui/checkbox': 8.0.0-beta.3
-      '@smui/chips': 8.0.0-beta.3
-      '@smui/circular-progress': 8.0.0-beta.3
-      '@smui/common': 8.0.0-beta.3
-      '@smui/data-table': 8.0.0-beta.3
-      '@smui/dialog': 8.0.0-beta.3
-      '@smui/drawer': 8.0.0-beta.3
-      '@smui/fab': 8.0.0-beta.3
-      '@smui/floating-label': 8.0.0-beta.3
-      '@smui/form-field': 8.0.0-beta.3
-      '@smui/icon-button': 8.0.0-beta.3
-      '@smui/image-list': 8.0.0-beta.3
-      '@smui/layout-grid': 8.0.0-beta.3
-      '@smui/line-ripple': 8.0.0-beta.3
-      '@smui/linear-progress': 8.0.0-beta.3
-      '@smui/list': 8.0.0-beta.3
-      '@smui/menu': 8.0.0-beta.3
-      '@smui/menu-surface': 8.0.0-beta.3
-      '@smui/notched-outline': 8.0.0-beta.3
-      '@smui/paper': 8.0.0-beta.3
-      '@smui/radio': 8.0.0-beta.3
-      '@smui/ripple': 8.0.0-beta.3
-      '@smui/segmented-button': 8.0.0-beta.3
-      '@smui/select': 8.0.0-beta.3
-      '@smui/slider': 8.0.0-beta.3
-      '@smui/snackbar': 8.0.0-beta.3
-      '@smui/switch': 8.0.0-beta.3
-      '@smui/tab': 8.0.0-beta.3
-      '@smui/tab-bar': 8.0.0-beta.3
-      '@smui/tab-indicator': 8.0.0-beta.3
-      '@smui/tab-scroller': 8.0.0-beta.3
-      '@smui/textfield': 8.0.0-beta.3
-      '@smui/tooltip': 8.0.0-beta.3
-      '@smui/top-app-bar': 8.0.0-beta.3
-      '@smui/touch-target': 8.0.0-beta.3
-
   svelte-persisted-store@0.12.0(svelte@5.45.6):
     dependencies:
       svelte: 5.45.6
@@ -7922,6 +6937,15 @@ snapshots:
   svelte-select@5.8.3:
     dependencies:
       svelte-floating-ui: 1.5.8
+
+  svelte-toolbelt@0.10.7(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6):
+    dependencies:
+      clsx: 2.1.1
+      runed: 0.35.1(@sveltejs/kit@2.49.1(@sveltejs/vite-plugin-svelte@6.2.1(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)))(svelte@5.45.6)
+      style-to-object: 1.0.14
+      svelte: 5.45.6
+    transitivePeerDependencies:
+      - '@sveltejs/kit'
 
   svelte2tsx@0.7.40(svelte@5.45.6)(typescript@5.8.3):
     dependencies:
@@ -7953,6 +6977,16 @@ snapshots:
       dequal: 2.0.3
       react: 19.1.0
       use-sync-external-store: 1.6.0(react@19.1.0)
+
+  tabbable@6.5.2: {}
+
+  tailwind-merge@3.7.3: {}
+
+  tailwind-variants@4.1.0: {}
+
+  tailwindcss@4.3.5: {}
+
+  tapable@2.3.6: {}
 
   tar@7.5.2:
     dependencies:
@@ -8064,12 +7098,12 @@ snapshots:
       es-errors: 1.3.0
       is-typed-array: 1.1.15
 
-  typescript-eslint@8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3):
+  typescript-eslint@8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3):
     dependencies:
-      '@typescript-eslint/eslint-plugin': 8.35.1(@typescript-eslint/parser@8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3))(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3)
-      '@typescript-eslint/parser': 8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3)
-      '@typescript-eslint/utils': 8.35.1(eslint@9.30.1(supports-color@5.5.0))(typescript@5.8.3)
-      eslint: 9.30.1(supports-color@5.5.0)
+      '@typescript-eslint/eslint-plugin': 8.35.1(@typescript-eslint/parser@8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3))(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3)
+      '@typescript-eslint/parser': 8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3)
+      '@typescript-eslint/utils': 8.35.1(eslint@9.30.1(jiti@2.7.0)(supports-color@5.5.0))(typescript@5.8.3)
+      eslint: 9.30.1(jiti@2.7.0)(supports-color@5.5.0)
       typescript: 5.8.3
     transitivePeerDependencies:
       - supports-color
@@ -8126,13 +7160,13 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite-node@3.2.4(@types/node@24.0.10)(sass@1.89.2)(supports-color@5.5.0)(tsx@4.20.3):
+  vite-node@3.2.4(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(supports-color@5.5.0)(tsx@4.20.3):
     dependencies:
       cac: 6.7.14
       debug: 4.4.1(supports-color@5.5.0)
       es-module-lexer: 1.7.0
       pathe: 2.0.3
-      vite: 7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)
+      vite: 7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)
     transitivePeerDependencies:
       - '@types/node'
       - jiti
@@ -8147,15 +7181,15 @@ snapshots:
       - tsx
       - yaml
 
-  vite-plugin-node-polyfills@0.23.0(rollup@4.44.1)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)):
+  vite-plugin-node-polyfills@0.23.0(rollup@4.44.1)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)):
     dependencies:
       '@rollup/plugin-inject': 5.0.5(rollup@4.44.1)
       node-stdlib-browser: 1.3.1
-      vite: 7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)
+      vite: 7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)
     transitivePeerDependencies:
       - rollup
 
-  vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3):
+  vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3):
     dependencies:
       esbuild: 0.25.5
       fdir: 6.4.6(picomatch@4.0.2)
@@ -8166,18 +7200,20 @@ snapshots:
     optionalDependencies:
       '@types/node': 24.0.10
       fsevents: 2.3.3
+      jiti: 2.7.0
+      lightningcss: 1.33.0
       sass: 1.89.2
       tsx: 4.20.3
 
-  vitefu@1.1.1(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)):
+  vitefu@1.1.1(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)):
     optionalDependencies:
-      vite: 7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)
+      vite: 7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)
 
-  vitest@3.2.4(@types/node@24.0.10)(@vitest/browser@3.2.4)(sass@1.89.2)(supports-color@5.5.0)(tsx@4.20.3):
+  vitest@3.2.4(@types/node@24.0.10)(@vitest/browser@3.2.4)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(supports-color@5.5.0)(tsx@4.20.3):
     dependencies:
       '@types/chai': 5.2.2
       '@vitest/expect': 3.2.4
-      '@vitest/mocker': 3.2.4(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))
+      '@vitest/mocker': 3.2.4(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))
       '@vitest/pretty-format': 3.2.4
       '@vitest/runner': 3.2.4
       '@vitest/snapshot': 3.2.4
@@ -8195,12 +7231,12 @@ snapshots:
       tinyglobby: 0.2.14
       tinypool: 1.1.1
       tinyrainbow: 2.0.0
-      vite: 7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3)
-      vite-node: 3.2.4(@types/node@24.0.10)(sass@1.89.2)(supports-color@5.5.0)(tsx@4.20.3)
+      vite: 7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3)
+      vite-node: 3.2.4(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(supports-color@5.5.0)(tsx@4.20.3)
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 24.0.10
-      '@vitest/browser': 3.2.4(playwright@1.53.2)(vite@7.0.0(@types/node@24.0.10)(sass@1.89.2)(tsx@4.20.3))(vitest@3.2.4)
+      '@vitest/browser': 3.2.4(playwright@1.53.2)(vite@7.0.0(@types/node@24.0.10)(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.89.2)(tsx@4.20.3))(vitest@3.2.4)
     transitivePeerDependencies:
       - jiti
       - less
@@ -8292,23 +7328,9 @@ snapshots:
 
   xtend@4.0.2: {}
 
-  y18n@5.0.8: {}
-
   yallist@5.0.0: {}
 
   yaml@1.10.2: {}
-
-  yargs-parser@21.1.1: {}
-
-  yargs@17.7.2:
-    dependencies:
-      cliui: 8.0.1
-      escalade: 3.2.0
-      get-caller-file: 2.0.5
-      require-directory: 2.1.1
-      string-width: 4.2.3
-      y18n: 5.0.8
-      yargs-parser: 21.1.1
 
   yn@3.1.1: {}
 

@@ -1,16 +1,25 @@
 import { json } from '@sveltejs/kit';
 import type { RequestEvent } from '@sveltejs/kit';
 import { loadConfig, saveConfig } from '$lib/restful/config-server/ConfigStore';
+import { requireAuth } from '$lib/auth/middleware';
 import { v4 as uuidv4 } from 'uuid';
 
-// copy config
-export const POST = async ({ request }: RequestEvent) => {
+// Copy configuration owned by the authenticated user
+export const POST = async (event: RequestEvent) => {
   try {
-    console.log("POST", request)
-    const body = await request.formData()
+    const userId = requireAuth(event);
+    const body = await event.request.formData();
     const copyFromConfigurationId = body.get("configurationId") as string;
     const newName = body.get("newName") as string;
-    const config = await loadConfig(copyFromConfigurationId)
+
+    if (!copyFromConfigurationId) {
+      return json({
+        success: false,
+        error: 'configurationId is required',
+      }, { status: 400 });
+    }
+
+    const config = await loadConfig(copyFromConfigurationId, userId);
     if (!config) {
       return json({
         success: false,
@@ -21,15 +30,22 @@ export const POST = async ({ request }: RequestEvent) => {
       config.config.serverName = newName;
     }
     const configurationId = uuidv4();
-    await saveConfig(config.config, configurationId);
+    await saveConfig(config.config, configurationId, userId);
     return json({
       configurationId,
     });
   } catch (error) {
-    console.error('Failed to save config:', error);
+    if (error && typeof error === 'object' && 'status' in error && error.status === 401) {
+      return json({
+        success: false,
+        error: 'Unauthorized: Authentication required',
+      }, { status: 401 });
+    }
+
+    console.error('Failed to copy config:', error);
     return json({
       success: false,
-      error: `Failed to save config: ${error instanceof Error ? error.message : String(error)}`,
+      error: `Failed to copy config: ${error instanceof Error ? error.message : String(error)}`,
     }, { status: 500 });
   }
 };

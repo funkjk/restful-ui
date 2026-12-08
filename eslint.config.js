@@ -5,6 +5,18 @@ import ts from 'typescript-eslint';
 import svelteConfig from './svelte.config.js';
 
 export default ts.config(
+  {
+    ignores: [
+      '.svelte-kit/**',
+      '.vercel/**',
+      'build/**',
+      'dist/**',
+      'node_modules/**',
+      'storybook-static/**',
+      'playwright-report/**',
+      'test-results/**'
+    ]
+  },
   ...ts.configs.recommended,
   ...svelte.configs.recommended,
   {
@@ -43,6 +55,7 @@ export default ts.config(
       // Override or add rule settings here, such as:
       // 'svelte/rule-name': 'error'
       '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
     }
   }
 );

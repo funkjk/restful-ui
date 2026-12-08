@@ -8,7 +8,7 @@ type ServerState = {
   serverConfig: ServerConfig | null;
 }
 
-let mcpServerInstance: Map<string, ServerState> = new Map();
+const mcpServerInstance: Map<string, ServerState> = new Map();
 
 export function setMcpServer(cid:string, server: OpenApiMcpServer, config: ServerConfig) {
   mcpServerInstance.set(cid, {mcpServer: server, serverConfig: config});
@@ -30,16 +30,19 @@ export function isServerInitialized(cid:string): boolean {
   return mcpServerInstance.has(cid);
 } 
 
-export async function startInitializeMcpServer(cid:string) {
+export async function startInitializeMcpServer(cid: string, userId?: string) {
   if (isServerInitialized(cid)) {
     return true;
   }
-  const serverConfig = await loadConfig(cid);
+  if (!userId) {
+    return false;
+  }
+  const serverConfig = await loadConfig(cid, userId);
   if (serverConfig) {
     const mcpServer = await createOpenApiMcpServer(serverConfig.config);
     setMcpServer(cid, mcpServer, serverConfig.config);
-    return true
+    return true;
   } else {
-    return false
+    return false;
   }
 }

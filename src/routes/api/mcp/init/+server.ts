@@ -6,9 +6,11 @@ import { setMcpServer, getMcpServer, getServerConfig, clearMcpServer, isServerIn
 import type { McpServerState, McpServerInitRequest } from '$lib/types/api-config';
 import type { ServerConfig } from '$lib/restful/config-server/ServerSupport';
 import { loadConfig } from '$lib/restful/config-server/ConfigStore';
+import { requireAuth } from '$lib/auth/middleware';
 
-export const POST = async ({ request }: RequestEvent) => {
+export const POST = async (event: RequestEvent) => {
   try {
+    const { request } = event;
     let body: McpServerInitRequest;
     if (request.headers.get("Content-Type") === "application/x-www-form-urlencoded") {
       const formData = await request.formData();
@@ -19,11 +21,24 @@ export const POST = async ({ request }: RequestEvent) => {
 
     let config:ServerConfig;
 
-    // if configurationId is specified, load the saved config
+    // if configurationId is specified, load the saved config for the authenticated user
     if ("configurationId" in body) {
+      let userId: string;
+      try {
+        userId = requireAuth(event);
+      } catch (authError) {
+        if (authError && typeof authError === 'object' && 'status' in authError && authError.status === 401) {
+          return json({
+            success: false,
+            error: 'Unauthorized: Authentication required',
+          }, { status: 401 });
+        }
+        throw authError;
+      }
+
       const configurationId = body.configurationId;
       try {
-        const savedConfig = await loadConfig(configurationId);
+        const savedConfig = await loadConfig(configurationId, userId);
         if (!savedConfig) {
           return json({
             success: false,

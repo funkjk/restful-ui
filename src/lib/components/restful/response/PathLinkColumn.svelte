@@ -1,91 +1,87 @@
 <script lang="ts">
-	import Dialog, { Title, Content, Actions } from "@smui/dialog";
-	import Button, { Icon, Label } from "@smui/button";
-	import Select, { Option } from "@smui/select";
-	import { getContext } from "svelte";
+	import { getContext, onMount } from "svelte";
+	import type { Writable } from "svelte/store";
+	import { ArrowRight, ArrowUpRight } from "@lucide/svelte";
+	import { RestfulOperation } from "$lib/restful/RestfulOperation";
+	import type { RestfulComponentConfig } from "$lib/restful/RestfulInterfaces";
+	import { buildUserLinkGroups } from "$lib/restful/linkMapping";
 	import OperationList from "./OperationList.svelte";
-    import type { Writable } from "svelte/store";
-    import { RestfulOperation } from "$lib/restful/RestfulOperation";
-    import { type RestfulComponentConfig } from "$lib/restful/RestfulInterfaces";
 	import Short from "$lib/components/common/Short.svelte";
-    import {
-        buildUserLinkGroups,
-    } from "$lib/restful/linkMapping";
+	import { MethodBadge } from "$lib/components/ui/badge";
+	import { Popover, PopoverContent, PopoverTrigger } from "$lib/components/ui/popover";
+	import { Sheet, SheetContent, SheetHeader, SheetTitle } from "$lib/components/ui/sheet";
 
 	const operationStore = getContext("operationStore") as Writable<RestfulOperation>;
 	const config = getContext("config") as RestfulComponentConfig;
-    const linkMappingsStore = config.storage.linkMappings;
+	const linkMappingsStore = config.storage.linkMappings;
+
 	let {
 		value = "",
 		column = "",
-		item = {}
+		item = {},
 	}: {
 		value?: string | any[];
 		column?: string;
 		item?: object;
 	} = $props();
+
 	let open = $state(false);
-	let selectedIndex = $state<string | null>(null);
+	let isMobile = $state(false);
+	let selectedIndex = $state<number>(0);
 
-	// 配列かどうかを判定
-	const isArray = $derived(Array.isArray(value));
-	const arrayValue = $derived(isArray ? value as any[] : []);
-
-	// 配列が空でない場合、最初の要素を選択
-	$effect(() => {
-		if (isArray && arrayValue.length > 0 && selectedIndex === null) {
-			selectedIndex = "0";
+	onMount(() => {
+		if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+			const mq = window.matchMedia("(max-width: 767px)");
+			isMobile = mq.matches;
+			const listener = (e: MediaQueryListEvent) => {
+				isMobile = e.matches;
+			};
+			mq.addEventListener?.("change", listener);
+			return () => mq.removeEventListener?.("change", listener);
 		}
 	});
 
-	// 実際に使用する値（配列の場合は選択された要素、そうでない場合はvalueそのまま）
+	const isArray = $derived(Array.isArray(value));
+	const arrayValue = $derived(isArray ? (value as any[]) : []);
+
+	$effect(() => {
+		if (isArray && selectedIndex >= arrayValue.length) {
+			selectedIndex = 0;
+		}
+	});
+
 	const actualValue = $derived.by(() => {
 		if (isArray) {
-			if (selectedIndex !== null) {
-				const index = parseInt(selectedIndex, 10);
-				if (!isNaN(index) && index >= 0 && index < arrayValue.length) {
-					return String(arrayValue[index]);
-				}
+			if (selectedIndex >= 0 && selectedIndex < arrayValue.length) {
+				return String(arrayValue[selectedIndex] ?? "");
 			}
 			return "";
 		}
 		return String(value ?? "");
 	});
 
-	// x-restfului-link拡張情報からリンクを生成
 	const links = $derived.by(() => {
 		if (!column || !actualValue) return [];
 		const operation = $operationStore;
 		const propertyDef = operation.getPropertyDefinition(column);
 		if (!propertyDef) return [];
-		
+
 		const extended = propertyDef as any;
-		const xLink = extended['x-restfului-link'];
+		const xLink = extended["x-restfului-link"];
 		if (!xLink) return [];
-		
-		// 配列または単一の値に対応
+
 		const linkArray = Array.isArray(xLink) ? xLink : [xLink];
-		
-		// プレースホルダーを実際の値に置き換え
 		return linkArray.map((link: string) => {
-			// {value} や {$value} や {column} や {owl:sameAs} などの形式のプレースホルダーを置き換え
-			return link.replace(/\{([^}]+)\}/g, (match, placeholder) => {
-				// {value} または {$value} の場合は actualValue を使用
-				if (placeholder === 'value' || placeholder === '$value') {
+			return link.replace(/\{([^}]+)\}/g, (_match, placeholder) => {
+				if (placeholder === "value" || placeholder === "$value" || placeholder === column) {
 					return encodeURIComponent(actualValue);
 				}
-				// プレースホルダーが column 名と一致する場合は actualValue を使用
-				if (placeholder === column) {
-					return encodeURIComponent(actualValue);
-				}
-				// その他のプレースホルダーは item から取得を試みる
-				if (item && typeof item === 'object') {
+				if (item && typeof item === "object") {
 					const itemValue = (item as any)[placeholder];
 					if (itemValue !== undefined) {
 						return encodeURIComponent(String(itemValue));
 					}
 				}
-				// プレースホルダーが見つからない場合は、actualValue を使用（フォールバック）
 				return encodeURIComponent(actualValue);
 			});
 		});
@@ -101,107 +97,183 @@
 			actualValue,
 		);
 	});
+
+	const hasValue = $derived(
+		isArray ? arrayValue.length > 0 : value !== null && value !== undefined && String(value) !== "",
+	);
+
+	function close() {
+		open = false;
+	}
 </script>
 
-<Dialog bind:open>
-	<Title>Link - {column}</Title>
-	<Content>
-		{#if open}
-			{#if isArray && arrayValue.length > 0}
-				<div style="margin-bottom: 16px;">
-					<div style="font-weight: bold; margin-bottom: 8px;">配列要素を選択:</div>
-					<div style="margin-bottom: 16px;">
-						<Select 
-							variant="outlined" 
-							bind:value={selectedIndex}
-							style="width: 100%;"
+{#snippet linkBody()}
+	<div class="flex flex-col gap-3">
+		{#if isArray && arrayValue.length > 0}
+			<div class="flex flex-col gap-1.5">
+				<div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+					Select item ({arrayValue.length})
+				</div>
+				<div class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
+					{#each arrayValue as itemValue, idx (idx)}
+						<button
+							type="button"
+							onclick={() => (selectedIndex = idx)}
+							class="max-w-full truncate rounded-md border px-2 py-1 font-mono text-xs transition-colors cursor-pointer {idx === selectedIndex ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-muted/50 text-foreground hover:bg-accent'}"
 						>
-							{#each arrayValue as itemValue, index}
-								<Option value={String(index)}>
-									[{index}] {String(itemValue).substring(0, 100)}{String(itemValue).length > 100 ? '...' : ''}
-								</Option>
-							{/each}
-						</Select>
+							[{idx}] {String(itemValue).slice(0, 48)}{String(itemValue).length > 48 ? "…" : ""}
+						</button>
+					{/each}
+				</div>
+				{#if actualValue}
+					<div class="rounded-md bg-muted/60 px-2.5 py-1.5 font-mono text-xs text-foreground break-all">
+						{actualValue}
 					</div>
-					{#if selectedIndex !== null}
-						{@const index = parseInt(selectedIndex, 10)}
-						{#if !isNaN(index) && index >= 0 && index < arrayValue.length}
-							<div style="margin-bottom: 16px;">
-								<div style="font-weight: bold; margin-bottom: 8px;">選択された値:</div>
-								<div style="padding: 8px; background-color: #f5f5f5; border-radius: 4px;">
-									<Short value={arrayValue[index]} length={200}></Short>
-								</div>
+				{/if}
+			</div>
+		{:else if isArray}
+			<div class="text-xs text-muted-foreground">Empty array</div>
+		{:else if actualValue}
+			<div class="rounded-md bg-muted/60 px-2.5 py-1.5 font-mono text-xs text-foreground break-all">
+				{actualValue}
+			</div>
+		{/if}
+
+		{#if links.length > 0 && actualValue}
+			<div class="flex flex-col gap-1.5">
+				<div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+					x-restfului-link
+				</div>
+				<div class="flex flex-col gap-1">
+					{#each links as link, linkIdx (linkIdx)}
+						{@const [path, query = ""] = link.split("?")}
+						<a
+							href={config.linkSupport.createLink({
+								page: "operation",
+								restPath: path,
+								restMethod: "get",
+								additionalSearch: query,
+							})}
+							onclick={close}
+							class="group flex min-h-9 items-center justify-between gap-2 rounded-md border border-border/70 bg-background/60 px-2.5 py-1.5 text-xs no-underline transition-colors hover:border-foreground/30 hover:bg-accent"
+						>
+							<div class="flex min-w-0 items-center gap-2">
+								<MethodBadge method="get" size="xs" />
+								<span class="font-mono text-foreground break-all">
+									{path}{query ? `?${query}` : ""}
+								</span>
 							</div>
-						{/if}
-					{/if}
+							<ArrowRight class="size-3.5 shrink-0 text-muted-foreground group-hover:text-foreground" />
+						</a>
+					{/each}
 				</div>
-			{:else if isArray}
-				<div style="margin-bottom: 16px; color: #666;">
-					Empty Array
+			</div>
+		{/if}
+
+		{#if userLinkGroups.length > 0 && actualValue}
+			<div class="flex flex-col gap-2">
+				<div class="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+					User Links
 				</div>
-			{/if}
-			
-			{#if links.length > 0 && actualValue}
-				<div style="margin-bottom: 16px;">
-					<div style="font-weight: bold; margin-bottom: 8px;">x-restfului-link:</div>
-					<div style="display: flex; flex-direction: column; gap: 8px;">
-						{#each links as link}
-							{@const pathAndQuery = link.split('?')}
-							{@const path = pathAndQuery[0]}
-							{@const query = pathAndQuery[1] || ""}
-							<a 
-								href={config.linkSupport.createLink({
-									page: "operation",
-									restPath: path,
-									restMethod: "get",
-									additionalSearch: query,
-								})}
-								style="color: #1976d2; text-decoration: underline; font-size: 0.875rem; word-break: break-all; display: block;"
+				{#each userLinkGroups as group (group.mapping.id)}
+					<div class="flex flex-col gap-1">
+						<div class="font-mono text-[11px] text-muted-foreground">
+							{group.mapping.targetPath}
+						</div>
+						{#each group.paths as pathEntry (`${pathEntry.method}:${pathEntry.openApiPath}`)}
+							<a
+								href={pathEntry.href}
+								onclick={close}
+								class="group flex min-h-9 items-center justify-between gap-2 rounded-md border border-border/70 bg-background/60 px-2.5 py-1.5 text-xs no-underline transition-colors hover:border-foreground/30 hover:bg-accent"
 							>
-								{path}{query ? '?' + query : ''}
+								<div class="flex min-w-0 items-center gap-2">
+									<MethodBadge method={pathEntry.method} size="xs" />
+									<span class="font-mono text-foreground break-all">
+										{pathEntry.openApiPath}
+									</span>
+								</div>
+								<ArrowRight class="size-3.5 shrink-0 text-muted-foreground group-hover:text-foreground" />
 							</a>
 						{/each}
 					</div>
-				</div>
-			{/if}
-
-			{#if userLinkGroups.length > 0 && actualValue}
-				<div style="margin-bottom: 16px;">
-					<div style="font-weight: bold; margin-bottom: 8px;">User Links:</div>
-					{#each userLinkGroups as group}
-						<div style="margin-bottom: 12px;">
-							<div style="font-weight: bold; font-size: 0.875rem; margin-bottom: 4px;">
-								{group.mapping.targetPath}
-							</div>
-							<div style="display: flex; flex-direction: column; gap: 4px; padding-left: 12px;">
-								{#each group.paths as pathEntry}
-									<a
-										href={pathEntry.href}
-										style="color: #1976d2; text-decoration: underline; font-size: 0.875rem; word-break: break-all; display: block;"
-									>
-										{pathEntry.method} {pathEntry.openApiPath}
-									</a>
-								{/each}
-							</div>
-						</div>
-					{/each}
-				</div>
-			{/if}
-			
-			{#if actualValue}
-				<OperationList {config} value={actualValue} {column} {item} currentOperation={$operationStore} ></OperationList>
-			{/if}
+				{/each}
+			</div>
 		{/if}
-	</Content>
-	<Actions>
-		<Button onclick={() => (open = false)}>
-			<Label>Close</Label>
-		</Button>
-	</Actions>
-</Dialog>
-<div style="display: flex; justify-content: center; align-items: center; gap: 8px;">
-	<Button onclick={() => (open = true)}>
-		<Icon class="material-icons">list</Icon>
-	</Button>
-	<Short value={value}></Short>
-</div>
+
+		{#if actualValue}
+			<OperationList
+				{config}
+				value={actualValue}
+				{column}
+				{item}
+				currentOperation={$operationStore}
+				onNavigate={close}
+			/>
+		{/if}
+	</div>
+{/snippet}
+
+{#if hasValue}
+	{#if isMobile}
+		<button
+			type="button"
+			onclick={() => (open = true)}
+			data-testid={`path-link-${column}`}
+			class="inline-flex max-w-full items-center gap-1 rounded-md border border-blue-200 bg-blue-50/70 px-2 py-1 font-mono text-xs text-blue-700 transition-colors hover:bg-blue-100/80 dark:border-blue-800/80 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-900/50 cursor-pointer"
+		>
+			<span class="truncate">
+				{#if isArray}
+					[{arrayValue.length} items]
+				{:else}
+					<Short value={value} length={48} />
+				{/if}
+			</span>
+			<ArrowUpRight class="size-3.5 shrink-0" />
+		</button>
+
+		<Sheet bind:open>
+			<SheetContent side="bottom" class="max-h-[75dvh]">
+				<SheetHeader>
+					<SheetTitle class="font-mono text-sm">Link: {column}</SheetTitle>
+				</SheetHeader>
+				{#if open}
+					{@render linkBody()}
+				{/if}
+			</SheetContent>
+		</Sheet>
+	{:else}
+		<Popover bind:open>
+			<PopoverTrigger>
+				{#snippet child({ props })}
+					<button
+						type="button"
+						{...props}
+						data-testid={`path-link-${column}`}
+						class="inline-flex max-w-full items-center gap-1 rounded-md border border-blue-200 bg-blue-50/70 px-2 py-0.5 font-mono text-xs text-blue-700 transition-colors hover:bg-blue-100/80 dark:border-blue-800/80 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-900/50 cursor-pointer"
+					>
+						<span class="truncate">
+							{#if isArray}
+								[{arrayValue.length} items]
+							{:else}
+								{String(value).slice(0, 60)}{String(value).length > 60 ? "…" : ""}
+							{/if}
+						</span>
+						<ArrowUpRight class="size-3.5 shrink-0" />
+					</button>
+				{/snippet}
+			</PopoverTrigger>
+			<PopoverContent align="start" class="w-96 max-h-[65dvh] overflow-y-auto p-3.5">
+				<div class="mb-2.5 flex items-center justify-between border-b border-border pb-2">
+					<span class="font-mono text-xs font-semibold text-foreground">
+						Link: {column}
+					</span>
+				</div>
+				{#if open}
+					{@render linkBody()}
+				{/if}
+			</PopoverContent>
+		</Popover>
+	{/if}
+{:else}
+	<span class="font-mono text-xs text-muted-foreground">—</span>
+{/if}

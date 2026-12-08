@@ -86,7 +86,7 @@ export class ServiceWorkerClient {
             responseData = typeof event.data === 'string' 
                 ? JSON.parse(event.data) 
                 : event.data;
-        } catch (e) {
+        } catch {
             // パースに失敗した場合はそのまま使用
             responseData = event.data;
         }
@@ -102,7 +102,7 @@ export class ServiceWorkerClient {
                         ? (typeof value === 'string' ? JSON.parse(value) : value)
                         : value;
                     pending.resolve(deserializedValue);
-                } catch (e) {
+                } catch {
                     // 既にオブジェクトの場合はそのまま返す
                     pending.resolve(value);
                 }

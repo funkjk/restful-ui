@@ -20,11 +20,22 @@ export async function parseToApiResponse(response:Response) :Promise<RestApiResp
     for (const pair of response.headers.entries()) {
         headers[pair[0].toLocaleLowerCase()] = pair[1]
     }
+    const text = await response.text()
     if (headers["content-type"] && headers["content-type"].includes("json")) {
-        responseBody = await response.json()
-        responseBodyType = RESEPONSE_BODY_TYPE.JSON
+        if (text.trim().length === 0) {
+            responseBody = null
+            responseBodyType = RESEPONSE_BODY_TYPE.JSON
+        } else {
+            try {
+                responseBody = JSON.parse(text)
+                responseBodyType = RESEPONSE_BODY_TYPE.JSON
+            } catch {
+                responseBody = text
+                responseBodyType = RESEPONSE_BODY_TYPE.TEXT
+            }
+        }
     } else {
-        responseBody = await response.text()
+        responseBody = text
         responseBodyType = RESEPONSE_BODY_TYPE.TEXT
     }
     return {

@@ -1,0 +1,75 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'c:\\opt\\projects\\restful-ui\\.codex\\hooks\\agentmemory-bridge.mjs' session-start"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'c:\\opt\\projects\\restful-ui\\.codex\\hooks\\agentmemory-bridge.mjs' prompt-submit"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Read|Write|Grep|Glob|Shell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'c:\\opt\\projects\\restful-ui\\.codex\\hooks\\agentmemory-bridge.mjs' pre-tool-use"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'c:\\opt\\projects\\restful-ui\\.codex\\hooks\\agentmemory-bridge.mjs' post-tool-use"
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'c:\\opt\\projects\\restful-ui\\.codex\\hooks\\agentmemory-bridge.mjs' pre-compact"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'c:\\opt\\projects\\restful-ui\\.codex\\hooks\\agentmemory-bridge.mjs' subagent-start"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node 'c:\\opt\\projects\\restful-ui\\.codex\\hooks\\agentmemory-bridge.mjs' subagent-stop"
+          }
+        ]
+      }
+    ]
+  }
+}

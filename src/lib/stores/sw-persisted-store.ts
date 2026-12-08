@@ -30,7 +30,7 @@ export function swPersisted<T>(key: string, initialValue: T): Writable<T> {
     });
 
     // ストアの変更を監視（初期化時の読み込みを防ぐため）
-    store.subscribe((value) => {
+    store.subscribe(() => {
         // 初期化前または更新中は何もしない（保存は set/update 内で直接行う）
         if (!isInitialized || isUpdating) {
             return;

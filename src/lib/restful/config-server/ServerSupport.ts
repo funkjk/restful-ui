@@ -1,3 +1,4 @@
+import type { FavoriteItem } from "$lib/types/favorite";
 import type { LinkMapping } from "$lib/types/link-mapping";
 import type { RequestSettings } from "$lib/types/request-config";
 import {
@@ -19,6 +20,7 @@ export type ServerConfig = {
 	maxRetries: number;
 	requestSettings: RequestSettings;
 	linkMappings?: LinkMapping[];
+	favorites?: FavoriteItem[];
 };
 
 export type ServerConfigResponse = {

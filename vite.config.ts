@@ -1,4 +1,5 @@
 import { sveltekit } from '@sveltejs/kit/vite';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, loadEnv } from 'vite';
 import { nodePolyfills } from 'vite-plugin-node-polyfills'
 
@@ -22,10 +23,10 @@ export default defineConfig(({ mode }) => {
 	const nodeEnv = process.env.NODE_ENV || env.NODE_ENV || 'production';
 
 	return {
-		plugins: [sveltekit(), nodePolyfills({
+		plugins: [tailwindcss(), sveltekit(), nodePolyfills({
 			// クライアントサイドのみでポリフィルを有効化
 			// サーバーサイドではcryptoとbufferのpolyfillを除外（Node.jsのネイティブ実装を使用）
-			exclude: ['crypto', 'buffer', 'fs', 'fs/promises'],
+			exclude: ['crypto', 'buffer', 'fs'],
 			globals: {
 				Buffer: true,
 			},
@@ -39,6 +40,10 @@ export default defineConfig(({ mode }) => {
 				// サーバーサイドではブラウザ用のpolyfillを無視し、Node.jsのネイティブ実装を使用
 				conditions: ['node', 'import', 'module'],
 			},
+		},
+		test: {
+			include: ['src/**/*.{test,spec}.{js,ts}'],
+			exclude: ['e2e/**', 'node_modules/**', '.svelte-kit/**'],
 		},
 		define: {
 			'process.env.NODE_ENV': JSON.stringify(nodeEnv),

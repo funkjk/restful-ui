@@ -1,48 +1,64 @@
 <script lang="ts">
-    import Menu from "@smui/menu";
-    import List, { Item, Separator, Text } from "@smui/list";
-    import Button, { Label } from "@smui/button";
-    import { getTargetNestKeys, isObjectArray } from "$lib/utils/utils";
-	let { onselect, tableKey = $bindable(""), response } : { onselect: (key: string) => void, tableKey?: string, response: any } = $props();
-    let tableKeyCandidates = $derived(response
-        ? getTargetNestKeys(response, isObjectArray)
-        : []);
+	import { TableProperties } from "@lucide/svelte";
+	import { getTargetNestKeys, isObjectArray } from "$lib/utils/utils";
+	import { Button } from "$lib/components/ui/button";
+	import {
+		DropdownMenu,
+		DropdownMenuContent,
+		DropdownMenuItem,
+		DropdownMenuLabel,
+		DropdownMenuSeparator,
+		DropdownMenuTrigger,
+	} from "$lib/components/ui/dropdown-menu";
 
-    let tableKeyMenu = $state<Menu | null>(null);
-    function selectTableKey(key: string) {
-        tableKey = key
-        onselect(key)
-    }
+	let {
+		onselect,
+		tableKey = $bindable(""),
+		response,
+	}: {
+		onselect: (key: string) => void;
+		tableKey?: string;
+		response: any;
+	} = $props();
+
+	const tableKeyCandidates = $derived(
+		response ? getTargetNestKeys(response, isObjectArray) : [],
+	);
+
+	function selectTableKey(key: string) {
+		tableKey = key;
+		onselect(key);
+	}
 </script>
 
 {#if tableKeyCandidates.length > 0}
-    <div style="display:flex; justify-content: flex-end;">
-        <div style="min-width: 100px;">
-            {#if tableKey}
-                datatable using property "<span style=" margin:auto;"
-                    >{tableKey}</span
-                >"
-            {/if}
-            <span>
-                <Button onclick={() => tableKeyMenu?.setOpen(true)}>
-                    <Label>Select Table Key</Label>
-                </Button>
-                <Menu bind:this={tableKeyMenu}>
-                    <List>
-                        <Item onSMUIAction={() => selectTableKey("")}>
-                            <Text>None</Text>
-                        </Item>
-                        <Separator />
-                        {#each tableKeyCandidates as candidate (candidate)}
-                            <Item
-                                onSMUIAction={() => selectTableKey(candidate)}
-                            >
-                                <Text>{candidate}</Text>
-                            </Item>
-                        {/each}
-                    </List>
-                </Menu>
-            </span>
-        </div>
-    </div>
+	<DropdownMenu>
+		<DropdownMenuTrigger>
+			{#snippet child({ props })}
+				<Button
+					variant="outline"
+					size="sm"
+					class="h-8 gap-1.5 text-xs shrink-0"
+					{...props}
+				>
+					<TableProperties class="size-3.5" />
+					<span class="max-w-32 truncate font-mono">
+						{tableKey || "Table key"}
+					</span>
+				</Button>
+			{/snippet}
+		</DropdownMenuTrigger>
+		<DropdownMenuContent align="end" class="w-56">
+			<DropdownMenuLabel>Array property</DropdownMenuLabel>
+			<DropdownMenuSeparator />
+			<DropdownMenuItem onSelect={() => selectTableKey("")}>
+				<span class="text-xs text-muted-foreground">None (root)</span>
+			</DropdownMenuItem>
+			{#each tableKeyCandidates as candidate (candidate)}
+				<DropdownMenuItem onSelect={() => selectTableKey(candidate)}>
+					<span class="font-mono text-xs truncate">{candidate}</span>
+				</DropdownMenuItem>
+			{/each}
+		</DropdownMenuContent>
+	</DropdownMenu>
 {/if}

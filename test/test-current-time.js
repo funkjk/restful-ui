@@ -78,7 +78,7 @@ async function testCurrentTime() {
           const response = JSON.parse(line);
           console.log(`Response ${index + 1}:`, JSON.stringify(response, null, 2));
         }
-      } catch (e) {
+      } catch {
         console.log(`Non-JSON line: ${line}`);
       }
     });

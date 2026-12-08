@@ -30,6 +30,9 @@ export async function saveConfig(
     configurationId?: string,
     userId?: string,
 ): Promise<string> {
+    if (!userId) {
+        throw new Error('userId is required');
+    }
     validateConfig(config);
     configurationId = configurationId ?? uuidv4();
 
@@ -41,14 +44,23 @@ export async function saveConfig(
 }
 
 export async function loadConfig(id: string, userId?: string): Promise<ServerConfigResponse | null> {
+    if (!userId) {
+        return null;
+    }
     return (await getResolvedConfigStore()).readConfig(id, userId);
 }
 
 export async function deleteConfig(id: string, userId?: string): Promise<void> {
+    if (!userId) {
+        throw new Error('userId is required');
+    }
     await (await getResolvedConfigStore()).deleteConfig(id, userId);
 }
 
 export async function updateConfig(id: string, config: ServerConfig, userId?: string): Promise<void> {
+    if (!userId) {
+        throw new Error('userId is required');
+    }
     validateConfig(config);
     const existing = await loadConfig(id, userId);
     if (!existing) {
@@ -61,6 +73,9 @@ export async function updateConfig(id: string, config: ServerConfig, userId?: st
 }
 
 export async function listConfigs(userId?: string): Promise<ServerConfigResponse[]> {
+    if (!userId) {
+        return [];
+    }
     return (await getResolvedConfigStore()).listConfigs(userId);
 }
 

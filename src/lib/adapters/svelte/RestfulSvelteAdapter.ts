@@ -5,12 +5,15 @@ import { AbstractRequestSettingApplyPlugin, UseRestfulUIProxyPlugin } from "$lib
 import { EmptyRestfulPlugin, FetchPluginChain, type RestfulPlugin } from "$lib/restful/RestfulPlugin";
 import type { InputRestParameters, RestfulOperation } from "$lib/restful/RestfulOperation";
 import { getDefaultProxyBaseUrl, resolveProxyBaseUrl } from "$lib/utils/proxy";
+import type { FavoriteItem } from "$lib/types/favorite";
+import { migrateFavorites } from "$lib/restful/favorite";
 import type { LinkMapping } from "$lib/types/link-mapping";
 import { migrateLinkMappings } from "$lib/restful/linkMapping";
 import type { RestfulComponentConfig } from "$lib/restful/RestfulInterfaces";
 import { RuningMode, DefaultLinkSupport } from "$lib/restful/RestfulInterfaces";
 import { getAppBasePath } from "$lib/utils/app-base";
 import { persisted } from "svelte-persisted-store";
+import { SecurityApplyPlugin } from "$lib/restful/security/SecurityApplyPlugin";
 
 function uniqueArray<T>(arr: T[], fn: (a1: T, a2: T) => boolean) {
     return arr.filter(
@@ -100,6 +103,14 @@ export class SvelteRestfulProxy extends UseRestfulUIProxyPlugin {
     }
 }
 
+export function createSvelteSecurityPlugin(storageKey: string, requestSetting: Writable<RequestSetting>): SecurityApplyPlugin {
+    return new SecurityApplyPlugin({
+        storageKey,
+        getSettings: () => get(requestSetting),
+        updateSettings: (updater) => requestSetting.update(updater),
+    })
+}
+
 export function createRestfulComponentConfig(storageKey: string, baseConfig?: Partial<RestfulComponentConfig>): RestfulComponentConfig {
     // response may be too big, so use ServiceWorker
     const responses = baseConfig?.storage?.responses ?? swPersisted(
@@ -148,6 +159,14 @@ export function createRestfulComponentConfig(storageKey: string, baseConfig?: Pa
             beforeRead: (value) => migrateLinkMappings(Array.isArray(value) ? value : []),
         },
     );
+    const favorites = baseConfig?.storage?.favorites ?? persisted(
+        storageKey + "-favorites",
+        [] as FavoriteItem[],
+        {
+            storage: "local",
+            beforeRead: (value) => migrateFavorites(Array.isArray(value) ? value : []),
+        },
+    );
     return {
         ...baseConfig,
         storage: {
@@ -160,9 +179,11 @@ export function createRestfulComponentConfig(storageKey: string, baseConfig?: Pa
             selectedTableKeys,
             requestSetting,
             linkMappings,
+            favorites,
         },
         additionalPlugins: [
             new SetRequestPlugin(requestSetting),
+            createSvelteSecurityPlugin(storageKey, requestSetting),
             new SvelteRestfulProxy(requestSetting),
         ] as RestfulPlugin[],
         displaySupport: baseConfig?.displaySupport ?? { getArrayResponse: (restfulOperation, responseBody) => Array.isArray(responseBody) ? responseBody : null },

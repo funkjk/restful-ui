@@ -7,6 +7,7 @@
 	} from "$lib/restful/RestfulInterfaces";
 	import {
 		createRestfulComponentConfig,
+		createSvelteSecurityPlugin,
 		SetLoadingPlugin,
 		SetRequestPlugin,
 		SvelteRestfulProxy,
@@ -16,23 +17,22 @@
 		LogMessage,
 	} from "$lib/restful/BuiltInPlugins";
 	import { loading, logMessages } from "$lib/stores/ui";
+	import type { FavoriteItem } from "$lib/types/favorite";
+	import { migrateFavorites } from "$lib/restful/favorite";
 	import type { LinkMapping } from "$lib/types/link-mapping";
 	import { migrateLinkMappings } from "$lib/restful/linkMapping";
 	import { get, writable, type Writable } from "svelte/store";
-	import Card, { Content } from "@smui/card";
-	import { withAppBase } from "$lib/utils/app-base";
+	import { goto } from "$app/navigation";
+	import { getAppBasePath, withAppBase } from "$lib/utils/app-base";
 	import { createProxyUrl } from "$lib/utils/proxy";
 	import type { ServerConfig } from "$lib/restful/config-server/ServerSupport";
-	import {
-		getOpenApiSourceDisplay,
-		isInlineOpenApiSource,
-	} from "$lib/restful/config-server/ServerSupport";
 	import {
 		createRawSpecSource,
 		isSpecSourceError,
 		PASTED_SPEC_LABEL,
 	} from "$lib/restful/specSource";
 	import { toPersistedRequestSettings } from "$lib/types/request-config";
+	import { normalizeBearerToken } from "$lib/restful/security/securitySchemes";
 
 	class PathParameterLinkSupport extends DefaultLinkSupport {
 		private configId: string;
@@ -56,15 +56,14 @@
 		configurationId,
 	}: { serverConfig: ServerConfig; configurationId: string } = $props();
 
-	let serverConfig = $state(initialServerConfig);
+	let serverConfigOverride = $state<ServerConfig | null>(null);
+	let serverConfig = $derived(serverConfigOverride ?? initialServerConfig);
 	let documentRevision = $state(0);
-
-	let sourceDisplay = $derived(getOpenApiSourceDisplay(serverConfig));
-	let inlineSource = $derived(isInlineOpenApiSource(serverConfig));
 
 	let requestSetting: Writable<ServerConfig["requestSettings"]> | null =
 		null;
 	let linkMappings: Writable<LinkMapping[]> | null = null;
+	let favorites: Writable<FavoriteItem[]> | null = null;
 
 	let config = $derived(createConfig());
 
@@ -102,6 +101,39 @@
 			localConfig.documentUrl = serverConfig.openApiUrl;
 		}
 
+		if (localConfig.documentUrl) {
+			const docHeaders: Record<string, string> = {};
+			for (const h of serverConfig.requestSettings?.headers ?? []) {
+				if (h.name.trim() && h.value.trim()) {
+					docHeaders[h.name.trim()] = h.value.trim();
+				}
+			}
+			const bearer = normalizeBearerToken(
+				serverConfig.requestSettings?.security?.bearer?.token?.value,
+			);
+			if (
+				bearer &&
+				!Object.keys(docHeaders).some((k) => k.toLowerCase() === "authorization")
+			) {
+				docHeaders.Authorization = `Bearer ${bearer}`;
+			}
+			for (const apiKey of serverConfig.requestSettings?.security?.apiKeys ?? []) {
+				if (
+					apiKey.in === "header" &&
+					apiKey.name.trim() &&
+					apiKey.value.trim() &&
+					!Object.keys(docHeaders).some(
+						(k) => k.toLowerCase() === apiKey.name.trim().toLowerCase(),
+					)
+				) {
+					docHeaders[apiKey.name.trim()] = apiKey.value.trim();
+				}
+			}
+			if (Object.keys(docHeaders).length > 0) {
+				localConfig.documentHeaders = docHeaders;
+			}
+		}
+
 		if (!requestSetting) {
 			requestSetting = writable(serverConfig.requestSettings);
 			requestSetting.subscribe(() => persistServerConfig());
@@ -112,21 +144,32 @@
 			);
 			linkMappings.subscribe(() => persistServerConfig());
 		}
+		if (!favorites) {
+			favorites = writable<FavoriteItem[]>(
+				migrateFavorites(serverConfig.favorites ?? []),
+			);
+			favorites.subscribe(() => persistServerConfig());
+		}
 
 		localConfig.additionalPlugins = [
 			new LoggingRestfulPlugin(messageLogger),
 			new SetLoadingPlugin(loading),
 			new SetRequestPlugin(requestSetting),
+			createSvelteSecurityPlugin(storageKey, requestSetting),
 			new SvelteRestfulProxy(requestSetting),
 		];
 		localConfig.storage.requestSetting = requestSetting;
 		localConfig.storage.linkMappings = linkMappings;
+		localConfig.storage.favorites = favorites;
 		localConfig.linkSupport = new PathParameterLinkSupport(configurationId);
+		localConfig.onChangeSpec = () => {
+			goto(getAppBasePath() || "/");
+		};
 		return localConfig;
 	}
 
 	function persistServerConfig() {
-		if (!requestSetting || !linkMappings) {
+		if (!requestSetting || !linkMappings || !favorites) {
 			return;
 		}
 		fetch("/api/configs/" + configurationId, {
@@ -137,6 +180,7 @@
 					get(requestSetting),
 				),
 				linkMappings: get(linkMappings),
+				favorites: get(favorites),
 			}),
 		});
 	}
@@ -146,7 +190,7 @@
 		if (isSpecSourceError(result)) {
 			throw new Error(result);
 		}
-		serverConfig = {
+		serverConfigOverride = {
 			...serverConfig,
 			openApiUrl: undefined,
 			openApiDocumentRaw: result.text,
@@ -160,6 +204,7 @@
 					get(requestSetting!),
 				),
 				linkMappings: get(linkMappings!),
+				favorites: get(favorites!),
 			}),
 		});
 		if (!response.ok) {
@@ -172,24 +217,10 @@
 	}
 </script>
 
-<Card style="margin-bottom: 10px;">
-	<Content>
-		<div>id: {configurationId}</div>
-		{#if serverConfig.serverName}
-			<div>name: {serverConfig.serverName}</div>
-		{/if}
-		{#if inlineSource}
-			<div>document: {sourceDisplay}</div>
-		{:else}
-			<div>
-				url: <a href={sourceDisplay} target="_blank">{sourceDisplay}</a>
-			</div>
-		{/if}
-	</Content>
-</Card>
-
 {#await config}
-	<div>loading...</div>
+	<div class="flex min-h-dvh items-center justify-center text-sm text-muted-foreground">
+		Loading configuration...
+	</div>
 {:then resolvedConfig}
 	{#key documentRevision}
 		<RestfulApi config={resolvedConfig}></RestfulApi>

@@ -25,6 +25,7 @@
  - oauth
  - enable linking url data in datatable
  - Variables settings with CEL expressions and ${name} interpolation (headers and query); per-entry Persist flag
+ - Vercel REST API, Supabase Management API, and Supabase PostgREST provider presets with Bearer Token / API Key security settings and OpenAPI compatibility improvements
 
 
 

@@ -1,7 +1,4 @@
 <script lang="ts">
-	import Card, { Content, Actions } from "@smui/card";
-	import Button, { Label } from "@smui/button";
-	import Textfield from "@smui/textfield";
 	import type { RestfulComponentConfig } from "$lib/restful/RestfulInterfaces";
 	import {
 		createRawSpecSource,
@@ -9,20 +6,27 @@
 		PASTED_SPEC_LABEL,
 	} from "$lib/restful/specSource";
 	import { notifyMessage } from "$lib/stores/ui";
+	import { Button } from "$lib/components/ui/button";
+	import { Input } from "$lib/components/ui/input";
+	import { Textarea } from "$lib/components/ui/textarea";
+	import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "$lib/components/ui/card";
 
 	let { config }: { config: RestfulComponentConfig } = $props();
 
-	const baselineText = config.documentRaw ?? "";
-	const baselineLabel = config.documentLabel ?? PASTED_SPEC_LABEL;
+	const baselineText = $derived(config.documentRaw ?? "");
+	const baselineLabel = $derived(config.documentLabel ?? PASTED_SPEC_LABEL);
 
-	let text = $state(baselineText);
-	let label = $state(baselineLabel);
+	let text = $state("");
+	let label = $state(PASTED_SPEC_LABEL);
 	let error = $state("");
 	let applying = $state(false);
 
-	const dirty = $derived(
-		text !== baselineText || label !== baselineLabel,
-	);
+	$effect(() => {
+		text = baselineText;
+		label = baselineLabel;
+	});
+
+	const dirty = $derived(text !== baselineText || label !== baselineLabel);
 
 	function revert() {
 		text = baselineText;
@@ -53,32 +57,28 @@
 	}
 </script>
 
-<h3>Document</h3>
-
 <Card>
-	<Content>
-		<Textfield
-			bind:value={label}
-			label="Document label"
-			style="width: 100%; margin-bottom: 12px;"
-		/>
-		<Textfield
-			textarea
-			bind:value={text}
-			label="OpenAPI spec (JSON or YAML)"
-			style="width: 100%;"
-			input$rows={20}
-		/>
+	<CardHeader>
+		<CardTitle>Inline OpenAPI Document</CardTitle>
+		<CardDescription>Edit and apply changes directly to the loaded specification.</CardDescription>
+	</CardHeader>
+	<CardContent class="flex flex-col gap-3">
+		<div class="flex flex-col gap-1">
+			<label for="doc-label" class="text-xs font-medium text-foreground">Document label</label>
+			<Input id="doc-label" bind:value={label} />
+		</div>
+		<div class="flex flex-col gap-1">
+			<label for="doc-spec" class="text-xs font-medium text-foreground">
+				OpenAPI spec (JSON or YAML)
+			</label>
+			<Textarea id="doc-spec" bind:value={text} rows={18} class="font-mono text-xs" />
+		</div>
 		{#if error}
-			<div style="color: #b00020; margin-top: 8px;">{error}</div>
+			<p class="m-0 text-xs text-destructive">{error}</p>
 		{/if}
-	</Content>
-	<Actions>
-		<Button onclick={revert} disabled={!dirty || applying}>
-			<Label>Revert</Label>
-		</Button>
-		<Button onclick={apply} disabled={applying}>
-			<Label>Apply</Label>
-		</Button>
-	</Actions>
+	</CardContent>
+	<CardFooter class="justify-end">
+		<Button variant="outline" onclick={revert} disabled={!dirty || applying}>Revert</Button>
+		<Button onclick={apply} disabled={applying}>Apply</Button>
+	</CardFooter>
 </Card>

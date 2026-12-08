@@ -29,7 +29,7 @@ const meta = {
       },
     }
   },
-} satisfies Meta<GeneralJsonCard>;
+} satisfies Meta<any>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

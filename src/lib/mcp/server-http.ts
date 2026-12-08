@@ -1,5 +1,5 @@
 import { error, json } from "@sveltejs/kit";
-import { getMcpServer, isServerInitialized, startInitializeMcpServer } from "./server-state";
+import { getMcpServer, startInitializeMcpServer } from "./server-state";
 
 // Store active MCP SSE connections
 const activeConnections = new Map<string, {
@@ -10,11 +10,11 @@ const activeConnections = new Map<string, {
   
   let connectionIdCounter = 0;
   
-export async function getMcpRequest(configurationId: string, request: Request) {
+export async function getMcpRequest(configurationId: string, _request?: Request, userId?: string) {
     console.log("GET request received for MCP SSE connection", configurationId);
     
-    // MCPサーバが初期化されていない場合はエラー
-    if (!await startInitializeMcpServer(configurationId)) {
+    // Return error if MCP server is not initialized
+    if (!await startInitializeMcpServer(configurationId, userId)) {
       console.error("MCP server not initialized for SSE connection");
       throw error(503, 'MCP server not initialized. Please call /api/mcp/init first.');
     }
@@ -26,7 +26,6 @@ export async function getMcpRequest(configurationId: string, request: Request) {
       
       const stream = new ReadableStream({
         start(controller) {
-          const startTime = Date.now();
           try {
             console.log(`Starting persistent SSE stream for MCP client (ID: ${connectionId})`);
             
@@ -119,11 +118,11 @@ export async function getMcpRequest(configurationId: string, request: Request) {
 
 }
 
-export async function postMcpRequest(configurationId: string, request: Request) {
+export async function postMcpRequest(configurationId: string, request: Request, userId?: string) {
         console.log("POST request received for MCP message", configurationId);
 
-        // MCPサーバが初期化されていない場合は起動
-        if (!await startInitializeMcpServer(configurationId)) {
+        // Initialize MCP server if not started yet
+        if (!await startInitializeMcpServer(configurationId, userId)) {
           console.error("MCP server not initialized");
           throw error(503, 'MCP server not initialized. Please call /api/mcp/init first.');
         }
@@ -217,15 +216,7 @@ export async function postMcpRequest(configurationId: string, request: Request) 
                 return json({
                   jsonrpc: '2.0',
                   id,
-                  result: {
-                    contents: [
-                      {
-                        uri,
-                        mimeType: 'application/json',
-                        text: JSON.stringify(result, null, 2),
-                      },
-                    ],
-                  }
+                  result
                 });
               } catch (resourceError) {
                 console.error("Resource execution error:", resourceError);
@@ -257,18 +248,12 @@ export async function postMcpRequest(configurationId: string, request: Request) 
               const { name, arguments: args } = params;
       
               try {
-                const result = await serverInstance.executeTool(name, args?.parameters || {});
+                const toolArgs = args?.parameters ?? args ?? {};
+                const result = await serverInstance.executeTool(name, toolArgs);
                 return json({
                   jsonrpc: '2.0',
                   id,
-                  result: {
-                    content: [
-                      {
-                        type: 'text',
-                        text: JSON.stringify(result, null, 2),
-                      },
-                    ],
-                  }
+                  result
                 });
               } catch (toolError) {
                 console.error("Tool execution error:", toolError);
