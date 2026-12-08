@@ -2,81 +2,144 @@ import { writeFile, readFile, readdir, unlink, mkdir } from 'fs/promises';
 import type { ConfigStore } from './ConfigStore';
 import type { ServerConfigResponse } from './ServerSupport';
 
-
-
-// 設定保存用ディレクトリ
 const CONFIG_DIR = join(process.cwd(), 'mcp-configs');
+const SAFE_CONFIG_ID_RE = /^[a-zA-Z0-9_-]+$/;
+
+type StoredFsConfig = ServerConfigResponse & {
+	userId?: string;
+};
 
 export const FsConfigStore: ConfigStore = {
-    writeConfig: writeConfig,
-    readConfig: readConfig,
-    listConfigs: listConfigs,
-    deleteConfig: deleteConfig,
-}
+	writeConfig: writeConfig,
+	readConfig: readConfig,
+	listConfigs: listConfigs,
+	deleteConfig: deleteConfig,
+};
 
 function join(path: string, plusPath: string): string {
-    return path + "/" + plusPath;
-  }
+	return path + '/' + plusPath;
+}
 
-async function writeConfig(configurationId:string, config: Partial<ServerConfigResponse>): Promise<ServerConfigResponse> {
-    const configPath = join(CONFIG_DIR, `${configurationId}.json`);
-  
-    // ディレクトリが存在しない場合は作成
-    try {
-      await mkdir(CONFIG_DIR, { recursive: true });
-    } catch {
-      // ディレクトリが既に存在する場合は無視
-    }
-    const savedConfig = {
-      ...config,
-      configurationId: configurationId,
-      createdAt: config.createdAt ?? new Date(),
-      updatedAt: new Date(),
-    } as ServerConfigResponse;
-  
-    await writeFile(configPath, JSON.stringify(savedConfig, null, 2));
-    return savedConfig;
-  }
+function assertSafeConfigId(configurationId: string): void {
+	if (!SAFE_CONFIG_ID_RE.test(configurationId)) {
+		throw new Error('Invalid configuration ID');
+	}
+}
 
-  async function readConfig(configurationId: string): Promise<ServerConfigResponse | null> {
-    const configPath = join(CONFIG_DIR, `${configurationId}.json`);
-    try {
-      const data = await readFile(configPath, 'utf8');
-      const config = JSON.parse(data) as ServerConfigResponse;
-      config.updatedAt = config.updatedAt ? new Date(config.updatedAt) : new Date();
-      config.createdAt = config.createdAt ? new Date(config.createdAt) : new Date();
-      return config;
-    } catch {
-      return null;
-    }
-  }
+function toConfigResponse(record: StoredFsConfig): ServerConfigResponse {
+	return {
+		configurationId: record.configurationId,
+		createdAt: record.createdAt,
+		updatedAt: record.updatedAt,
+		config: record.config,
+	};
+}
 
+async function readStoredConfig(configurationId: string): Promise<StoredFsConfig | null> {
+	if (!SAFE_CONFIG_ID_RE.test(configurationId)) {
+		return null;
+	}
+	const configPath = join(CONFIG_DIR, `${configurationId}.json`);
+	try {
+		const data = await readFile(configPath, 'utf8');
+		const record = JSON.parse(data) as StoredFsConfig;
+		record.updatedAt = record.updatedAt ? new Date(record.updatedAt) : new Date();
+		record.createdAt = record.createdAt ? new Date(record.createdAt) : new Date();
+		return record;
+	} catch {
+		return null;
+	}
+}
 
-async function listConfigs(): Promise<ServerConfigResponse[]> {
-    try {
-      const files = await readdir(CONFIG_DIR);
-      const configs: ServerConfigResponse[] = [];
-  
-      for (const file of files) {
-        if (file.endsWith('.json')) {
-          try {
-            const id = file.replace('.json', '');
-            const config = await readConfig(id);
-            configs.push(config!);
-          } catch (error) {
-            console.warn(`Failed to load config ${file}:`, error);
-          }
-        }
-      }
-  
-      return configs.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
-    } catch(e) {
-        console.error("Failed to list configs", e)
-      return [];
-    }
-  }
+async function writeConfig(
+	configurationId: string,
+	config: Partial<ServerConfigResponse> & { userId?: string },
+): Promise<ServerConfigResponse> {
+	assertSafeConfigId(configurationId);
+	if (!config.config) {
+		throw new Error('ServerConfig is required');
+	}
+	if (!config.userId) {
+		throw new Error('userId is required');
+	}
 
-  async function deleteConfig(configurationId: string): Promise<void> {
-    const configPath = join(CONFIG_DIR, `${configurationId}.json`);
-    await unlink(configPath);
-  }
+	const existing = await readStoredConfig(configurationId);
+	if (existing && existing.userId !== config.userId) {
+		throw new Error(`Configuration ${configurationId} not found or access denied`);
+	}
+
+	const configPath = join(CONFIG_DIR, `${configurationId}.json`);
+	try {
+		await mkdir(CONFIG_DIR, { recursive: true });
+	} catch {
+		// Ignore if directory already exists
+	}
+
+	const now = new Date();
+	const storedConfig: StoredFsConfig = {
+		configurationId,
+		userId: config.userId,
+		config: config.config,
+		createdAt: existing?.createdAt ?? config.createdAt ?? now,
+		updatedAt: now,
+	};
+
+	await writeFile(configPath, JSON.stringify(storedConfig, null, 2));
+	return toConfigResponse(storedConfig);
+}
+
+async function readConfig(
+	configurationId: string,
+	userId?: string,
+): Promise<ServerConfigResponse | null> {
+	if (!userId) {
+		return null;
+	}
+	const record = await readStoredConfig(configurationId);
+	if (!record || record.userId !== userId) {
+		return null;
+	}
+	return toConfigResponse(record);
+}
+
+async function listConfigs(userId?: string): Promise<ServerConfigResponse[]> {
+	if (!userId) {
+		return [];
+	}
+	try {
+		const files = await readdir(CONFIG_DIR);
+		const configs: ServerConfigResponse[] = [];
+
+		for (const file of files) {
+			if (file.endsWith('.json')) {
+				try {
+					const id = file.replace('.json', '');
+					const record = await readStoredConfig(id);
+					if (record && record.userId === userId) {
+						configs.push(toConfigResponse(record));
+					}
+				} catch (error) {
+					console.warn(`Failed to load config ${file}:`, error);
+				}
+			}
+		}
+
+		return configs.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+	} catch (e) {
+		console.error('Failed to list configs', e);
+		return [];
+	}
+}
+
+async function deleteConfig(configurationId: string, userId?: string): Promise<void> {
+	assertSafeConfigId(configurationId);
+	if (!userId) {
+		throw new Error('userId is required');
+	}
+	const existing = await readStoredConfig(configurationId);
+	if (!existing || existing.userId !== userId) {
+		throw new Error(`Configuration ${configurationId} not found`);
+	}
+	const configPath = join(CONFIG_DIR, `${configurationId}.json`);
+	await unlink(configPath);
+}

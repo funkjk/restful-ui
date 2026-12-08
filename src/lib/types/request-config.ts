@@ -18,6 +18,19 @@ export interface PersistableValue<T> {
   persist?: boolean;
 }
 
+export interface BearerAuthSettings {
+  token?: PersistableValue<string>;
+}
+
+export type ApiKeyAuthLocation = "header" | "query";
+
+export interface ApiKeyAuthSettings {
+  name: string;
+  in: ApiKeyAuthLocation;
+  value: string;
+  persist?: boolean;
+}
+
 export interface OAuth2PkceSettings {
   clientId?: PersistableValue<string>;
   authorizationUrl?: PersistableValue<string>;
@@ -28,6 +41,8 @@ export interface OAuth2PkceSettings {
 }
 
 export interface SecuritySettings {
+  bearer?: BearerAuthSettings;
+  apiKeys?: ApiKeyAuthSettings[];
   oauth2Pkce?: OAuth2PkceSettings;
 }
 
@@ -54,18 +69,34 @@ function pickPersisted<T extends object>(record: T): Partial<T> {
 /** Strip entries marked persist:false for server/ConfigStore payloads. */
 export function toPersistedRequestSettings(settings: RequestSettings): RequestSettings {
   const entries = settings.variables?.entries;
-  const oauth2Pkce = settings.security?.oauth2Pkce;
-  if (!entries?.length && !oauth2Pkce) {
+  const security = settings.security;
+  if (!entries?.length && !security) {
     return settings;
   }
   const persistedEntries = entries?.filter(isPersisted) ?? [];
-  const persistedOAuth2Pkce = oauth2Pkce ? pickPersisted(oauth2Pkce) : {};
+
+  const nextSecurity: SecuritySettings = {};
+  if (security?.bearer?.token && isPersisted(security.bearer.token) && security.bearer.token.value.trim()) {
+    nextSecurity.bearer = { token: security.bearer.token };
+  }
+  if (security?.apiKeys?.length) {
+    const persistedApiKeys = security.apiKeys.filter(
+      (entry) => isPersisted(entry) && entry.name.trim().length > 0 && entry.value.trim().length > 0,
+    );
+    if (persistedApiKeys.length > 0) {
+      nextSecurity.apiKeys = persistedApiKeys;
+    }
+  }
+  if (security?.oauth2Pkce) {
+    const persistedOAuth2Pkce = pickPersisted(security.oauth2Pkce);
+    if (Object.keys(persistedOAuth2Pkce).length > 0) {
+      nextSecurity.oauth2Pkce = persistedOAuth2Pkce;
+    }
+  }
+
   return {
     ...settings,
     variables: persistedEntries.length > 0 ? { entries: persistedEntries } : undefined,
-    security:
-      Object.keys(persistedOAuth2Pkce).length > 0
-        ? { ...settings.security, oauth2Pkce: persistedOAuth2Pkce }
-        : undefined,
+    security: Object.keys(nextSecurity).length > 0 ? nextSecurity : undefined,
   };
 }

@@ -9,6 +9,32 @@ export type InputRestParameters = Record<string, any>
 
 export const methods = ["get", "post", "put", "patch", "delete"];
 
+/** Join a base URL/path and an operation path without creating duplicate slashes. */
+export function joinUrlPath(basePath: string, path: string): string {
+    const trimmedBase = basePath.trim();
+    if (!trimmedBase || trimmedBase === "/") {
+        return path.startsWith("/") ? path : `/${path}`;
+    }
+    const normalizedBase = trimmedBase.replace(/\/+$/, "");
+    if (!path || path === "/") {
+        return normalizedBase;
+    }
+    const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+    return normalizedBase + normalizedPath;
+}
+
+/** Resolve primary OpenAPI type (handles OpenAPI 3.1 type arrays like ["string", "null"]). */
+export function resolvePrimarySchemaType(rawType: unknown): string | undefined {
+    if (typeof rawType === "string") {
+        return rawType;
+    }
+    if (Array.isArray(rawType)) {
+        const nonNull = rawType.find((entry) => typeof entry === "string" && entry !== "null");
+        return typeof nonNull === "string" ? nonNull : undefined;
+    }
+    return undefined;
+}
+
 export class OperationParameter {
     path: string;
     method: string;
@@ -69,26 +95,42 @@ export abstract class RestfulOperation {
     getPathItem() {
         return this.document.paths![this.path]
     }
+    /** Merge PathItem-level and Operation-level parameters (operation overrides path-level). */
+    getParameters(): any[] {
+        const pathItem = this.getPathItem() as { parameters?: any[] } | undefined;
+        const operation = this.getOperation() as { parameters?: any[] } | undefined;
+        const merged = new Map<string, any>();
+        for (const p of pathItem?.parameters ?? []) {
+            if (p && typeof p === "object" && p.name) {
+                merged.set(`${p.in ?? ""}:${p.name}`, p);
+            }
+        }
+        for (const p of operation?.parameters ?? []) {
+            if (p && typeof p === "object" && p.name) {
+                merged.set(`${p.in ?? ""}:${p.name}`, p);
+            }
+        }
+        return Array.from(merged.values());
+    }
     getInitialParameterValue(): InputRestParameters {
         return new InitializeParameterPluginChain(this.plugins, this,
             () => {
                 const value: InputRestParameters = {}
-                const operation = this.getOperation()
                 const bodyValueName = this.getBodyValueName()
                 if (bodyValueName) {
                     value[bodyValueName] = `{}`;
                 }
-                if (operation.parameters) {
-                    for (const p of operation.parameters) {
-                        const param = p as any
-                        if (param.default) {
-                            value[param.name] = param.default;
-                        } else if (param.type == "boolean") {
-                            value[param.name] = false;
-                        } else if (param.in == "body") {
-                        } else {
-                            value[param.name] = "";
-                        }
+                for (const param of this.getParameters()) {
+                    const defaultVal = param.default ?? param.schema?.default;
+                    const paramType = resolvePrimarySchemaType(param.type ?? param.schema?.type);
+                    if (defaultVal !== undefined) {
+                        value[param.name] = defaultVal;
+                    } else if (paramType == "boolean") {
+                        value[param.name] = false;
+                    } else if (param.in == "body") {
+                        // Body is initialized via bodyValueName above
+                    } else {
+                        value[param.name] = "";
                     }
                 }
                 for (const key of Object.keys(this.parameters)) {
@@ -101,29 +143,32 @@ export abstract class RestfulOperation {
     getRequestPath(value: InputRestParameters): string {
         return new RequestPathPluginChain(this.plugins, this,
             () => {
-                const operation = this.getOperation()
-                let requestPath = this.getBasePath() + this.path
-                if (operation.parameters && value) {
-                    const queryStr = []
-                    for (const p of operation.parameters) {
-                        const param = p as any
-                        if (param.in == "path" && value[param.name]) {
+                let requestPath = joinUrlPath(this.getBasePath(), this.path)
+                const parameters = this.getParameters()
+                if (parameters.length > 0 && value) {
+                    const queryStr: string[] = []
+                    for (const param of parameters) {
+                        const rawVal = value[param.name];
+                        const hasVal = rawVal !== undefined && rawVal !== null && rawVal !== "";
+                        if (param.in == "path" && hasVal) {
                             requestPath = requestPath.replaceAll(
                                 `{${param.name}}`,
-                                value[param.name],
+                                encodeURIComponent(String(rawVal)),
                             );
-                        } else if (param.in == "query" && value[param.name]) {
-                            queryStr.push(param.name + "=" + value[param.name]);
+                        } else if (param.in == "query" && hasVal) {
+                            queryStr.push(
+                                `${encodeURIComponent(param.name)}=${encodeURIComponent(String(rawVal))}`,
+                            );
                         }
                     }
                     if (queryStr.length > 0) {
-                        requestPath += "?" + queryStr.join("&");
+                        requestPath += (requestPath.includes("?") ? "&" : "?") + queryStr.join("&");
                     }
                 }
                 for (const key of Object.keys(this.parameters)) {
                     requestPath = requestPath.replaceAll(
                         `{${key}}`,
-                        this.parameters[key],
+                        encodeURIComponent(this.parameters[key]),
                     );
                 }
                 return requestPath
@@ -140,13 +185,9 @@ export abstract class RestfulOperation {
     }
     getPathParameters(): string[] {
         const pathParameters: string[] = []
-        const operation = this.getOperation()
-        if (operation.parameters) {
-            for (const p of operation.parameters) {
-                const param = p as any
-                if (param.in == "path") {
-                    pathParameters.push(param.name)
-                }
+        for (const param of this.getParameters()) {
+            if (param.in == "path") {
+                pathParameters.push(param.name)
             }
         }
         return pathParameters
@@ -161,13 +202,9 @@ export abstract class RestfulOperation {
         return additionalParamter
     }
     getBodyValueName(): string | null {
-        const operation = this.getOperation()
-        if (operation.parameters) {
-            for (const p of operation.parameters) {
-                const param = p as any;
-                if (param.in == "body") {
-                    return param.name;
-                }
+        for (const param of this.getParameters()) {
+            if (param.in == "body") {
+                return param.name;
             }
         }
         return null
@@ -217,33 +254,29 @@ export abstract class RestfulOperation {
         };
         
         let targetPath: any;
-        if (schema.type === 'object') {
-            // propertiesとallOfの両方をマージ
+        const schemaType = resolvePrimarySchemaType(schema.type);
+        if (schemaType === 'object' || (!schemaType && (schema.properties || schema.allOf))) {
+            // Merge both properties and allOf definitions
             const merged: Record<string, any> = {};
             if (schema.allOf) {
                 const allOfProps = mergePropertiesFromAllOf(schema.allOf);
                 if (allOfProps) {
-                    // 深くマージ（拡張情報を保持）
                     deepMergeProperties(merged, allOfProps);
                 }
             }
             if (schema.properties) {
-                // 深くマージ（拡張情報を保持）- propertiesが優先される
                 deepMergeProperties(merged, schema.properties);
             }
             targetPath = Object.keys(merged).length > 0 ? merged : null;
-        } else if (schema.type === 'array' && schema.items) {
-            // propertiesとallOfの両方をマージ
+        } else if (schemaType === 'array' && schema.items) {
             const merged: Record<string, any> = {};
             if (schema.items.allOf) {
                 const allOfProps = mergePropertiesFromAllOf(schema.items.allOf);
                 if (allOfProps) {
-                    // 深くマージ（拡張情報を保持）
                     deepMergeProperties(merged, allOfProps);
                 }
             }
             if (schema.items.properties) {
-                // 深くマージ（拡張情報を保持）- propertiesが優先される
                 deepMergeProperties(merged, schema.items.properties);
             }
             targetPath = Object.keys(merged).length > 0 ? merged : null;
@@ -354,20 +387,37 @@ export abstract class RestfulOperation {
                 bodyType = this.getBodyTypes()[0]
             }
             if (bodyType === RequestBodyType.JSON) {
-                bodyValue = JSON.parse(rawBodyValue)
-                contentType = RequestBodyType.JSON
+                if (typeof rawBodyValue === "string") {
+                    if (rawBodyValue.trim().length > 0) {
+                        bodyValue = JSON.parse(rawBodyValue)
+                        contentType = RequestBodyType.JSON
+                    }
+                } else if (rawBodyValue !== undefined && rawBodyValue !== null) {
+                    bodyValue = rawBodyValue
+                    contentType = RequestBodyType.JSON
+                }
             } else if (bodyType === RequestBodyType.FORM_DATA) {
                 bodyValue = rawBodyValue
                 contentType = RequestBodyType.FORM_DATA
+            }
+        }
+        const headers: Record<string, string> = {};
+        if (contentType) {
+            headers["Content-Type"] = contentType;
+        }
+        for (const param of this.getParameters()) {
+            if (param.in === "header") {
+                const rawVal = inputParameters?.[param.name];
+                if (rawVal !== undefined && rawVal !== null && rawVal !== "") {
+                    headers[param.name] = String(rawVal);
+                }
             }
         }
         const input = requestPath
         const init = {
             method: this.method!.toUpperCase(),
             body: bodyValue,
-            headers: contentType ? {
-                "Content-Type": contentType,
-            } : undefined,
+            headers: Object.keys(headers).length > 0 ? headers : undefined,
         }
         return await new ExecutePluginChain(this.plugins, this, async (inputParameters: InputRestParameters, input: RequestInfo | URL, init?: RequestInit) => {
             const response = await this.doFetch(inputParameters, input, init)
@@ -405,11 +455,12 @@ export class RestfulOperationOasV2 extends RestfulOperation {
     }
     getBasePath(): string {
         const doc = this.getDocument()
-        if (doc.schemes && doc.host) {
-            return `${doc.schemes[0]}://${doc.host}${doc.basePath ?? ""}`
-        } else {
-            return `${doc.basePath ?? ""}`
+        const normalizedBasePath = doc.basePath === "/" ? "" : (doc.basePath ?? "");
+        if (doc.host) {
+            const scheme = doc.schemes?.[0] || "https";
+            return `${scheme}://${doc.host}${normalizedBasePath}`;
         }
+        return normalizedBasePath;
     }
     getOperation(): OpenAPIV2.OperationObject {
         const doc = this.getDocument()
@@ -453,7 +504,7 @@ export class RestfulOperationOasV3 extends RestfulOperation {
     }
     getBasePath(): string {
         const doc = this.getDocument()
-        if (doc.servers) {
+        if (doc.servers && doc.servers.length > 0 && doc.servers[0]?.url) {
             let serverUrl = doc.servers[0].url;
             const server = doc.servers[0];
             
@@ -465,7 +516,7 @@ export class RestfulOperationOasV3 extends RestfulOperation {
                 }
             }
             
-            return serverUrl;
+            return serverUrl === "/" ? "" : serverUrl;
         } else {
             return ""
         }
@@ -554,10 +605,14 @@ export class RestfulOperationOasV3 extends RestfulOperation {
         if (!op.responses) return null;
         
         const statusKey = String(statusCode);
-        const response = op.responses[statusKey] || op.responses['default'];
+        const response = op.responses[statusKey] || op.responses['201'] || op.responses['default'];
         if (!response) return null;
         if ('content' in response && response.content) {
-            const jsonContent = response.content['application/json'];
+            const jsonContent =
+                response.content['application/json'] ??
+                Object.entries(response.content).find(([mediaType]) =>
+                    mediaType.toLowerCase().includes('json'),
+                )?.[1];
             if (jsonContent && jsonContent.schema) {
                 return jsonContent.schema;
             }

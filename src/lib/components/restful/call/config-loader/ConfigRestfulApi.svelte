@@ -32,6 +32,7 @@
 		PASTED_SPEC_LABEL,
 	} from "$lib/restful/specSource";
 	import { toPersistedRequestSettings } from "$lib/types/request-config";
+	import { normalizeBearerToken } from "$lib/restful/security/securitySchemes";
 
 	class PathParameterLinkSupport extends DefaultLinkSupport {
 		private configId: string;
@@ -98,6 +99,39 @@
 			);
 		} else {
 			localConfig.documentUrl = serverConfig.openApiUrl;
+		}
+
+		if (localConfig.documentUrl) {
+			const docHeaders: Record<string, string> = {};
+			for (const h of serverConfig.requestSettings?.headers ?? []) {
+				if (h.name.trim() && h.value.trim()) {
+					docHeaders[h.name.trim()] = h.value.trim();
+				}
+			}
+			const bearer = normalizeBearerToken(
+				serverConfig.requestSettings?.security?.bearer?.token?.value,
+			);
+			if (
+				bearer &&
+				!Object.keys(docHeaders).some((k) => k.toLowerCase() === "authorization")
+			) {
+				docHeaders.Authorization = `Bearer ${bearer}`;
+			}
+			for (const apiKey of serverConfig.requestSettings?.security?.apiKeys ?? []) {
+				if (
+					apiKey.in === "header" &&
+					apiKey.name.trim() &&
+					apiKey.value.trim() &&
+					!Object.keys(docHeaders).some(
+						(k) => k.toLowerCase() === apiKey.name.trim().toLowerCase(),
+					)
+				) {
+					docHeaders[apiKey.name.trim()] = apiKey.value.trim();
+				}
+			}
+			if (Object.keys(docHeaders).length > 0) {
+				localConfig.documentHeaders = docHeaders;
+			}
 		}
 
 		if (!requestSetting) {

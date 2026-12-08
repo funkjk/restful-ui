@@ -60,7 +60,7 @@
 	const operationDescription = $derived((operation as any)?.description as string | undefined);
 	const bodyParamName = $derived(currentOperation.getBodyValueName());
 	const nonBodyParams = $derived(
-		(((operation as any)?.parameters as any[]) || []).filter((p) => p?.in !== "body"),
+		currentOperation.getParameters().filter((p) => p?.in !== "body"),
 	);
 	const hasAnyInputs = $derived(nonBodyParams.length > 0 || bodyParamName !== null);
 

@@ -1,31 +1,61 @@
 <script lang="ts">
-	import { onMount } from "svelte";
-	import { ArrowRight, Server } from "@lucide/svelte";
+	import { ArrowRight, Lock, Server } from "@lucide/svelte";
 	import { goto } from "$app/navigation";
+	import { SignInButton, useClerkContext, type ClerkContext } from "svelte-clerk";
 	import type { ServerConfigResponse } from "$lib/restful/config-server/ServerSupport";
 	import { withAppBase } from "$lib/utils/app-base";
 	import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "$lib/components/ui/card";
 
-	let configList = $state<ServerConfigResponse[]>([]);
-	let loading = $state(true);
-
-	async function loadConfigList() {
-		loading = true;
+	function getOptionalClerkContext(): ClerkContext | null {
 		try {
-			const response = await fetch(withAppBase("/api/configs"));
-			if (response.ok) {
-				const data = await response.json();
-				configList = Array.isArray(data) ? data : [];
-			}
-		} catch (e) {
-			console.warn("Failed to load saved configs", e);
-		} finally {
-			loading = false;
+			return useClerkContext();
+		} catch {
+			return null;
 		}
 	}
 
-	onMount(() => {
-		void loadConfigList();
+	const clerkCtx = getOptionalClerkContext();
+
+	let configList = $state<ServerConfigResponse[]>([]);
+	let loading = $state(false);
+
+	const authUserId = $derived(clerkCtx ? clerkCtx.auth.userId : null);
+	const isAuthLoading = $derived(clerkCtx ? authUserId === undefined : false);
+	const isSignedIn = $derived(Boolean(authUserId));
+
+	async function loadConfigList(signal?: AbortSignal) {
+		loading = true;
+		try {
+			const response = await fetch(withAppBase("/api/configs"), { signal });
+			if (response.ok) {
+				const data = await response.json();
+				configList = Array.isArray(data) ? data : [];
+			} else {
+				configList = [];
+			}
+		} catch (e) {
+			if ((e as Error)?.name !== "AbortError") {
+				console.warn("Failed to load saved configs", e);
+				configList = [];
+			}
+		} finally {
+			if (!signal?.aborted) {
+				loading = false;
+			}
+		}
+	}
+
+	$effect(() => {
+		if (!isSignedIn) {
+			configList = [];
+			loading = false;
+			return;
+		}
+		const controller = new AbortController();
+		void loadConfigList(controller.signal);
+		return () => {
+			controller.abort();
+		};
 	});
 
 	function openConfig(configurationId: string) {
@@ -44,8 +74,21 @@
 		</CardDescription>
 	</CardHeader>
 	<CardContent class="pt-0">
-		{#if loading}
+		{#if isAuthLoading || loading}
 			<p class="m-0 py-4 text-center text-xs text-muted-foreground">Loading configs...</p>
+		{:else if !isSignedIn}
+			<div class="flex flex-col items-center gap-2.5 py-4 text-center">
+				<Lock class="size-4 text-muted-foreground" />
+				<p class="m-0 text-xs text-muted-foreground">
+					Sign in to view and manage your saved configurations.
+				</p>
+				{#if clerkCtx}
+					<SignInButton
+						mode="modal"
+						class="inline-flex h-8 items-center justify-center rounded-md border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent cursor-pointer"
+					/>
+				{/if}
+			</div>
 		{:else if configList.length === 0}
 			<p class="m-0 py-4 text-center text-xs text-muted-foreground">
 				No saved configurations yet.

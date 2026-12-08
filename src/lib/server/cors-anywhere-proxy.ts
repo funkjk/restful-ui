@@ -167,6 +167,72 @@ function buildProxyResponse(request: Request, upstream: Response): Response {
 	});
 }
 
+const MAX_PROXY_REDIRECTS = 5;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+const SENSITIVE_REDIRECT_HEADERS = new Set(['authorization', 'apikey', 'cookie']);
+
+async function fetchWithSafeRedirects(
+	initialTarget: URL,
+	method: string,
+	initialHeaders: Headers,
+	body: ArrayBuffer | undefined,
+): Promise<Response> {
+	let currentUrl = initialTarget;
+	let currentMethod = method;
+	let currentHeaders = new Headers(initialHeaders);
+	let currentBody = body;
+
+	for (let hop = 0; hop <= MAX_PROXY_REDIRECTS; hop++) {
+		const response = await fetch(currentUrl.href, {
+			method: currentMethod,
+			headers: currentHeaders,
+			body: currentBody && currentBody.byteLength > 0 ? currentBody : undefined,
+			redirect: 'manual',
+		});
+
+		if (!REDIRECT_STATUSES.has(response.status)) {
+			return response;
+		}
+		const location = response.headers.get('location');
+		if (!location || hop === MAX_PROXY_REDIRECTS) {
+			return response;
+		}
+
+		let nextUrl: URL;
+		try {
+			nextUrl = new URL(location, currentUrl);
+		} catch {
+			return response;
+		}
+		if (nextUrl.protocol !== 'http:' && nextUrl.protocol !== 'https:') {
+			return response;
+		}
+
+		const nextHeaders = new Headers(currentHeaders);
+		nextHeaders.set('host', nextUrl.host);
+		if (nextUrl.origin !== currentUrl.origin) {
+			for (const headerName of SENSITIVE_REDIRECT_HEADERS) {
+				nextHeaders.delete(headerName);
+			}
+		}
+
+		if (
+			response.status === 303 ||
+			((response.status === 301 || response.status === 302) && currentMethod === 'POST')
+		) {
+			currentMethod = 'GET';
+			currentBody = undefined;
+			nextHeaders.delete('content-type');
+			nextHeaders.delete('content-length');
+		}
+
+		currentUrl = nextUrl;
+		currentHeaders = nextHeaders;
+	}
+
+	throw new Error('Too many redirects');
+}
+
 export async function handleCorsAnywhereProxy(event: RequestEvent): Promise<Response> {
 	const { request } = event;
 	const origin = request.headers.get('Origin');
@@ -201,12 +267,7 @@ export async function handleCorsAnywhereProxy(event: RequestEvent): Promise<Resp
 		const body =
 			request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.arrayBuffer();
 
-		const upstream = await fetch(target.href, {
-			method: request.method,
-			headers: forwardHeaders,
-			body: body && body.byteLength > 0 ? body : undefined,
-			redirect: 'manual',
-		});
+		const upstream = await fetchWithSafeRedirects(target, request.method, forwardHeaders, body);
 
 		return buildProxyResponse(request, upstream);
 	} catch (error) {

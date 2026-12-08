@@ -3,7 +3,11 @@
 	import BodyEditor from "../../common/BodyEditor.svelte";
 	import FormBodyEditor from "../request/FormBodyEditor.svelte";
 	import ParameterHistoriesMenu from "./ParameterHistoriesMenu.svelte";
-	import { RequestBodyType, type RestfulOperation } from "$lib/restful/RestfulOperation";
+	import {
+		RequestBodyType,
+		resolvePrimarySchemaType,
+		type RestfulOperation,
+	} from "$lib/restful/RestfulOperation";
 	import type { CacheBodyParameter } from "$lib/restful/BuiltInPlugins";
 	import { notifyMessage } from "$lib/stores/ui";
 	import { Button } from "$lib/components/ui/button";
@@ -25,9 +29,8 @@
 	} = $props();
 
 	const bodyParamName = $derived(currentOperation.getBodyValueName());
-	const operation = $derived(currentOperation.getOperation());
 	const nonBodyParams = $derived(
-		((operation.parameters as any[]) || []).filter((p) => p?.in !== "body"),
+		currentOperation.getParameters().filter((p) => p?.in !== "body"),
 	);
 
 	const requestBodyTypes = $derived(currentOperation.getBodyTypes());
@@ -78,14 +81,14 @@
 	}
 
 	function getParameterType(param: any): string | undefined {
-		return param.type ?? param.schema?.type;
+		return resolvePrimarySchemaType(param.type ?? param.schema?.type);
 	}
 </script>
 
 <div class="flex flex-col gap-4">
 	{#if nonBodyParams.length > 0}
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-			{#each nonBodyParams as param (param.name)}
+			{#each nonBodyParams as param (`${param.in ?? ""}:${param.name}`)}
 				{@const enumValues = getParameterEnum(param)}
 				{@const paramType = getParameterType(param)}
 				<div class="flex flex-col gap-1">

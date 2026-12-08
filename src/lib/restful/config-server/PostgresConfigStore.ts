@@ -27,11 +27,15 @@ async function writeConfig(
     const now = new Date();
 
     const existing = await pool.query(
-        'SELECT configuration_id FROM configurations WHERE configuration_id = $1 AND user_id = $2',
-        [configurationId, userId],
+        'SELECT configuration_id, user_id FROM configurations WHERE configuration_id = $1',
+        [configurationId],
     );
 
     if (existing.rows.length > 0) {
+        if (existing.rows[0].user_id !== userId) {
+            throw new Error(`Configuration ${configurationId} not found or access denied`);
+        }
+
         const result = await pool.query(
             `UPDATE configurations 
              SET config = $1, updated_at = $2
@@ -45,11 +49,12 @@ async function writeConfig(
         }
 
         const row = result.rows[0];
+        const parsedConfig = typeof row.config === 'string' ? JSON.parse(row.config) : row.config;
         return {
             configurationId: row.configuration_id,
             createdAt: row.created_at,
             updatedAt: row.updated_at,
-            config: row.config,
+            config: parsedConfig,
         };
     } else {
         const result = await pool.query(
@@ -60,30 +65,26 @@ async function writeConfig(
         );
 
         const row = result.rows[0];
+        const parsedConfig = typeof row.config === 'string' ? JSON.parse(row.config) : row.config;
         return {
             configurationId: row.configuration_id,
             createdAt: row.created_at,
             updatedAt: row.updated_at,
-            config: row.config,
+            config: parsedConfig,
         };
     }
 }
 
 async function readConfig(configurationId: string, userId?: string): Promise<ServerConfigResponse | null> {
-    const pool = getPool();
-
-    let query: string;
-    let params: unknown[];
-
-    if (userId) {
-        query = 'SELECT configuration_id, user_id, config, created_at, updated_at FROM configurations WHERE configuration_id = $1 AND user_id = $2';
-        params = [configurationId, userId];
-    } else {
-        query = 'SELECT configuration_id, user_id, config, created_at, updated_at FROM configurations WHERE configuration_id = $1';
-        params = [configurationId];
+    if (!userId) {
+        return null;
     }
 
-    const result = await pool.query(query, params);
+    const pool = getPool();
+    const result = await pool.query(
+        'SELECT configuration_id, user_id, config, created_at, updated_at FROM configurations WHERE configuration_id = $1 AND user_id = $2',
+        [configurationId, userId],
+    );
 
     if (result.rows.length === 0) {
         return null;
@@ -100,20 +101,15 @@ async function readConfig(configurationId: string, userId?: string): Promise<Ser
 }
 
 async function listConfigs(userId?: string): Promise<ServerConfigResponse[]> {
-    const pool = getPool();
-
-    let query: string;
-    let params: unknown[];
-
-    if (userId) {
-        query = 'SELECT configuration_id, user_id, config, created_at, updated_at FROM configurations WHERE user_id = $1 ORDER BY updated_at DESC';
-        params = [userId];
-    } else {
-        query = 'SELECT configuration_id, user_id, config, created_at, updated_at FROM configurations ORDER BY updated_at DESC';
-        params = [];
+    if (!userId) {
+        return [];
     }
 
-    const result = await pool.query(query, params);
+    const pool = getPool();
+    const result = await pool.query(
+        'SELECT configuration_id, user_id, config, created_at, updated_at FROM configurations WHERE user_id = $1 ORDER BY updated_at DESC',
+        [userId],
+    );
 
     return result.rows.map((row) => {
         const parsedConfig = typeof row.config === 'string' ? JSON.parse(row.config) : row.config;
@@ -127,20 +123,15 @@ async function listConfigs(userId?: string): Promise<ServerConfigResponse[]> {
 }
 
 async function deleteConfig(configurationId: string, userId?: string): Promise<void> {
-    const pool = getPool();
-
-    let query: string;
-    let params: unknown[];
-
-    if (userId) {
-        query = 'DELETE FROM configurations WHERE configuration_id = $1 AND user_id = $2';
-        params = [configurationId, userId];
-    } else {
-        query = 'DELETE FROM configurations WHERE configuration_id = $1';
-        params = [configurationId];
+    if (!userId) {
+        throw new Error('userId is required');
     }
 
-    const result = await pool.query(query, params);
+    const pool = getPool();
+    const result = await pool.query(
+        'DELETE FROM configurations WHERE configuration_id = $1 AND user_id = $2',
+        [configurationId, userId],
+    );
 
     if (result.rowCount === 0) {
         throw new Error(`Configuration ${configurationId} not found`);

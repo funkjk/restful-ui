@@ -10,11 +10,11 @@ const activeConnections = new Map<string, {
   
   let connectionIdCounter = 0;
   
-export async function getMcpRequest(configurationId: string, _request?: Request) {
+export async function getMcpRequest(configurationId: string, _request?: Request, userId?: string) {
     console.log("GET request received for MCP SSE connection", configurationId);
     
-    // MCPサーバが初期化されていない場合はエラー
-    if (!await startInitializeMcpServer(configurationId)) {
+    // Return error if MCP server is not initialized
+    if (!await startInitializeMcpServer(configurationId, userId)) {
       console.error("MCP server not initialized for SSE connection");
       throw error(503, 'MCP server not initialized. Please call /api/mcp/init first.');
     }
@@ -118,11 +118,11 @@ export async function getMcpRequest(configurationId: string, _request?: Request)
 
 }
 
-export async function postMcpRequest(configurationId: string, request: Request) {
+export async function postMcpRequest(configurationId: string, request: Request, userId?: string) {
         console.log("POST request received for MCP message", configurationId);
 
-        // MCPサーバが初期化されていない場合は起動
-        if (!await startInitializeMcpServer(configurationId)) {
+        // Initialize MCP server if not started yet
+        if (!await startInitializeMcpServer(configurationId, userId)) {
           console.error("MCP server not initialized");
           throw error(503, 'MCP server not initialized. Please call /api/mcp/init first.');
         }

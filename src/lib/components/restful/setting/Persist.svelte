@@ -75,7 +75,7 @@
 		}
 		return {
 			openApiUrl,
-			useProxy: false,
+			useProxy: requestSettings.useProxy,
 			serverName,
 			serverVersion,
 			timeout,

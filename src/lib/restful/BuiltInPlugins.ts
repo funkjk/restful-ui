@@ -2,7 +2,7 @@ import { defaultLogger } from "$lib/utils/logger";
 import { buildProxyRequestUrl } from "$lib/utils/proxy";
 import type { RequestSettings } from "$lib/types/request-config";
 import type { RestApiResponse } from "./apiFetch";
-import type { InputRestParameters, RestfulOperation } from "./RestfulOperation";
+import { joinUrlPath, type InputRestParameters, type RestfulOperation } from "./RestfulOperation";
 import { EmptyRestfulPlugin, ExecutePluginChain, FetchPluginChain, RequestPathPluginChain } from "./RestfulPlugin";
 import { evaluateEntries } from "./variables/evaluateEntries";
 import { interpolate, interpolateHeaders } from "./variables/interpolate";
@@ -180,11 +180,13 @@ export abstract class AbstractRequestSettingApplyPlugin extends EmptyRestfulPlug
     doRequestPath(restfulOperation: RestfulOperation, chain: RequestPathPluginChain): string {
         const setting = this.getRequestSetting()
         let requestPath = chain.next()
-        if (setting.basePath) {
-            const basePath = restfulOperation.getBasePath()
-            // Replace basePath if it exists at the start of the requestPath
-            if (requestPath.startsWith(basePath)) {
-                requestPath = setting.basePath + requestPath.substring(basePath.length)
+        if (setting.basePath?.trim()) {
+            const overrideBase = setting.basePath.trim()
+            const basePath = restfulOperation.getBasePath().replace(/\/+$/, "")
+            if (basePath && requestPath.startsWith(basePath)) {
+                requestPath = joinUrlPath(overrideBase, requestPath.substring(basePath.length))
+            } else if (!basePath && requestPath.startsWith("/")) {
+                requestPath = joinUrlPath(overrideBase, requestPath)
             }
         }
         if (setting.additionalQueryParameter) {

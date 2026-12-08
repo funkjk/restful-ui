@@ -9,18 +9,18 @@ import {
   McpError,
 } from '@modelcontextprotocol/sdk/types.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import SwaggerParser from '@apidevtools/swagger-parser';
 import type { OpenAPI } from 'openapi-types';
 import { ConsoleMessageLogger, LoggingRestfulPlugin } from '$lib/restful/BuiltInPlugins';
 import { McpRequestSettingsPlugin } from './McpRequestSettingsPlugin';
 import { SecurityApplyPlugin } from '$lib/restful/security/SecurityApplyPlugin';
+import { loadOpenApiDocument } from '$lib/restful/openApiLoader';
+import { normalizeBearerToken } from '$lib/restful/security/securitySchemes';
 import type { RequestSettings } from '$lib/types/request-config';
 import { defaultLogger } from '$lib/utils/logger';
 import type { RestfulPlugin } from '$lib/restful/RestfulPlugin';
 import { createTools, executeTool } from './setup/McpTool';
 import { createResources, createResourceTemplates, readResource } from './setup/McpResrouce';
 import type { ResourceInfo, ResourceTemplateInfo, ToolInfo } from '$lib/types/api-config';
-import { createRawStringSwaggerParserResolver } from '$lib/utils/utils';
 
 export interface OpenApiMcpServerConfig {
   serverName: string;
@@ -156,17 +156,45 @@ export class OpenApiMcpServer {
     });
   }
 
+  private _buildSpecFetchHeaders(): Record<string, string> | undefined {
+    const settings = this.config.requestSettings;
+    if (!settings) {
+      return undefined;
+    }
+    const headers: Record<string, string> = {};
+    for (const h of settings.headers ?? []) {
+      if (h.name.trim() && h.value.trim()) {
+        headers[h.name.trim()] = h.value.trim();
+      }
+    }
+    const bearer = normalizeBearerToken(settings.security?.bearer?.token?.value);
+    if (bearer && !Object.keys(headers).some((k) => k.toLowerCase() === 'authorization')) {
+      headers.Authorization = `Bearer ${bearer}`;
+    }
+    for (const apiKey of settings.security?.apiKeys ?? []) {
+      if (
+        apiKey.in === 'header' &&
+        apiKey.name.trim() &&
+        apiKey.value.trim() &&
+        !Object.keys(headers).some((k) => k.toLowerCase() === apiKey.name.trim().toLowerCase())
+      ) {
+        headers[apiKey.name.trim()] = apiKey.value.trim();
+      }
+    }
+    return Object.keys(headers).length > 0 ? headers : undefined;
+  }
+
   async loadOpenApiSpec(url?: string, raw?: string): Promise<void> {
     try {
-      const parser = new SwaggerParser()
       if (url?.trim()) {
-        this.openApiDoc = await parser.dereference(url) as OpenAPI.Document;
+        this.openApiDoc = await loadOpenApiDocument({
+          documentUrl: url.trim(),
+          documentHeaders: this._buildSpecFetchHeaders(),
+        });
       } else if (raw?.trim()) {
-        this.openApiDoc = (await (parser as any).dereference('static:rawJson.json', {
-          resolve: {
-            file: createRawStringSwaggerParserResolver(raw),
-          },
-        })) as OpenAPI.Document;
+        this.openApiDoc = await loadOpenApiDocument({
+          documentRaw: raw,
+        });
       } else {
         throw new Error('OpenAPI URL or raw document is required');
       }

@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { ArrowRight, Globe, Sparkles } from "@lucide/svelte";
 	import { getDefaultProxyBaseUrl } from "$lib/utils/proxy";
+	import {
+		SUPABASE_MANAGEMENT_OPENAPI_URL,
+		VERCEL_OPENAPI_URL,
+	} from "$lib/restful/providerPresets";
 	import { Button } from "$lib/components/ui/button";
 	import { Input } from "$lib/components/ui/input";
 	import { Checkbox } from "$lib/components/ui/checkbox";
@@ -27,39 +31,59 @@
 			name: "Sample Config API",
 			url: `${basePath}/oas/restful-api-sample-config.yaml`,
 			description: "Bundled RESTful sample",
+			useProxy: false,
+		},
+		{
+			name: "Vercel API",
+			url: VERCEL_OPENAPI_URL,
+			description: "Vercel REST API (OpenAPI, uses CORS proxy)",
+			useProxy: true,
+		},
+		{
+			name: "Supabase Management API",
+			url: SUPABASE_MANAGEMENT_OPENAPI_URL,
+			description: "Supabase Management API (OpenAPI, uses CORS proxy)",
+			useProxy: true,
 		},
 		{
 			name: "GitHub API",
 			url: "https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json",
 			description: "GitHub REST API v3",
+			useProxy: false,
 		},
 		{
 			name: "CloudHub API",
 			url: `${basePath}/oas/cloudhub-api-1.0.33-fat-oas.json`,
 			description: "Bundled CloudHub OAS",
+			useProxy: false,
 		},
 		{
 			name: "Backlog API",
 			url: `${basePath}/oas/backlog_oas.yml`,
 			description: "Bundled Backlog OAS",
+			useProxy: false,
 		},
 		{
 			name: "Quip API",
 			url: "https://quip.com/dev/automation/documentation/current/openapi-specs",
 			description: "Quip REST API",
+			useProxy: true,
 		},
 	];
 
-	function selectSampleFile(url: string) {
-		editingUrl = url;
+	function selectSampleFile(file: (typeof sampleOasFiles)[number]) {
+		editingUrl = file.url;
+		useProxy = file.useProxy;
 	}
 
-	function setOpenApiUrl(targetUrl?: string) {
+	function setOpenApiUrl(targetUrl?: string, proxyOverride?: boolean) {
 		const url = (targetUrl ?? editingUrl).trim();
 		if (!url) return;
 		editingUrl = url;
+		const effectiveUseProxy = proxyOverride ?? useProxy;
+		useProxy = effectiveUseProxy;
 		onSet(url, {
-			use: useProxy,
+			use: effectiveUseProxy,
 			base: proxyBaseUrl.trim() || getDefaultProxyBaseUrl(),
 		});
 	}
@@ -76,8 +100,8 @@
 			{#each sampleOasFiles as file (file.name)}
 				<button
 					type="button"
-					onclick={() => selectSampleFile(file.url)}
-					ondblclick={() => setOpenApiUrl(file.url)}
+					onclick={() => selectSampleFile(file)}
+					ondblclick={() => setOpenApiUrl(file.url, file.useProxy)}
 					title={file.description}
 					class="inline-flex items-center rounded-md border px-2.5 py-1 text-xs transition-colors cursor-pointer {editingUrl === file.url ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-muted/40 text-foreground hover:bg-accent'}"
 				>

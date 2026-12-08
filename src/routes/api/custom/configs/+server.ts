@@ -5,10 +5,11 @@ import { getUserId } from '$lib/auth/middleware';
 
 export const GET = async (event: RequestEvent) => {
   try {
-    
     const userId = getUserId(event);
-    console.log('GET /api/configs - userId:', userId);
-    const configs = await listConfigs(userId ?? undefined);
+    if (!userId) {
+      return json([]);
+    }
+    const configs = await listConfigs(userId);
     return json(configs.map((config) => ({
       id: config.configurationId,
       name: config.config.serverName,

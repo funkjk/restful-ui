@@ -23,21 +23,20 @@ export function isOriginAllowed(origin: string): boolean {
 export function buildCorsHeaders(request: Request): Headers {
 	const headers = new Headers();
 	const origin = request.headers.get('Origin');
+	const allowed = getAllowedOrigins();
 
-	if (origin && isOriginAllowed(origin)) {
+	// Only allow credentialed cross-origin requests for explicitly configured origins.
+	if (allowed !== null && origin && allowed.includes(origin)) {
 		headers.set('Access-Control-Allow-Origin', origin);
 		headers.set('Access-Control-Allow-Credentials', 'true');
 		headers.append('Vary', 'Origin');
-	} else if (!origin) {
-		headers.set('Access-Control-Allow-Origin', '*');
+		headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+		headers.set(
+			'Access-Control-Allow-Headers',
+			request.headers.get('Access-Control-Request-Headers') ?? 'Content-Type, Authorization',
+		);
+		headers.set('Access-Control-Max-Age', '86400');
 	}
-
-	headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-	headers.set(
-		'Access-Control-Allow-Headers',
-		request.headers.get('Access-Control-Request-Headers') ?? 'Content-Type, Authorization',
-	);
-	headers.set('Access-Control-Max-Age', '86400');
 
 	return headers;
 }

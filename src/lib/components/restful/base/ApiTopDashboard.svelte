@@ -1,8 +1,13 @@
 <script lang="ts">
 	import type { OpenAPI } from "openapi-types";
-	import { ArrowRight, Code2, Compass, Globe, Star } from "@lucide/svelte";
+	import { ArrowRight, Code2, Compass, Globe, KeyRound, Star } from "@lucide/svelte";
 	import type { RestfulComponentConfig } from "$lib/restful/RestfulInterfaces";
 	import { extractEntryPointOperations, flattenDocumentOperations } from "$lib/restful/breadcrumbs";
+	import {
+		detectSecuritySchemes,
+		hasConfiguredCredentials,
+	} from "$lib/restful/security/securitySchemes";
+	import { SecurityApplyPlugin } from "$lib/restful/security/SecurityApplyPlugin";
 	import { PAGE } from "$lib/utils/utils";
 	import FavoritesList from "./FavoritesList.svelte";
 	import GeneralJsonCard from "$lib/components/common/GeneralJsonCard.svelte";
@@ -36,6 +41,17 @@
 
 	const entryPoints = $derived(extractEntryPointOperations(document, 10));
 	const totalOperations = $derived(flattenDocumentOperations(document).length);
+	const requestSettingStore = $derived(config.storage.requestSetting);
+	const securityPlugin = $derived(
+		config.additionalPlugins.find(
+			(p): p is SecurityApplyPlugin => p instanceof SecurityApplyPlugin,
+		),
+	);
+	const detectedSecurity = $derived(detectSecuritySchemes(document));
+	const needsAuthSetup = $derived(
+		detectedSecurity.length > 0 &&
+			!hasConfiguredCredentials($requestSettingStore, securityPlugin?.getStatus()),
+	);
 	let showRawSpec = $state(false);
 </script>
 
@@ -67,6 +83,21 @@
 					</span>
 				{/each}
 			</div>
+		{/if}
+		{#if needsAuthSetup}
+			<a
+				href={config.linkSupport.createLink({ page: PAGE.SETTING })}
+				class="mt-1 flex items-center justify-between gap-3 rounded-lg border border-amber-500/40 bg-amber-500/5 px-3.5 py-2.5 text-xs text-foreground no-underline transition-colors hover:bg-amber-500/10"
+				data-testid="auth-setup-banner"
+			>
+				<span class="inline-flex items-center gap-2">
+					<KeyRound class="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+					<span>
+						This API defines authentication ({detectedSecurity.map((s) => s.schemeName).join(", ")}). Configure a Bearer token, API key, or OAuth 2.0 in Settings.
+					</span>
+				</span>
+				<ArrowRight class="size-4 shrink-0 text-muted-foreground" />
+			</a>
 		{/if}
 	</section>
 

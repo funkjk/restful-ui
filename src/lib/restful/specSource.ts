@@ -5,7 +5,7 @@ export type RawSpecSource = { kind: "raw"; text: string; label: string };
 
 export type SpecSource = UrlSpecSource | RawSpecSource;
 
-export type SpecSourceTab = "url" | "paste" | "file";
+export type SpecSourceTab = "url" | "providers" | "paste" | "file";
 
 export const PASTED_SPEC_LABEL = "pasted spec";
 export const MAX_RAW_SPEC_BYTES = 2 * 1024 * 1024;

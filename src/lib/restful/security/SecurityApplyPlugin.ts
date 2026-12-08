@@ -1,7 +1,11 @@
 import type { RestApiResponse } from "../apiFetch";
 import type { InputRestParameters, RestfulOperation } from "../RestfulOperation";
 import { EmptyRestfulPlugin, type ExecutePluginChain } from "../RestfulPlugin";
-import type { OAuth2PkceSettings, RequestSettings } from "$lib/types/request-config";
+import type {
+  ApiKeyAuthSettings,
+  OAuth2PkceSettings,
+  RequestSettings,
+} from "$lib/types/request-config";
 import {
   buildAuthorizationUrl,
   createCodeChallenge,
@@ -13,6 +17,7 @@ import {
   refreshAccessToken,
   type OAuth2Token,
 } from "./oauth2Pkce";
+import { normalizeBearerToken } from "./securitySchemes";
 
 export type OAuth2Status = "empty" | "connected" | "expired";
 
@@ -52,9 +57,10 @@ const memoryStorage: KeyValueStorage = {
 };
 
 /**
- * Applies an OAuth2 (Authorization Code + PKCE) access token as a Bearer header.
- * Tokens live in sessionStorage in the browser and in memory on the server.
- * An Authorization header set manually (Request / Variables tabs) always wins.
+ * Applies configured Security credentials:
+ * - Bearer authorization (OAuth2 PKCE access token or static Bearer token)
+ * - API keys in headers or query parameters
+ * Any header or query parameter set manually (Request / Variables tabs) always wins.
  */
 export class SecurityApplyPlugin extends EmptyRestfulPlugin {
   private readonly _options: SecurityApplyPluginOptions;
@@ -73,18 +79,73 @@ export class SecurityApplyPlugin extends EmptyRestfulPlugin {
     init?: RequestInit,
   ): Promise<RestApiResponse> {
     const headers = this._toHeaderRecord(init?.headers);
-    const hasAuthorization = Object.keys(headers).some(
-      (name) => name.toLowerCase() === "authorization",
+    let nextInput: RequestInfo | URL = input;
+
+    const hasHeader = (targetName: string): boolean => {
+      const lower = targetName.toLowerCase();
+      return Object.keys(headers).some((name) => name.toLowerCase() === lower);
+    };
+
+    // 1. Authorization: Bearer (OAuth2 access token first, else static Bearer token)
+    if (!hasHeader("authorization")) {
+      const oauthToken = await this.getAccessToken();
+      const token = oauthToken || this.getBearerToken();
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+    }
+
+    // 2. API Keys (header or query)
+    for (const apiKey of this.getApiKeys()) {
+      const keyName = apiKey.name.trim();
+      const keyValue = apiKey.value.trim();
+      if (!keyName || !keyValue) {
+        continue;
+      }
+      if (apiKey.in === "header") {
+        if (!hasHeader(keyName)) {
+          headers[keyName] = keyValue;
+        }
+      } else if (apiKey.in === "query") {
+        nextInput = this._appendQueryParamIfMissing(nextInput, keyName, keyValue);
+      }
+    }
+
+    return chain.next(inputParameters, nextInput, { ...init, headers });
+  }
+
+  getBearerToken(): string | undefined {
+    const token = normalizeBearerToken(
+      this._options.getSettings().security?.bearer?.token?.value,
     );
-    if (hasAuthorization) {
-      return chain.next(inputParameters, input, init);
+    return token || undefined;
+  }
+
+  getApiKeys(): ApiKeyAuthSettings[] {
+    return this._options.getSettings().security?.apiKeys ?? [];
+  }
+
+  private _appendQueryParamIfMissing(
+    input: RequestInfo | URL,
+    name: string,
+    value: string,
+  ): RequestInfo | URL {
+    const rawUrl = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    if (!rawUrl) {
+      return input;
     }
-    const accessToken = await this.getAccessToken();
-    if (!accessToken) {
-      return chain.next(inputParameters, input, init);
+    try {
+      const isAbsolute = /^https?:\/\//i.test(rawUrl);
+      const parsed = isAbsolute ? new URL(rawUrl) : new URL(rawUrl, "http://localhost");
+      if (parsed.searchParams.has(name)) {
+        return input;
+      }
+      parsed.searchParams.set(name, value);
+      return isAbsolute ? parsed.toString() : `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    } catch {
+      const separator = rawUrl.includes("?") ? "&" : "?";
+      return `${rawUrl}${separator}${encodeURIComponent(name)}=${encodeURIComponent(value)}`;
     }
-    headers.Authorization = `Bearer ${accessToken}`;
-    return chain.next(inputParameters, input, { ...init, headers });
   }
 
   getToken(): StoredToken | undefined {

@@ -28,6 +28,11 @@
 		type SpecSourceKind,
 		type SpecSourceTab,
 	} from "$lib/restful/specSource";
+	import {
+		applyPresetToRequestSettings,
+		type ProviderLaunchPayload,
+	} from "$lib/restful/providerPresets";
+	import type { RequestSettings } from "$lib/types/request-config";
 	import SpecSourceSwitcher from "./SpecSourceSwitcher.svelte";
 	import ThemeToggle from "$lib/components/app/ThemeToggle.svelte";
 	import AuthControls from "$lib/components/app/AuthControls.svelte";
@@ -49,6 +54,11 @@
 	const labelStore = persisted("spec-source-label", "", {
 		storage: "session",
 	});
+	const documentHeadersStore = persisted<Record<string, string> | undefined>(
+		"spec-source-headers",
+		undefined,
+		{ storage: "session" },
+	);
 	const tabStore = persisted<SpecSourceTab>("spec-source-tab", "url", {
 		storage: "session",
 	});
@@ -83,11 +93,12 @@
 	});
 
 	const config: RestfulComponentConfig | null = $derived.by(() =>
-		createConfig(activeSource),
+		createConfig(activeSource, $documentHeadersStore),
 	);
 
 	function createConfig(
 		source: SpecSource | null,
+		documentHeaders: Record<string, string> | undefined,
 	): RestfulComponentConfig | null {
 		if (!source) {
 			return null;
@@ -101,23 +112,27 @@
 		next.onChangeSpec = clearSource;
 		if (source.kind === "url") {
 			next.documentUrl = source.url;
+			if (documentHeaders && Object.keys(documentHeaders).length > 0) {
+				next.documentHeaders = documentHeaders;
+			}
 		} else {
 			next.documentRaw = source.text;
 			next.documentLabel = source.label;
 			next.applyInlineDocument = applyInlineDocument;
 		}
-		next.storage.requestSetting.set({
-			...get(next.storage.requestSetting),
-			useProxy: $useProxyStore,
-			proxyBaseUrl:
-				$proxyBaseUrlStore.trim() || getDefaultProxyBaseUrl(),
-		});
 		next.additionalPlugins = [
 			new LoggingRestfulPlugin(messageLogger),
 			new SetLoadingPlugin(loading),
 			...next.additionalPlugins,
 		];
 		return next;
+	}
+
+	function updateSessionRequestSettings(
+		updater: (current: RequestSettings) => RequestSettings,
+	) {
+		const tempConfig = createRestfulComponentConfig("test");
+		tempConfig.storage.requestSetting.update(updater);
 	}
 
 	function applyInlineDocument(text: string, label: string) {
@@ -128,6 +143,7 @@
 		rawStore.set(result.text);
 		labelStore.set(result.label);
 		urlStore.set("");
+		documentHeadersStore.set(undefined);
 		kindStore.set("raw");
 		documentRevision += 1;
 	}
@@ -144,6 +160,11 @@
 		proxyBaseUrlStore.set(proxy.base);
 		useProxy = proxy.use;
 		proxyBaseUrl = proxy.base;
+		updateSessionRequestSettings((current) => ({
+			...current,
+			useProxy: proxy.use,
+			proxyBaseUrl: proxy.base.trim() || getDefaultProxyBaseUrl(),
+		}));
 		recentSpecs.record({
 			url: result.url,
 			useProxy: proxy.use,
@@ -155,8 +176,45 @@
 		urlStore.set(documentUrl);
 		rawStore.set("");
 		labelStore.set("");
+		documentHeadersStore.set(undefined);
 		kindStore.set("url");
 		activeTab = "url";
+		documentRevision += 1;
+	}
+
+	function selectProviderPreset(
+		payload: ProviderLaunchPayload,
+		proxyBase: string,
+	) {
+		const resolvedProxyBase = proxyBase.trim() || getDefaultProxyBaseUrl();
+		useProxyStore.set(payload.useProxyForSpec);
+		proxyBaseUrlStore.set(resolvedProxyBase);
+		useProxy = payload.useProxyForSpec;
+		proxyBaseUrl = resolvedProxyBase;
+
+		updateSessionRequestSettings((current) =>
+			applyPresetToRequestSettings(current, {
+				...payload.requestSettingsPatch,
+				proxyBaseUrl: resolvedProxyBase,
+			}),
+		);
+
+		// Never persist credentials into recentSpecs (localStorage)
+		recentSpecs.record({
+			url: payload.openApiUrl,
+			label: payload.label,
+			useProxy: payload.useProxyForSpec,
+			proxyBaseUrl: resolvedProxyBase,
+		});
+
+		const documentUrl = payload.useProxyForSpec
+			? createProxyUrl(payload.openApiUrl, resolvedProxyBase)
+			: payload.openApiUrl;
+		urlStore.set(documentUrl);
+		rawStore.set("");
+		labelStore.set(payload.label);
+		documentHeadersStore.set(payload.documentHeaders);
+		kindStore.set("url");
 		documentRevision += 1;
 	}
 
@@ -175,6 +233,7 @@
 		rawStore.set(result.text);
 		labelStore.set(result.label);
 		urlStore.set("");
+		documentHeadersStore.set(undefined);
 		kindStore.set("raw");
 		documentRevision += 1;
 	}
@@ -183,6 +242,7 @@
 		urlStore.set("");
 		rawStore.set("");
 		labelStore.set("");
+		documentHeadersStore.set(undefined);
 		kindStore.set("");
 	}
 
@@ -222,6 +282,7 @@
 						bind:proxyBaseUrl
 						onSetUrl={setUrlSource}
 						onSetRaw={setRawSource}
+						onSelectPreset={selectProviderPreset}
 					/>
 
 					{#if $recentSpecs.length > 0}

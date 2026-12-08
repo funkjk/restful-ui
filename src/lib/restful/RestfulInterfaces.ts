@@ -27,6 +27,7 @@ export enum RuningMode {
 
 export interface RestfulComponentConfig {
     documentUrl?: string;
+    documentHeaders?: Record<string, string>;
     documentRaw?: string;
     /** Display label for documentRaw (filename or "pasted spec"). */
     documentLabel?: string;
