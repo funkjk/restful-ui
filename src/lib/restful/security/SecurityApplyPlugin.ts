@@ -7,6 +7,7 @@ import type {
   RequestSettings,
 } from "$lib/types/request-config";
 import {
+  assertSafeOAuthEndpointUrl,
   buildAuthorizationUrl,
   createCodeChallenge,
   createCodeVerifier,
@@ -172,6 +173,8 @@ export class SecurityApplyPlugin extends EmptyRestfulPlugin {
     if (!clientId || !authorizationUrl || !tokenUrl) {
       throw new Error("Client ID, Authorization URL and Token URL are required");
     }
+    assertSafeOAuthEndpointUrl(authorizationUrl, "Authorization URL");
+    assertSafeOAuthEndpointUrl(tokenUrl, "Token URL");
     const codeVerifier = createCodeVerifier();
     const nonce = createRandomString(16);
     this._writeJson<PendingAuthorization>(this._pendingKey(), {

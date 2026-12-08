@@ -21,6 +21,7 @@ import type { RestfulPlugin } from '$lib/restful/RestfulPlugin';
 import { createTools, executeTool } from './setup/McpTool';
 import { createResources, createResourceTemplates, readResource } from './setup/McpResrouce';
 import type { ResourceInfo, ResourceTemplateInfo, ToolInfo } from '$lib/types/api-config';
+import { assertSafeExternalUrl, SsrfBlockedError } from '$lib/server/ssrf';
 
 export interface OpenApiMcpServerConfig {
   serverName: string;
@@ -187,24 +188,34 @@ export class OpenApiMcpServer {
   async loadOpenApiSpec(url?: string, raw?: string): Promise<void> {
     try {
       if (url?.trim()) {
+        const trimmedUrl = url.trim();
+        await assertSafeExternalUrl(trimmedUrl);
         this.openApiDoc = await loadOpenApiDocument({
-          documentUrl: url.trim(),
+          documentUrl: trimmedUrl,
           documentHeaders: this._buildSpecFetchHeaders(),
+          allowExternalRefs: false,
         });
       } else if (raw?.trim()) {
         this.openApiDoc = await loadOpenApiDocument({
           documentRaw: raw,
+          allowExternalRefs: false,
         });
       } else {
         throw new Error('OpenAPI URL or raw document is required');
       }
     } catch (error) {
+      if (error instanceof SsrfBlockedError) {
+        throw error;
+      }
       throw new Error(`Failed to load OpenAPI spec from ${url || 'inline document'}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
   async start(): Promise<void> {
-    defaultLogger.info("start MCP server", this.config)
+    defaultLogger.info("start MCP server", {
+      serverName: this.config.serverName,
+      serverVersion: this.config.serverVersion,
+    });
     if (!this.openApiDoc) {
       await this.loadOpenApiSpec(this.config.openApiUrl, this.config.openApiDocumentRaw);
     }

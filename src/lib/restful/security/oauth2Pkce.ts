@@ -120,6 +120,28 @@ export function decodeAuthorizationState(value: string | null | undefined): Auth
   return null;
 }
 
+const LOCAL_DEV_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
+
+/**
+ * Validate OAuth2 authorization/token endpoint URLs.
+ * Only https: is allowed, with http: permitted exclusively for local loopback hosts.
+ */
+export function assertSafeOAuthEndpointUrl(rawUrl: string, label = "OAuth2 URL"): URL {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error(`${label} must be a valid URL`);
+  }
+  if (parsed.protocol === "https:") {
+    return parsed;
+  }
+  if (parsed.protocol === "http:" && LOCAL_DEV_HOSTS.has(parsed.hostname.toLowerCase())) {
+    return parsed;
+  }
+  throw new Error(`${label} must use https:// (http:// is only allowed for localhost)`);
+}
+
 export function buildAuthorizationUrl(params: {
   authorizationUrl: string;
   clientId: string;
@@ -129,7 +151,7 @@ export function buildAuthorizationUrl(params: {
   state: string;
   offlineAccess: boolean;
 }): string {
-  const url = new URL(params.authorizationUrl);
+  const url = assertSafeOAuthEndpointUrl(params.authorizationUrl, "Authorization URL");
   url.searchParams.set("response_type", "code");
   url.searchParams.set("client_id", params.clientId);
   url.searchParams.set("redirect_uri", params.redirectUri);
@@ -150,7 +172,8 @@ async function _requestToken(
   body: Record<string, string>,
   fetchFunction: FetchFunction,
 ): Promise<OAuth2Token> {
-  const response = await fetchFunction(tokenUrl, {
+  const safeTokenUrl = assertSafeOAuthEndpointUrl(tokenUrl, "Token URL").toString();
+  const response = await fetchFunction(safeTokenUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",

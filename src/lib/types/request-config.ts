@@ -1,6 +1,7 @@
 export interface RequestHeader {
   name: string;
   value: string;
+  persist?: boolean;
 }
 
 export interface VariableEntry {
@@ -56,8 +57,54 @@ export interface RequestSettings {
   security?: SecuritySettings;
 }
 
+const SENSITIVE_HEADER_EXACT = new Set([
+  "authorization",
+  "proxy-authorization",
+  "cookie",
+  "set-cookie",
+  "x-api-key",
+  "api-key",
+  "apikey",
+  "x-auth-token",
+  "x-access-token",
+  "x-secret-key",
+  "x-csrf-token",
+  "x-xsrf-token",
+]);
+
+const SENSITIVE_HEADER_SUFFIXES = [
+  "-token",
+  "-secret",
+  "-api-key",
+  "-apikey",
+  "-password",
+  "-auth",
+];
+
+/** Returns true if a header name typically carries credentials or secrets. */
+export function isSensitiveHeaderName(name: string): boolean {
+  const normalized = name.trim().toLowerCase();
+  if (!normalized) {
+    return false;
+  }
+  if (SENSITIVE_HEADER_EXACT.has(normalized)) {
+    return true;
+  }
+  return SENSITIVE_HEADER_SUFFIXES.some((suffix) => normalized.endsWith(suffix));
+}
+
 function isPersisted(entry: { persist?: boolean } | undefined): boolean {
   return entry !== undefined && entry.persist !== false;
+}
+
+function isHeaderPersisted(header: RequestHeader): boolean {
+  if (header.persist === false) {
+    return false;
+  }
+  if (header.persist === true) {
+    return true;
+  }
+  return !isSensitiveHeaderName(header.name);
 }
 
 function pickPersisted<T extends object>(record: T): Partial<T> {
@@ -66,13 +113,11 @@ function pickPersisted<T extends object>(record: T): Partial<T> {
   ) as Partial<T>;
 }
 
-/** Strip entries marked persist:false for server/ConfigStore payloads. */
+/** Strip non-persisted entries and default-sensitive headers for server/ConfigStore payloads. */
 export function toPersistedRequestSettings(settings: RequestSettings): RequestSettings {
+  const persistedHeaders = (settings.headers ?? []).filter(isHeaderPersisted);
   const entries = settings.variables?.entries;
   const security = settings.security;
-  if (!entries?.length && !security) {
-    return settings;
-  }
   const persistedEntries = entries?.filter(isPersisted) ?? [];
 
   const nextSecurity: SecuritySettings = {};
@@ -96,6 +141,7 @@ export function toPersistedRequestSettings(settings: RequestSettings): RequestSe
 
   return {
     ...settings,
+    headers: persistedHeaders,
     variables: persistedEntries.length > 0 ? { entries: persistedEntries } : undefined,
     security: Object.keys(nextSecurity).length > 0 ? nextSecurity : undefined,
   };

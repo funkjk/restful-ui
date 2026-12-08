@@ -10,11 +10,11 @@ const activeConnections = new Map<string, {
   
   let connectionIdCounter = 0;
   
-export async function getMcpRequest(configurationId: string, _request?: Request, userId?: string) {
+export async function getMcpRequest(userId: string, configurationId: string, _request?: Request) {
     console.log("GET request received for MCP SSE connection", configurationId);
     
     // Return error if MCP server is not initialized
-    if (!await startInitializeMcpServer(configurationId, userId)) {
+    if (!await startInitializeMcpServer(userId, configurationId)) {
       console.error("MCP server not initialized for SSE connection");
       throw error(503, 'MCP server not initialized. Please call /api/mcp/init first.');
     }
@@ -103,9 +103,6 @@ export async function getMcpRequest(configurationId: string, _request?: Request,
           'Pragma': 'no-cache',
           'Expires': '0',
           'Connection': 'keep-alive',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Headers': 'Accept, Cache-Control',
-          'Access-Control-Allow-Methods': 'GET'
         }
       });
       
@@ -118,18 +115,17 @@ export async function getMcpRequest(configurationId: string, _request?: Request,
 
 }
 
-export async function postMcpRequest(configurationId: string, request: Request, userId?: string) {
+export async function postMcpRequest(userId: string, configurationId: string, request: Request) {
         console.log("POST request received for MCP message", configurationId);
 
         // Initialize MCP server if not started yet
-        if (!await startInitializeMcpServer(configurationId, userId)) {
+        if (!await startInitializeMcpServer(userId, configurationId)) {
           console.error("MCP server not initialized");
           throw error(503, 'MCP server not initialized. Please call /api/mcp/init first.');
         }
       
         try {
           const body = await request.json();
-          console.log("POST request body:", body);
           const { method, params, id } = body;
       
           if (!method) {
@@ -137,7 +133,7 @@ export async function postMcpRequest(configurationId: string, request: Request, 
             throw error(400, 'Method is required');
           }
       
-          const serverInstance = getMcpServer(configurationId);
+          const serverInstance = getMcpServer(userId, configurationId);
           if (!serverInstance) {
             return json({
               jsonrpc: '2.0',
