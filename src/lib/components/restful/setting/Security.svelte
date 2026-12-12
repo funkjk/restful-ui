@@ -34,8 +34,6 @@
 	import {
 		detectSecuritySchemes,
 		normalizeBearerToken,
-		OAUTH2_PROVIDER_PRESETS,
-		type OAuth2ProviderPreset,
 	} from "$lib/restful/security/securitySchemes";
 	import { notifyMessage } from "$lib/stores/ui";
 	import { withAppBase } from "$lib/utils/app-base";
@@ -97,9 +95,6 @@
 		Boolean(normalizeBearerToken(bearerToken)) ||
 			apiKeys.some((k) => k.name.trim().length > 0 && k.value.trim().length > 0),
 	);
-	const firstApiKeyValue = $derived(
-		apiKeys.find((k) => k.name.trim().toLowerCase() === "apikey" && k.value.trim())?.value.trim() ?? "",
-	);
 
 	function refreshStatus() {
 		status = plugin?.getStatus() ?? "empty";
@@ -115,13 +110,6 @@
 
 	function removeApiKeyRow(index: number) {
 		apiKeys = apiKeys.filter((_, i) => i !== index);
-	}
-
-	function copyApiKeyToBearer() {
-		if (!firstApiKeyValue) return;
-		bearerToken = firstApiKeyValue;
-		saveCredentials();
-		notifyMessage.notify("Copied apikey to Bearer token");
 	}
 
 	function saveCredentials() {
@@ -174,15 +162,6 @@
 		authorizationUrl.value = flow.authorizationUrl;
 		tokenUrl.value = flow.tokenUrl;
 		scopes.value = scopes.value.filter((s) => s in flow.scopes);
-	}
-
-	function applyOAuthPreset(preset: OAuth2ProviderPreset) {
-		authorizationUrl.value = preset.authorizationUrl;
-		tokenUrl.value = preset.tokenUrl;
-		if (preset.defaultScopes.length > 0) {
-			scopes.value = [...preset.defaultScopes];
-			scopeText = preset.defaultScopes.join(" ");
-		}
 	}
 
 	function toggleScope(scope: string, checked: boolean) {
@@ -350,7 +329,7 @@
 				</Badge>
 			</div>
 			<CardDescription>
-				Configure Personal Access Tokens (Vercel, Supabase Management) or API Keys (Supabase PostgREST <code class="font-mono">apikey</code>). Manual headers in Request settings override these values.
+				Configure Personal Access Tokens, Bearer tokens, or API Keys. Manual headers in Request settings override these values.
 			</CardDescription>
 		</CardHeader>
 
@@ -374,22 +353,15 @@
 
 			<!-- Bearer Token -->
 			<div class="flex flex-col gap-1.5">
-				<div class="flex flex-wrap items-center justify-between gap-2">
-					<label for="security-bearer-token" class="text-xs font-medium text-foreground">
-						Bearer Token (<code class="font-mono text-[11px]">Authorization: Bearer</code>)
-					</label>
-					{#if firstApiKeyValue && !normalizeBearerToken(bearerToken)}
-						<Button variant="ghost" size="sm" onclick={copyApiKeyToBearer} class="h-6 px-2 text-[11px]">
-							Use apikey as Bearer
-						</Button>
-					{/if}
-				</div>
+				<label for="security-bearer-token" class="text-xs font-medium text-foreground">
+					Bearer Token (<code class="font-mono text-[11px]">Authorization: Bearer</code>)
+				</label>
 				<div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto_auto] sm:items-center">
 					<Input
 						id="security-bearer-token"
 						type={showBearerToken ? "text" : "password"}
 						bind:value={bearerToken}
-						placeholder="Personal Access Token (Vercel, sbp_..., or JWT)"
+						placeholder="Bearer token, Personal Access Token, or JWT"
 						class="font-mono text-xs"
 					/>
 					<Button
@@ -438,7 +410,7 @@
 
 				{#if apiKeys.length === 0}
 					<p class="m-0 text-xs text-muted-foreground">
-						No API keys configured. Add a key such as <code class="font-mono">apikey</code> for Supabase PostgREST.
+						No API keys configured. Add a header or query API key if required by this API.
 					</p>
 				{:else}
 					<div class="flex flex-col gap-2">
@@ -446,7 +418,7 @@
 							<div class="grid grid-cols-1 gap-2 rounded-md border border-border bg-background/50 p-2.5 sm:grid-cols-[minmax(0,9rem)_6.5rem_minmax(0,1fr)_auto_auto_auto] sm:items-center">
 								<Input
 									bind:value={keyEntry.name}
-									placeholder="Key name (e.g. apikey)"
+									placeholder="Key name (e.g. X-API-Key)"
 									class="font-mono text-xs"
 								/>
 								<Select bind:value={keyEntry.in} class="text-xs">
@@ -534,22 +506,9 @@
 					{/each}
 				</div>
 			{:else if flows.length === 0}
-				<div class="flex flex-wrap items-center gap-2">
-					<p class="m-0 text-xs text-muted-foreground">
-						No OAuth 2.0 authorization code flow found in the document. Enter the URLs manually or use a preset:
-					</p>
-					{#each OAUTH2_PROVIDER_PRESETS as preset (preset.id)}
-						<Button
-							variant="outline"
-							size="sm"
-							onclick={() => applyOAuthPreset(preset)}
-							title={preset.description}
-							class="h-7 px-2 text-xs"
-						>
-							{preset.label}
-						</Button>
-					{/each}
-				</div>
+				<p class="m-0 text-xs text-muted-foreground">
+					No OAuth 2.0 authorization code flow found in the document. Enter the URLs manually.
+				</p>
 			{/if}
 
 			<div class="flex flex-col gap-3">

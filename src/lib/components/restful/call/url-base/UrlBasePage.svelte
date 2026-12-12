@@ -1,10 +1,6 @@
 <script lang="ts">
 	import { ArrowRight, Globe, Sparkles } from "@lucide/svelte";
 	import { getDefaultProxyBaseUrl } from "$lib/utils/proxy";
-	import {
-		SUPABASE_MANAGEMENT_OPENAPI_URL,
-		VERCEL_OPENAPI_URL,
-	} from "$lib/restful/providerPresets";
 	import { Button } from "$lib/components/ui/button";
 	import { Input } from "$lib/components/ui/input";
 	import { Checkbox } from "$lib/components/ui/checkbox";
@@ -32,18 +28,6 @@
 			url: `${basePath}/oas/restful-api-sample-config.yaml`,
 			description: "Bundled RESTful sample",
 			useProxy: false,
-		},
-		{
-			name: "Vercel API",
-			url: VERCEL_OPENAPI_URL,
-			description: "Vercel REST API (OpenAPI, uses CORS proxy)",
-			useProxy: true,
-		},
-		{
-			name: "Supabase Management API",
-			url: SUPABASE_MANAGEMENT_OPENAPI_URL,
-			description: "Supabase Management API (OpenAPI, uses CORS proxy)",
-			useProxy: true,
 		},
 		{
 			name: "GitHub API",

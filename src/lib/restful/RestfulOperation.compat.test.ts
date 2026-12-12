@@ -19,14 +19,14 @@ class StaticRequestSettingPlugin extends AbstractRequestSettingApplyPlugin {
   }
 }
 
-describe("RestfulOperation Vercel & Supabase compatibility", () => {
+describe("RestfulOperation OpenAPI compatibility", () => {
   it("joins base URL and path without duplicate slashes", () => {
-    expect(joinUrlPath("https://proj.supabase.co/rest/v1/", "/todos")).toBe(
-      "https://proj.supabase.co/rest/v1/todos",
+    expect(joinUrlPath("https://api.example.com/rest/v1/", "/todos")).toBe(
+      "https://api.example.com/rest/v1/todos",
     );
     expect(joinUrlPath("/", "/todos")).toBe("/todos");
-    expect(joinUrlPath("https://api.vercel.com", "/v9/projects")).toBe(
-      "https://api.vercel.com/v9/projects",
+    expect(joinUrlPath("https://api.example.com", "/v9/projects")).toBe(
+      "https://api.example.com/v9/projects",
     );
   });
 
@@ -36,11 +36,11 @@ describe("RestfulOperation Vercel & Supabase compatibility", () => {
     expect(resolvePrimarySchemaType("string")).toBe("string");
   });
 
-  it("handles PostgREST Swagger 2.0 basePath override and header/query parameters", async () => {
-    const postgrestDoc = {
+  it("handles Swagger 2.0 basePath override and header/query parameters", async () => {
+    const swaggerDoc = {
       swagger: "2.0",
-      info: { title: "PostgREST", version: "12" },
-      host: "proj.supabase.co",
+      info: { title: "Sample Swagger API", version: "1.0" },
+      host: "api.example.com",
       basePath: "/",
       paths: {
         "/todos": {
@@ -76,11 +76,11 @@ describe("RestfulOperation Vercel & Supabase compatibility", () => {
 
     const op = createRestfulOperation(
       new OperationParameter("/todos", "get", []),
-      postgrestDoc,
+      swaggerDoc,
       [
         new StaticRequestSettingPlugin({
           headers: [],
-          basePath: "https://proj.supabase.co/rest/v1",
+          basePath: "https://api.example.com/rest/v1",
           useProxy: false,
         }),
         capturePlugin,
@@ -100,7 +100,7 @@ describe("RestfulOperation Vercel & Supabase compatibility", () => {
     });
 
     expect(capturedUrl).toBe(
-      "https://proj.supabase.co/rest/v1/todos?select=id%2Ctitle&completed=false",
+      "https://api.example.com/rest/v1/todos?select=id%2Ctitle&completed=false",
     );
     expect(capturedHeaders.Prefer).toBe("count=exact");
   });

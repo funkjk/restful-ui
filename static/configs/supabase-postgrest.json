@@ -1,0 +1,37 @@
+{
+  "openApiUrl": "https://<PROJECT_REF>.supabase.co/rest/v1/",
+  "useProxy": false,
+  "serverName": "Supabase Data API (PostgREST)",
+  "serverVersion": "1.0.0",
+  "timeout": 10000,
+  "maxRetries": 3,
+  "requestSettings": {
+    "headers": [
+      {
+        "name": "Prefer",
+        "value": "return=representation"
+      }
+    ],
+    "additionalQueryParameter": "",
+    "basePath": "https://<PROJECT_REF>.supabase.co/rest/v1",
+    "useProxy": false,
+    "security": {
+      "bearer": {
+        "token": {
+          "value": "<SUPABASE_ANON_KEY_OR_JWT>",
+          "persist": true
+        }
+      },
+      "apiKeys": [
+        {
+          "name": "apikey",
+          "in": "header",
+          "value": "<SUPABASE_ANON_KEY>",
+          "persist": true
+        }
+      ]
+    }
+  },
+  "linkMappings": [],
+  "favorites": []
+}

@@ -44,8 +44,8 @@ export function parseOpenApiText(text: string): OpenAPI.Document {
 
 /**
  * Load and dereference an OpenAPI (2.0 / 3.0 / 3.1) document from a URL or raw string.
- * Supports custom request headers (for authenticated specs like Supabase PostgREST or Management API)
- * and safely ignores circular $ref cycles so large specs like Vercel / Supabase remain JSON-serializable.
+ * Supports custom request headers (for authenticated specs)
+ * and safely ignores circular $ref cycles so large specs remain JSON-serializable.
  */
 export async function loadOpenApiDocument(
   options: LoadOpenApiOptions,

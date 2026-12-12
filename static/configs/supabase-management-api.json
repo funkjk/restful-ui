@@ -1,0 +1,36 @@
+{
+  "openApiUrl": "https://api.supabase.com/api/v1-json",
+  "useProxy": true,
+  "serverName": "Supabase Management API",
+  "serverVersion": "1.0.0",
+  "timeout": 10000,
+  "maxRetries": 3,
+  "requestSettings": {
+    "headers": [],
+    "additionalQueryParameter": "",
+    "basePath": "https://api.supabase.com",
+    "useProxy": true,
+    "security": {
+      "oauth2Pkce": {
+        "authorizationUrl": {
+          "value": "https://api.supabase.com/v1/oauth/authorize",
+          "persist": true
+        },
+        "tokenUrl": {
+          "value": "https://api.supabase.com/v1/oauth/token",
+          "persist": true
+        },
+        "scopes": {
+          "value": [],
+          "persist": true
+        },
+        "offlineAccess": {
+          "value": false,
+          "persist": true
+        }
+      }
+    }
+  },
+  "linkMappings": [],
+  "favorites": []
+}

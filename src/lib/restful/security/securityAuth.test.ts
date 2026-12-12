@@ -48,18 +48,18 @@ describe("SecurityApplyPlugin (Bearer & API Key)", () => {
         security: {
           bearer: { token: { value: "Bearer my-jwt-token", persist: false } },
           apiKeys: [
-            { name: "apikey", in: "header", value: "sb-anon-key", persist: false },
+            { name: "apikey", in: "header", value: "example-api-key", persist: false },
             { name: "api_version", in: "query", value: "2025", persist: false },
           ],
         },
       },
-      "https://proj.supabase.co/rest/v1/todos",
+      "https://api.example.com/rest/v1/todos",
     );
 
     expect(result.capturedHeaders.Authorization).toBe("Bearer my-jwt-token");
-    expect(result.capturedHeaders.apikey).toBe("sb-anon-key");
+    expect(result.capturedHeaders.apikey).toBe("example-api-key");
     expect(result.capturedUrl).toBe(
-      "https://proj.supabase.co/rest/v1/todos?api_version=2025",
+      "https://api.example.com/rest/v1/todos?api_version=2025",
     );
   });
 
@@ -101,26 +101,26 @@ describe("securitySchemes helpers", () => {
   it("detects OpenAPI 3 bearer, apiKey, and oauth2 schemes", () => {
     const doc = {
       openapi: "3.1.0",
-      info: { title: "Vercel-like", version: "1.0" },
+      info: { title: "Example API", version: "1.0" },
       paths: {},
       components: {
         securitySchemes: {
           bearerToken: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
-          supabaseKey: { type: "apiKey", name: "apikey", in: "header" },
+          headerApiKey: { type: "apiKey", name: "apikey", in: "header" },
         },
       },
     } as unknown as OpenAPI.Document;
 
     expect(detectSecuritySchemes(doc)).toEqual([
       { kind: "bearer", schemeName: "bearerToken", bearerFormat: "JWT", description: undefined },
-      { kind: "apiKey", schemeName: "supabaseKey", name: "apikey", in: "header", description: undefined },
+      { kind: "apiKey", schemeName: "headerApiKey", name: "apikey", in: "header", description: undefined },
     ]);
   });
 
   it("detects Swagger 2.0 apiKey schemes", () => {
     const doc = {
       swagger: "2.0",
-      info: { title: "PostgREST", version: "1.0" },
+      info: { title: "Example Swagger API", version: "1.0" },
       paths: {},
       securityDefinitions: {
         apikey: { type: "apiKey", name: "apikey", in: "header" },

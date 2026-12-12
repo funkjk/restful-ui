@@ -1,0 +1,16 @@
+{
+  "openApiUrl": "https://openapi.vercel.sh/",
+  "useProxy": true,
+  "serverName": "Vercel REST API",
+  "serverVersion": "1.0.0",
+  "timeout": 10000,
+  "maxRetries": 3,
+  "requestSettings": {
+    "headers": [],
+    "additionalQueryParameter": "",
+    "basePath": "https://api.vercel.com",
+    "useProxy": true
+  },
+  "linkMappings": [],
+  "favorites": []
+}
