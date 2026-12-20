@@ -8,10 +8,16 @@
 		type RestfulComponentConfig,
 	} from "$lib/restful/RestfulInterfaces";
 	import { notifyMessage } from "$lib/stores/ui";
+	import { ensureEncryptionKey, getEncryptionKey } from "$lib/stores/encryptionKey";
 	import { PAGE } from "$lib/utils/utils";
 	import GeneralJsonCard from "$lib/components/common/GeneralJsonCard.svelte";
 	import { getAppBasePath, withAppBase } from "$lib/utils/app-base";
 	import type { ServerConfig } from "$lib/restful/config-server/ServerSupport";
+	import {
+		encryptServerConfigForClient,
+		hasPersistablePlaintextSecrets,
+		stripAllSecretsFromRequestSettings,
+	} from "$lib/restful/crypto/clientConfigCrypto";
 	import type { RequestSettings } from "$lib/types/request-config";
 	import { toPersistedRequestSettings } from "$lib/types/request-config";
 	import { PASTED_SPEC_LABEL } from "$lib/restful/specSource";
@@ -52,10 +58,11 @@
 		Boolean(openApiDocumentRaw.trim()) && !openApiUrl.trim(),
 	);
 
-	function buildServerConfig(): ServerConfig {
-		const requestSettings = toPersistedRequestSettings(
-			get(config.storage.requestSetting) as RequestSettings,
-		);
+	function buildServerConfig(options?: { stripSecrets?: boolean }): ServerConfig {
+		const rawRequestSettings = get(config.storage.requestSetting) as RequestSettings;
+		const requestSettings = options?.stripSecrets
+			? stripAllSecretsFromRequestSettings(toPersistedRequestSettings(rawRequestSettings))
+			: toPersistedRequestSettings(rawRequestSettings);
 		const linkMappings = get(config.storage.linkMappings);
 		const favorites = get(config.storage.favorites);
 		if (usingInlineDocument) {
@@ -86,18 +93,40 @@
 		};
 	}
 
-	const serverConfigPreview = $derived(buildServerConfig());
+	async function buildEncryptedServerConfig(): Promise<ServerConfig | null> {
+		const candidate = buildServerConfig();
+		if (hasPersistablePlaintextSecrets(candidate.requestSettings)) {
+			const key = await ensureEncryptionKey({
+				title: "Set Encryption Key to Persist Secrets",
+				description:
+					"Enter a passphrase to encrypt persisted credentials in your browser before saving to the server.",
+			});
+			if (!key) {
+				notifyMessage.notify(
+					"Canceled: encryption key is required to persist secrets",
+				);
+				return null;
+			}
+			return encryptServerConfigForClient(candidate, key);
+		}
+		return candidate;
+	}
+
+	// Never display raw plaintext secrets in the JSON preview card
+	const serverConfigPreview = $derived(buildServerConfig({ stripSecrets: true }));
 
 	async function save() {
-		const request = buildServerConfig();
-		const response = await fetch("/api/configs", {
+		const request = await buildEncryptedServerConfig();
+		if (!request) return;
+		const response = await fetch(withAppBase("/api/configs"), {
 			method: "POST",
+			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(request),
 		});
 		if (response.ok) {
 			notifyMessage.notify("Saved configuration");
 			const data = await response.json();
-			await goto(`/cid/${data.configurationId}/#?*page=setting`);
+			await goto(withAppBase(`/cid/${data.configurationId}/#?*page=setting`));
 			window.location.reload();
 		} else {
 			const errorBody = await response.json().catch(() => null);
@@ -109,18 +138,20 @@
 
 	async function update() {
 		const loaderConfig = config as ConfigLoaderComponentConfig;
-		const request = buildServerConfig();
+		const request = await buildEncryptedServerConfig();
+		if (!request) return;
 		const response = await fetch(
-			"/api/configs/" + loaderConfig.configurationId,
+			withAppBase("/api/configs/" + loaderConfig.configurationId),
 			{
 				method: "PUT",
+				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(request),
 			},
 		);
 		if (response.ok) {
 			notifyMessage.notify("Updated configuration");
 			const updatedConfigResponse = await fetch(
-				"/api/configs/" + loaderConfig.configurationId,
+				withAppBase("/api/configs/" + loaderConfig.configurationId),
 			);
 			if (updatedConfigResponse.ok) {
 				const updatedConfig = await updatedConfigResponse.json();
@@ -189,8 +220,21 @@
 		}
 	}
 
-	function downloadFile() {
-		const content = JSON.stringify(serverConfigPreview, null, 2);
+	async function downloadFile() {
+		const candidate = buildServerConfig();
+		let exportConfig: ServerConfig = candidate;
+		if (hasPersistablePlaintextSecrets(candidate.requestSettings)) {
+			const key = getEncryptionKey();
+			if (key) {
+				exportConfig = await encryptServerConfigForClient(candidate, key);
+			} else {
+				exportConfig = buildServerConfig({ stripSecrets: true });
+				notifyMessage.notify(
+					"Downloaded without secrets (set an Encryption Key to export encrypted secrets)",
+				);
+			}
+		}
+		const content = JSON.stringify(exportConfig, null, 2);
 		const blob = new Blob([content], { type: "application/json" });
 		const url = URL.createObjectURL(blob);
 

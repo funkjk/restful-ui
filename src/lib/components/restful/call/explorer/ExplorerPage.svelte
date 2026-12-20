@@ -31,6 +31,7 @@
 	import type { RequestSettings } from "$lib/types/request-config";
 	import SpecSourceSwitcher from "./SpecSourceSwitcher.svelte";
 	import ThemeToggle from "$lib/components/app/ThemeToggle.svelte";
+	import EncryptionKeyControl from "$lib/components/app/EncryptionKeyControl.svelte";
 	import AuthControls from "$lib/components/app/AuthControls.svelte";
 	import { Card, CardContent, CardHeader, CardTitle } from "$lib/components/ui/card";
 
@@ -209,6 +210,7 @@
 		<header class="flex h-12 shrink-0 items-center justify-between border-b border-border bg-card px-4">
 			<span class="text-sm font-semibold tracking-tight text-foreground">RESTful UI</span>
 			<div class="flex items-center gap-1.5">
+				<EncryptionKeyControl />
 				<ThemeToggle />
 				<AuthControls />
 			</div>

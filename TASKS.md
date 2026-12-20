@@ -27,7 +27,9 @@
  - Variables settings with CEL expressions and ${name} interpolation (headers and query); per-entry Persist flag
  - Bearer Token / API Key security settings and OpenAPI compatibility improvements
  - Upload Config creation flow in Saved Configs
+ - Client-side E2EE encryption for persisted ServerConfig secrets with localStorage master key
  - Upload Config creation flow in Saved Configs
+ - Client-side E2EE encryption for persisted ServerConfig secrets with localStorage master key
 
 
 

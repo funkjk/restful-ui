@@ -3,6 +3,7 @@
 		AlertTriangle,
 		CheckCircle2,
 		FileJson,
+		Lock,
 		Upload,
 	} from "@lucide/svelte";
 	import {
@@ -14,6 +15,15 @@
 		isInlineOpenApiSource,
 		type ServerConfig,
 	} from "$lib/restful/config-server/ServerSupport";
+	import {
+		encryptServerConfigForClient,
+		hasClientEncryptedSecrets,
+		hasPersistablePlaintextSecrets,
+	} from "$lib/restful/crypto/clientConfigCrypto";
+	import {
+		encryptionKey,
+		ensureEncryptionKey,
+	} from "$lib/stores/encryptionKey";
 	import { withAppBase } from "$lib/utils/app-base";
 	import { notifyMessage } from "$lib/stores/ui";
 	import {
@@ -140,10 +150,23 @@
 		submitError = "";
 		submitting = true;
 		try {
-			const payload: ServerConfig = {
+			let payload: ServerConfig = {
 				...parsedConfig,
 				serverName: trimmedName,
 			};
+			if (hasPersistablePlaintextSecrets(payload.requestSettings)) {
+				const key = await ensureEncryptionKey({
+					title: "Set Encryption Key to Upload Secrets",
+					description:
+						"This configuration includes persisted credentials. Enter a passphrase to encrypt them in your browser before uploading.",
+				});
+				if (!key) {
+					submitError =
+						"Encryption key is required to upload persisted credentials.";
+					return;
+				}
+				payload = await encryptServerConfigForClient(payload, key);
+			}
 			const response = await fetch(withAppBase("/api/configs"), {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
@@ -172,6 +195,12 @@
 
 	const canSubmit = $derived(
 		Boolean(parsedConfig) && serverName.trim().length > 0 && !submitting,
+	);
+	const hasPlaintextSecretsToEncrypt = $derived(
+		Boolean(parsedConfig && hasPersistablePlaintextSecrets(parsedConfig.requestSettings)),
+	);
+	const hasAlreadyEncryptedSecrets = $derived(
+		Boolean(parsedConfig && hasClientEncryptedSecrets(parsedConfig.requestSettings)),
 	);
 </script>
 
@@ -321,6 +350,26 @@
 							{/if}
 						</div>
 					</div>
+
+					{#if hasPlaintextSecretsToEncrypt}
+						<div class="flex items-start gap-2 rounded-md border border-border bg-background/60 p-2.5 text-[11px] text-muted-foreground">
+							<Lock class="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+							<span>
+								{#if $encryptionKey}
+									Persisted secrets will be encrypted in your browser with your saved encryption key before uploading.
+								{:else}
+									Persisted secrets detected. You will be prompted to set an encryption passphrase before uploading.
+								{/if}
+							</span>
+						</div>
+					{:else if hasAlreadyEncryptedSecrets}
+						<div class="flex items-start gap-2 rounded-md border border-border bg-background/60 p-2.5 text-[11px] text-muted-foreground">
+							<Lock class="mt-0.5 size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+							<span>
+								Secrets in this file are already client-side encrypted (E2EE) and will be uploaded as-is.
+							</span>
+						</div>
+					{/if}
 
 					{#if warnings.length > 0}
 						<div class="flex flex-col gap-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 text-[11px] text-foreground">

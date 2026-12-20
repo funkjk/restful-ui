@@ -27,5 +27,5 @@ These JSON templates can be uploaded directly via **Saved Configs -> Upload Conf
 - **Setup before upload**:
   - Replace `<PROJECT_REF>` with your Supabase project ref (or replace the full URL if self-hosting).
   - Replace `<SUPABASE_ANON_KEY>` and `<SUPABASE_ANON_KEY_OR_JWT>` with your project API key (and optional user JWT for RLS).
-  - Because PostgREST requires `apikey` / `Authorization` headers to fetch the OpenAPI schema itself, these fields are marked `"persist": true` so they are stored encrypted on the server (requires `CONFIG_ENCRYPTION_KEY` in production).
+  - Because PostgREST requires `apikey` / `Authorization` headers to fetch the OpenAPI schema itself, these fields are marked `"persist": true`. When uploaded, they are encrypted in your browser (AES-256-GCM) with your local encryption passphrase before being sent to the server.
   - To target a non-`public` schema, add `Accept-Profile` and `Content-Profile` headers to `requestSettings.headers`.

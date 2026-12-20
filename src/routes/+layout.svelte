@@ -3,19 +3,23 @@
 	import type { Snippet } from "svelte";
 	import { loading, logMessages, logPanelOpen, notifyMessage } from "$lib/stores/ui";
 	import LogPanel from "$lib/components/restful/base/LogPanel.svelte";
+	import EncryptionKeyDialog from "$lib/components/app/EncryptionKeyDialog.svelte";
 	import { ClerkProvider } from "svelte-clerk";
 	import { onMount } from "svelte";
 	import { initServiceWorker } from "$lib/services/service-worker-init";
 	import { initTheme } from "$lib/stores/theme";
+	import { initEncryptionKey } from "$lib/stores/encryptionKey";
 	import { Loader2, X } from "@lucide/svelte";
 
 	let { children }: { children?: Snippet } = $props();
 
 	onMount(() => {
 		const stopTheme = initTheme();
+		const stopEncryptionKey = initEncryptionKey();
 		initServiceWorker().catch(console.error);
 		return () => {
 			stopTheme();
+			stopEncryptionKey();
 		};
 	});
 </script>
@@ -27,6 +31,7 @@
 		</div>
 
 		<LogPanel logs={logMessages} bind:open={$logPanelOpen} />
+		<EncryptionKeyDialog />
 	</div>
 
 	{#if $notifyMessage}

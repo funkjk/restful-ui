@@ -20,6 +20,7 @@
 	import ApiTopDashboard from "./ApiTopDashboard.svelte";
 	import QuickJumpDialog from "./QuickJumpDialog.svelte";
 	import ThemeToggle from "$lib/components/app/ThemeToggle.svelte";
+	import EncryptionKeyControl from "$lib/components/app/EncryptionKeyControl.svelte";
 	import AuthControls from "$lib/components/app/AuthControls.svelte";
 	import { createRestfulOperation } from "$lib/restful/RestfulOperation";
 	import { CachedRestfulPlugin } from "$lib/restful/BuiltInPlugins";
@@ -296,6 +297,7 @@
 				<SettingsIcon class="size-4" />
 			</Button>
 
+			<EncryptionKeyControl class="h-9 w-9 sm:h-8 sm:w-8" />
 			<ThemeToggle class="h-9 w-9 sm:h-8 sm:w-8" />
 			<AuthControls />
 		</div>

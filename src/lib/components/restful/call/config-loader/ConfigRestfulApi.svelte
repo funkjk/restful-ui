@@ -16,7 +16,12 @@
 		LoggingRestfulPlugin,
 		LogMessage,
 	} from "$lib/restful/BuiltInPlugins";
-	import { loading, logMessages } from "$lib/stores/ui";
+	import { loading, logMessages, notifyMessage } from "$lib/stores/ui";
+	import { ensureEncryptionKey } from "$lib/stores/encryptionKey";
+	import {
+		encryptServerConfigForClient,
+		hasPersistablePlaintextSecrets,
+	} from "$lib/restful/crypto/clientConfigCrypto";
 	import type { FavoriteItem } from "$lib/types/favorite";
 	import { migrateFavorites } from "$lib/restful/favorite";
 	import type { LinkMapping } from "$lib/types/link-mapping";
@@ -136,19 +141,40 @@
 
 		if (!requestSetting) {
 			requestSetting = writable(serverConfig.requestSettings);
-			requestSetting.subscribe(() => persistServerConfig());
+			let initializedRequestSetting = false;
+			requestSetting.subscribe(() => {
+				if (!initializedRequestSetting) {
+					initializedRequestSetting = true;
+					return;
+				}
+				void persistServerConfig();
+			});
 		}
 		if (!linkMappings) {
 			linkMappings = writable<LinkMapping[]>(
 				migrateLinkMappings(serverConfig.linkMappings ?? []),
 			);
-			linkMappings.subscribe(() => persistServerConfig());
+			let initializedLinkMappings = false;
+			linkMappings.subscribe(() => {
+				if (!initializedLinkMappings) {
+					initializedLinkMappings = true;
+					return;
+				}
+				void persistServerConfig();
+			});
 		}
 		if (!favorites) {
 			favorites = writable<FavoriteItem[]>(
 				migrateFavorites(serverConfig.favorites ?? []),
 			);
-			favorites.subscribe(() => persistServerConfig());
+			let initializedFavorites = false;
+			favorites.subscribe(() => {
+				if (!initializedFavorites) {
+					initializedFavorites = true;
+					return;
+				}
+				void persistServerConfig();
+			});
 		}
 
 		localConfig.additionalPlugins = [
@@ -168,21 +194,57 @@
 		return localConfig;
 	}
 
-	function persistServerConfig() {
+	async function buildEncryptedPayload(
+		base: ServerConfig,
+	): Promise<ServerConfig | null> {
 		if (!requestSetting || !linkMappings || !favorites) {
+			return null;
+		}
+		const currentRequestSettings = get(requestSetting);
+		const candidate: ServerConfig = {
+			...base,
+			requestSettings: currentRequestSettings,
+			linkMappings: get(linkMappings),
+			favorites: get(favorites),
+		};
+
+		if (hasPersistablePlaintextSecrets(currentRequestSettings)) {
+			const key = await ensureEncryptionKey({
+				title: "Set Encryption Key to Persist Secrets",
+				description:
+					"Enter a passphrase to encrypt persisted credentials in your browser before saving to the server.",
+			});
+			if (!key) {
+				notifyMessage.notify(
+					"Save skipped: encryption key is required to persist secrets",
+				);
+				return null;
+			}
+			return encryptServerConfigForClient(candidate, key);
+		}
+
+		return {
+			...candidate,
+			requestSettings: toPersistedRequestSettings(currentRequestSettings),
+		};
+	}
+
+	async function persistServerConfig() {
+		const payload = await buildEncryptedPayload(serverConfig);
+		if (!payload) {
 			return;
 		}
-		fetch("/api/configs/" + configurationId, {
+		const response = await fetch(withAppBase("/api/configs/" + configurationId), {
 			method: "PUT",
-			body: JSON.stringify({
-				...serverConfig,
-				requestSettings: toPersistedRequestSettings(
-					get(requestSetting),
-				),
-				linkMappings: get(linkMappings),
-				favorites: get(favorites),
-			}),
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(payload),
 		});
+		if (!response.ok) {
+			const errorBody = await response.json().catch(() => null);
+			notifyMessage.notify(
+				"Save failed: " + (errorBody?.error || response.statusText),
+			);
+		}
 	}
 
 	async function applyInlineDocument(text: string, label: string) {
@@ -190,22 +252,21 @@
 		if (isSpecSourceError(result)) {
 			throw new Error(result);
 		}
-		serverConfigOverride = {
+		const nextServerConfig: ServerConfig = {
 			...serverConfig,
 			openApiUrl: undefined,
 			openApiDocumentRaw: result.text,
 			openApiDocumentLabel: result.label,
 		};
-		const response = await fetch("/api/configs/" + configurationId, {
+		const payload = await buildEncryptedPayload(nextServerConfig);
+		if (!payload) {
+			throw new Error("Encryption key is required to save this configuration");
+		}
+		serverConfigOverride = nextServerConfig;
+		const response = await fetch(withAppBase("/api/configs/" + configurationId), {
 			method: "PUT",
-			body: JSON.stringify({
-				...serverConfig,
-				requestSettings: toPersistedRequestSettings(
-					get(requestSetting!),
-				),
-				linkMappings: get(linkMappings!),
-				favorites: get(favorites!),
-			}),
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(payload),
 		});
 		if (!response.ok) {
 			const errorBody = await response.json().catch(() => null);

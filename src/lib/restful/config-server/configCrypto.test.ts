@@ -143,4 +143,35 @@ describe('ConfigStore AES-256-GCM secret encryption', () => {
 		});
 		expect(decrypted).toEqual(legacy);
 	});
+
+	it('passes through client-side E2EE (e2ee:v1:) values without requiring CONFIG_ENCRYPTION_KEY in production', () => {
+		const clientEncryptedConfig: ServerConfig = {
+			openApiUrl: 'https://api.example.com/oas.yaml',
+			serverName: 'e2ee-api',
+			serverVersion: '1.0.0',
+			timeout: 10000,
+			maxRetries: 3,
+			requestSettings: {
+				headers: [
+					{ name: 'Authorization', value: 'e2ee:v1:salt:iv:cipher', persist: true },
+				],
+				useProxy: false,
+				security: {
+					bearer: { token: { value: 'e2ee:v1:salt:iv:bearer', persist: true } },
+					apiKeys: [{ name: 'apikey', in: 'header', value: 'e2ee:v1:salt:iv:key', persist: true }],
+				},
+			},
+		};
+
+		const stored = encryptServerConfigSecrets(clientEncryptedConfig, 'user-a', {
+			encryptionKey: '',
+			isProduction: true,
+		});
+		expect(stored).toEqual(clientEncryptedConfig);
+
+		const loaded = decryptServerConfigSecrets(stored, 'user-a', {
+			encryptionKey: TEST_KEY,
+		});
+		expect(loaded).toEqual(clientEncryptedConfig);
+	});
 });
