@@ -41,6 +41,7 @@
 
 ## Done
 
+ - Separate PostgreSQL password secret (`DATABASE_PASSWORD`) from `DATABASE_URL`
  - Reorder favorites via drag-and-drop (sidebar and dashboard cards)
  - Migrate app authentication from Clerk to Kinde
  - set http headers plugin

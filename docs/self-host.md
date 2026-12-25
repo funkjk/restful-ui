@@ -34,7 +34,8 @@ Do **not** set `BUILD_MODE=static` for server build mode (default is `BUILD_MODE
 | `KINDE_REDIRECT_URL` | Optional callback URL (defaults to `<origin>/api/auth/kinde_callback`) |
 | `KINDE_POST_LOGOUT_REDIRECT_URL` | Optional post-logout URL (defaults to `<origin>`) |
 | `STORE_TYPE` | `fs` / `upstash` / `postgres` / `inmemory` |
-| `DATABASE_URL` | When `STORE_TYPE=postgres` |
+| `DATABASE_URL` | Connection URL when `STORE_TYPE=postgres` (e.g. `postgresql://user@host:5432/dbname`) |
+| `DATABASE_PASSWORD` | Optional password secret when `STORE_TYPE=postgres` (separates secret from `DATABASE_URL`) |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | When `STORE_TYPE=upstash` |
 
 `STORE_TYPE=fs` is a poor fit for serverless; prefer `upstash` or `postgres` in production.

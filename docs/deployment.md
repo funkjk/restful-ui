@@ -90,7 +90,8 @@ See [`.env.example`](../.env.example).
 | Variable | Purpose |
 |----------|---------|
 | `STORE_TYPE` | ConfigStore implementation (table below) |
-| `DATABASE_URL` | When `STORE_TYPE=postgres` |
+| `DATABASE_URL` | Connection URL when `STORE_TYPE=postgres` (e.g. `postgresql://user@host:5432/dbname`) |
+| `DATABASE_PASSWORD` | Optional password secret when `STORE_TYPE=postgres` (separates secret from `DATABASE_URL`) |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | When `STORE_TYPE=upstash` |
 
 ### ConfigStore (`STORE_TYPE`)
