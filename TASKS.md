@@ -28,8 +28,7 @@
  - Bearer Token / API Key security settings and OpenAPI compatibility improvements
  - Upload Config creation flow in Saved Configs
  - Client-side E2EE encryption for persisted ServerConfig secrets with localStorage master key
- - Upload Config creation flow in Saved Configs
- - Client-side E2EE encryption for persisted ServerConfig secrets with localStorage master key
+ - Client-side encryption key rotation (decrypt & re-encrypt saved configs when changing an existing key)
 
 
 
@@ -42,6 +41,8 @@
 
 ## Done
 
+ - Reorder favorites via drag-and-drop (sidebar and dashboard cards)
+ - Migrate app authentication from Clerk to Kinde
  - set http headers plugin
  - Create loogging console Component
  - pickup RequestBody histories with other path parameter

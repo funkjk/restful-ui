@@ -8,6 +8,7 @@ import {
 	migrateFavorites,
 	moveFavorite,
 	removeFavorite,
+	reorderFavorite,
 	resolvePathPreview,
 	upsertFavorite,
 } from "./favorite";
@@ -139,6 +140,32 @@ describe("favorite helpers", () => {
 
 		list = removeFavorite(list, "a");
 		expect(list.map((i) => i.id)).toEqual(["b"]);
+	});
+
+	it("reorders favorites by source and target id", () => {
+		const a = createFavorite({ id: "a", path: "/a", method: "get", scope: "endpoint" });
+		const b = createFavorite({ id: "b", path: "/b", method: "get", scope: "endpoint" });
+		const c = createFavorite({ id: "c", path: "/c", method: "get", scope: "endpoint" });
+		const original = [a, b, c];
+
+		// Move first item to last
+		const movedDown = reorderFavorite(original, "a", "c");
+		expect(movedDown.map((i) => i.id)).toEqual(["b", "c", "a"]);
+		// Does not mutate original array
+		expect(original.map((i) => i.id)).toEqual(["a", "b", "c"]);
+
+		// Move last item to first
+		const movedUp = reorderFavorite(original, "c", "a");
+		expect(movedUp.map((i) => i.id)).toEqual(["c", "a", "b"]);
+
+		// Move middle item up
+		const movedMiddle = reorderFavorite(original, "b", "a");
+		expect(movedMiddle.map((i) => i.id)).toEqual(["b", "a", "c"]);
+
+		// No-op when source === target or id is missing
+		expect(reorderFavorite(original, "a", "a")).toBe(original);
+		expect(reorderFavorite(original, "missing", "a")).toBe(original);
+		expect(reorderFavorite(original, "a", "missing")).toBe(original);
 	});
 
 	it("formats path preview cleanly", () => {

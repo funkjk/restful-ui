@@ -10,6 +10,7 @@ import {
 	hasPersistablePlaintextSecrets,
 	hasPlaintextSecrets,
 	isClientEncryptedValue,
+	reencryptServerConfigForClient,
 	stripAllSecretsFromRequestSettings,
 } from "./clientConfigCrypto";
 
@@ -160,5 +161,45 @@ describe("clientConfigCrypto (WebCrypto E2EE)", () => {
 				clientId: { value: "public-client-id", persist: true },
 			},
 		});
+	});
+
+	it("re-encrypts client-encrypted secrets to a new passphrase while preserving non-E2EE fields", async () => {
+		const cfg = sampleConfig();
+		const encryptedWithOld = await encryptServerConfigForClient(cfg, "old-pass", FAST_OPTIONS);
+		// Simulate a legacy server-encrypted field alongside client-encrypted ones
+		encryptedWithOld.requestSettings.headers.push({
+			name: "X-Auth-Token",
+			value: "enc:v1:server-managed-cipher",
+		});
+
+		const rotated = await reencryptServerConfigForClient(
+			encryptedWithOld,
+			"old-pass",
+			"new-pass",
+			FAST_OPTIONS,
+		);
+
+		// Old passphrase can no longer decrypt
+		await expect(
+			decryptServerConfigForClient(rotated, "old-pass", FAST_OPTIONS),
+		).rejects.toThrow(/Invalid encryption key/);
+
+		// New passphrase decrypts all client-encrypted fields accurately
+		const decrypted = await decryptServerConfigForClient(rotated, "new-pass", FAST_OPTIONS);
+		expect(decrypted.requestSettings.headers[0]).toEqual({
+			name: "Accept",
+			value: "application/json",
+		});
+		expect(decrypted.requestSettings.headers[1].value).toBe("Bearer header-secret");
+		expect(decrypted.requestSettings.headers[2]).toEqual({
+			name: "X-Auth-Token",
+			value: "enc:v1:server-managed-cipher",
+		});
+		expect(decrypted.requestSettings.security?.bearer?.token?.value).toBe("my-pat-token");
+		expect(decrypted.requestSettings.security?.apiKeys?.[0].value).toBe("api-key-val");
+		expect(decrypted.requestSettings.security?.oauth2Pkce?.refreshToken?.value).toBe(
+			"rt-secret",
+		);
+		expect(decrypted.requestSettings.variables?.entries[0].expression).toBe('"secret-expr"');
 	});
 });

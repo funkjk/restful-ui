@@ -109,7 +109,7 @@ describe('CORS proxy security controls', () => {
 		const request = new Request('https://app.example.com/api/proxy/https%3A%2F%2F1.1.1.1%2Ftest', {
 			method: 'GET',
 			headers: {
-				Cookie: '__session=clerk-secret-jwt',
+				Cookie: 'kinde_access_token=secret-jwt',
 				Authorization: 'Bearer api-token',
 			},
 		});

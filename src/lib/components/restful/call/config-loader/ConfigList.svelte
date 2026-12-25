@@ -1,30 +1,24 @@
 <script lang="ts">
 	import { ArrowRight, Lock, Server, Upload } from "@lucide/svelte";
 	import { goto } from "$app/navigation";
-	import { SignInButton, useClerkContext, type ClerkContext } from "svelte-clerk";
+	import { authState, buildLoginUrl } from "$lib/stores/auth";
 	import type { ServerConfigResponse } from "$lib/restful/config-server/ServerSupport";
 	import { withAppBase } from "$lib/utils/app-base";
 	import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "$lib/components/ui/card";
 	import { Button } from "$lib/components/ui/button";
 	import UploadConfigDialog from "./UploadConfigDialog.svelte";
 
-	function getOptionalClerkContext(): ClerkContext | null {
-		try {
-			return useClerkContext();
-		} catch {
-			return null;
-		}
-	}
-
-	const clerkCtx = getOptionalClerkContext();
-
 	let configList = $state<ServerConfigResponse[]>([]);
 	let loading = $state(false);
 	let uploadDialogOpen = $state(false);
 
-	const authUserId = $derived(clerkCtx ? clerkCtx.auth.userId : null);
-	const isAuthLoading = $derived(clerkCtx ? authUserId === undefined : false);
+	const authUserId = $derived($authState.user?.id ?? null);
+	const isAuthLoading = $derived(!$authState.initialized || $authState.loading);
 	const isSignedIn = $derived(Boolean(authUserId));
+
+	function handleSignIn() {
+		window.location.assign(buildLoginUrl());
+	}
 
 	async function loadConfigList(signal?: AbortSignal) {
 		loading = true;
@@ -103,11 +97,14 @@
 				<p class="m-0 text-xs text-muted-foreground">
 					Sign in to view and manage your saved configurations.
 				</p>
-				{#if clerkCtx}
-					<SignInButton
-						mode="modal"
+				{#if $authState.authEnabled}
+					<button
+						type="button"
+						onclick={handleSignIn}
 						class="inline-flex h-8 items-center justify-center rounded-md border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent cursor-pointer"
-					/>
+					>
+						Sign in
+					</button>
 				{/if}
 			</div>
 		{:else if configList.length === 0}

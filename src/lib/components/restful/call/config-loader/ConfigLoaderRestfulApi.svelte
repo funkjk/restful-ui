@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Eye, EyeOff, KeyRound } from "@lucide/svelte";
 	import { goto } from "$app/navigation";
-	import { SignInButton, useClerkContext, type ClerkContext } from "svelte-clerk";
+	import { authState, buildLoginUrl } from "$lib/stores/auth";
 	import type { ServerConfig } from "$lib/restful/config-server/ServerSupport";
 	import {
 		decryptServerConfigForClient,
@@ -32,28 +32,26 @@
 
 	let { configurationId }: { configurationId: string } = $props();
 
-	function getOptionalClerkContext(): ClerkContext | null {
-		try {
-			return useClerkContext();
-		} catch {
-			return null;
-		}
-	}
-
-	const clerkCtx = getOptionalClerkContext();
-
-	const authUserId = $derived(clerkCtx ? clerkCtx.auth.userId : undefined);
+	const authUserId = $derived($authState.user?.id ?? null);
 	let unlockInput = $state("");
+
+	function handleSignIn() {
+		window.location.assign(buildLoginUrl());
+	}
 	let showUnlockInput = $state(false);
 	let unlocking = $state(false);
 	let unlockError = $state("");
-	let decryptedOverride = $state<{ id: string; config: ServerConfig } | null>(null);
+	let decryptedOverride = $state<{
+		id: string;
+		authUserId: string | null;
+		encryptionKey: string;
+		config: ServerConfig;
+	} | null>(null);
 
 	let loadedConfigPromise: Promise<LoadResult> = $derived.by(() => {
 		// Re-run fetch/decrypt when configurationId, signed-in user, or saved encryption key changes
 		void authUserId;
 		const currentKey = $encryptionKey;
-		decryptedOverride = null;
 		return loadConfig(configurationId, currentKey);
 	});
 
@@ -130,12 +128,18 @@
 		unlockError = "";
 		unlocking = true;
 		try {
+			const passphrase = unlockInput;
 			const decrypted = await decryptServerConfigForClient(
 				encryptedConfig,
-				unlockInput,
+				passphrase,
 			);
-			setEncryptionKey(unlockInput);
-			decryptedOverride = { id: configurationId, config: decrypted };
+			setEncryptionKey(passphrase);
+			decryptedOverride = {
+				id: configurationId,
+				authUserId,
+				encryptionKey: passphrase,
+				config: decrypted,
+			};
 			unlockInput = "";
 		} catch (e) {
 			unlockError =
@@ -150,7 +154,7 @@
 	}
 </script>
 
-{#if decryptedOverride && decryptedOverride.id === configurationId}
+{#if decryptedOverride && decryptedOverride.id === configurationId && decryptedOverride.authUserId === authUserId && decryptedOverride.encryptionKey === $encryptionKey}
 	<ConfigRestfulApi {configurationId} serverConfig={decryptedOverride.config}></ConfigRestfulApi>
 {:else}
 	{#await loadedConfigPromise}
@@ -241,11 +245,14 @@
 					Sign in to access this saved configuration.
 				</p>
 				<div class="flex items-center gap-2">
-					{#if clerkCtx}
-						<SignInButton
-							mode="modal"
+					{#if $authState.authEnabled}
+						<button
+							type="button"
+							onclick={handleSignIn}
 							class="inline-flex h-9 items-center justify-center rounded-md border border-border bg-primary px-4 text-xs font-medium text-primary-foreground transition-colors hover:opacity-90 cursor-pointer"
-						/>
+						>
+							Sign in
+						</button>
 					{/if}
 					<button
 						type="button"

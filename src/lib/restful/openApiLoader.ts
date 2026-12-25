@@ -1,6 +1,8 @@
 import * as SwaggerParser from "@apidevtools/swagger-parser";
 import yaml from "js-yaml";
 import type { OpenAPI } from "openapi-types";
+import type { RequestSettings } from "$lib/types/request-config";
+import { normalizeBearerToken } from "./security/securitySchemes";
 
 export interface LoadOpenApiOptions {
   documentUrl?: string;
@@ -100,4 +102,48 @@ export async function loadOpenApiDocument(
   }
 
   throw new Error("Either documentUrl or documentRaw must be provided");
+}
+
+/**
+ * Build HTTP headers for fetching an OpenAPI document from current RequestSettings.
+ * Manual headers take precedence over Security Bearer token and header API keys.
+ */
+export function buildDocumentFetchHeaders(
+  requestSettings: RequestSettings | undefined,
+  baseHeaders?: Record<string, string>,
+): Record<string, string> | undefined {
+  const headers: Record<string, string> = {};
+  const hasHeader = (targetName: string): boolean => {
+    const lower = targetName.toLowerCase();
+    return Object.keys(headers).some((k) => k.toLowerCase() === lower);
+  };
+
+  for (const h of requestSettings?.headers ?? []) {
+    const name = h.name.trim();
+    const value = h.value.trim();
+    if (name && value) {
+      headers[name] = value;
+    }
+  }
+
+  const bearer = normalizeBearerToken(requestSettings?.security?.bearer?.token?.value);
+  if (bearer && !hasHeader("authorization")) {
+    headers.Authorization = `Bearer ${bearer}`;
+  }
+
+  for (const apiKey of requestSettings?.security?.apiKeys ?? []) {
+    const name = apiKey.name.trim();
+    const value = apiKey.value.trim();
+    if (apiKey.in === "header" && name && value && !hasHeader(name)) {
+      headers[name] = value;
+    }
+  }
+
+  for (const [name, value] of Object.entries(baseHeaders ?? {})) {
+    if (name.trim() && value.trim() && !hasHeader(name)) {
+      headers[name.trim()] = value.trim();
+    }
+  }
+
+  return Object.keys(headers).length > 0 ? headers : undefined;
 }

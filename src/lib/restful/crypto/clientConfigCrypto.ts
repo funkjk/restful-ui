@@ -323,6 +323,43 @@ export async function decryptServerConfigForClient(
 }
 
 /**
+ * Re-encrypt all client-side E2EE encrypted fields in a ServerConfig from
+ * oldPassphrase to newPassphrase without altering non-E2EE fields or persist flags.
+ */
+export async function reencryptServerConfigForClient(
+	config: ServerConfig,
+	oldPassphrase: string,
+	newPassphrase: string,
+	options?: ClientCryptoOptions,
+): Promise<ServerConfig> {
+	if (!hasClientEncryptedSecrets(config.requestSettings)) {
+		return config;
+	}
+	if (!oldPassphrase) {
+		throw new Error("Current encryption key is required to re-encrypt secrets");
+	}
+	if (!newPassphrase) {
+		throw new Error("New encryption key is required to re-encrypt secrets");
+	}
+
+	const reencryptedSettings = await transformRequestSettingsAsync(
+		config.requestSettings,
+		async (value) => {
+			if (!isClientEncryptedValue(value)) {
+				return value;
+			}
+			const plaintext = await decryptClientSecret(value, oldPassphrase, options);
+			return encryptClientSecret(plaintext, newPassphrase, options);
+		},
+	);
+
+	return {
+		...config,
+		requestSettings: reencryptedSettings,
+	};
+}
+
+/**
  * Remove all sensitive credentials from a RequestSettings object (e.g. for sharing templates).
  */
 export function stripAllSecretsFromRequestSettings(

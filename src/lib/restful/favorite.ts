@@ -259,3 +259,22 @@ export function moveFavorite(
 	copy.splice(targetIndex, 0, moved);
 	return copy;
 }
+
+export function reorderFavorite(
+	favorites: FavoriteItem[],
+	sourceId: string,
+	targetId: string,
+): FavoriteItem[] {
+	if (sourceId === targetId) {
+		return favorites;
+	}
+	const sourceIndex = favorites.findIndex((item) => item.id === sourceId);
+	const targetIndex = favorites.findIndex((item) => item.id === targetId);
+	if (sourceIndex < 0 || targetIndex < 0) {
+		return favorites;
+	}
+	const copy = [...favorites];
+	const [moved] = copy.splice(sourceIndex, 1);
+	copy.splice(targetIndex, 0, moved);
+	return copy;
+}

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { loadOpenApiDocument, parseOpenApiText } from "./openApiLoader";
+import {
+  buildDocumentFetchHeaders,
+  loadOpenApiDocument,
+  parseOpenApiText,
+} from "./openApiLoader";
 
 describe("openApiLoader", () => {
   it("parses YAML and JSON OpenAPI specs", () => {
@@ -95,5 +99,30 @@ paths: {}
         fetchFunction: mockFetch,
       }),
     ).rejects.toThrow(/401 Unauthorized/);
+  });
+
+  it("builds document fetch headers from current request settings with manual headers taking precedence", () => {
+    const headers = buildDocumentFetchHeaders({
+      useProxy: false,
+      headers: [
+        { name: "Prefer", value: "return=representation" },
+        { name: "apikey", value: "manual-key" },
+      ],
+      security: {
+        bearer: { token: { value: "Bearer my-jwt" } },
+        apiKeys: [
+          { name: "apikey", in: "header", value: "security-key" },
+          { name: "X-Custom-Key", in: "header", value: "custom-val" },
+          { name: "query_key", in: "query", value: "ignored" },
+        ],
+      },
+    });
+
+    expect(headers).toEqual({
+      Prefer: "return=representation",
+      apikey: "manual-key",
+      Authorization: "Bearer my-jwt",
+      "X-Custom-Key": "custom-val",
+    });
   });
 });

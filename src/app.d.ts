@@ -13,7 +13,8 @@ declare global {
 declare global {
 	namespace App {
 		interface Locals {
-			auth?: (options?: import('@clerk/shared/types').PendingSessionOptions) => import('@clerk/backend').SessionAuthObject;
+			user?: import('$lib/auth/types').AuthUser | null;
+			kindeSessionManager?: import('@kinde-oss/kinde-typescript-sdk').SessionManager;
 		}
 		// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 		interface PageData {}

@@ -164,6 +164,17 @@
 					serverVersion = updatedConfig.config.serverVersion ?? serverVersion;
 					timeout = updatedConfig.config.timeout ?? timeout;
 					maxRetries = updatedConfig.config.maxRetries ?? maxRetries;
+					loaderConfig.config = {
+						...loaderConfig.config,
+						serverName,
+						openApiUrl: openApiUrl || undefined,
+						openApiDocumentRaw: openApiDocumentRaw || undefined,
+						openApiDocumentLabel,
+						serverVersion,
+						timeout,
+						maxRetries,
+						useProxy: request.useProxy,
+					};
 				}
 			}
 		} else {
