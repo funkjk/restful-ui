@@ -90,7 +90,8 @@ pnpm run build
 | 変数 | 用途 |
 |------|------|
 | `STORE_TYPE` | ConfigStore 実装（下表） |
-| `DATABASE_URL` | `STORE_TYPE=postgres` 時 |
+| `DATABASE_URL` | `STORE_TYPE=postgres` 時の接続先 URL（例: `postgresql://user@host:5432/dbname`） |
+| `DATABASE_PASSWORD` | `STORE_TYPE=postgres` 時のパスワード（任意。シークレットを `DATABASE_URL` から分離する場合に設定） |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | `STORE_TYPE=upstash` 時 |
 
 ### ConfigStore（`STORE_TYPE`）

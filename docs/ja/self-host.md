@@ -32,7 +32,8 @@ Explorer（静的）以外の **Full 版** — CORS 用プロキシ、設定保�
 | `KINDE_REDIRECT_URL` | 任意: コールバックURL（未設定時は `<origin>/api/auth/kinde_callback`） |
 | `KINDE_POST_LOGOUT_REDIRECT_URL` | 任意: ログアウト後リダイレクトURL（未設定時は `<origin>`） |
 | `STORE_TYPE` | `fs` / `upstash` / `postgres` / `inmemory` |
-| `DATABASE_URL` | `STORE_TYPE=postgres` 時 |
+| `DATABASE_URL` | `STORE_TYPE=postgres` 時の接続先 URL（例: `postgresql://user@host:5432/dbname`） |
+| `DATABASE_PASSWORD` | `STORE_TYPE=postgres` 時のパスワード（任意。シークレットを `DATABASE_URL` から分離する場合に設定） |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | `STORE_TYPE=upstash` 時 |
 
 `STORE_TYPE=fs` はサーバーレスでは永続化に向きません。本番では `upstash` または `postgres` を推奨します。

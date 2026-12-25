@@ -25,20 +25,65 @@ export function buildPostgresSslConfig(
 	};
 }
 
+function applyDatabasePassword(databaseUrl: string, password: string): string {
+	let parsed: URL;
+	try {
+		parsed = new URL(databaseUrl);
+	} catch {
+		throw new Error(
+			'DATABASE_URL must be a valid PostgreSQL connection URL when DATABASE_PASSWORD is set',
+		);
+	}
+
+	parsed.searchParams.delete('password');
+	if (parsed.hostname) {
+		parsed.password = encodeURIComponent(password);
+	} else {
+		parsed.searchParams.set('password', password);
+	}
+	return parsed.toString();
+}
+
+/**
+ * Build PostgreSQL PoolConfig from environment variables.
+ * Supports separating the secret password into DATABASE_PASSWORD while keeping
+ * connection details (including username) in DATABASE_URL, as well as full DATABASE_URLs.
+ */
+export function buildPostgresPoolConfig(
+	envMap: Record<string, string | undefined> = env,
+): PoolConfig {
+	const databaseUrl = envMap.DATABASE_URL?.trim();
+	if (!databaseUrl) {
+		throw new Error('DATABASE_URL environment variable is not set');
+	}
+
+	const databasePassword = envMap.DATABASE_PASSWORD;
+	const hasSeparatePassword = databasePassword !== undefined && databasePassword !== '';
+
+	if (hasSeparatePassword && databaseUrl.startsWith('/')) {
+		return {
+			connectionString: databaseUrl,
+			password: databasePassword,
+			ssl: buildPostgresSslConfig(envMap),
+		};
+	}
+
+	const connectionString = hasSeparatePassword
+		? applyDatabasePassword(databaseUrl, databasePassword)
+		: databaseUrl;
+
+	return {
+		connectionString,
+		ssl: buildPostgresSslConfig(envMap),
+	};
+}
+
 /**
  * Get or create a database connection pool
  */
 export function getPool(): Pool {
 	if (!pool) {
-		const databaseUrl = env.DATABASE_URL;
-		if (!databaseUrl) {
-			throw new Error('DATABASE_URL environment variable is not set');
-		}
-
-		pool = new Pool({
-			connectionString: databaseUrl,
-			ssl: buildPostgresSslConfig(env),
-		});
+		pool = new Pool(buildPostgresPoolConfig(env));
 
 		pool.on('error', (err) => {
 			console.error('Unexpected error on idle client', err);
