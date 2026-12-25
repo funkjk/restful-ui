@@ -9,7 +9,7 @@ Explorer（静的）以外の **Full 版** — CORS 用プロキシ、設定保�
 | ビルド | `BUILD_STATIC=true` | 通常ビルド（`adapter-vercel` 等） |
 | サーバー | 不要（GitHub Pages 等） | Node サーバーまたはサーバーレス |
 | プロキシ | 不可 | 任意（既定 OFF） |
-| ConfigStore / Clerk | 不可 | 設定可能 |
+| ConfigStore / Kinde | 不可 | 設定可能 |
 | MCP HTTP | 不可 | `/api/mcp` 系 |
 
 ## 既定のデプロイ想定
@@ -26,8 +26,11 @@ Explorer（静的）以外の **Full 版** — CORS 用プロキシ、設定保�
 
 | 変数 | 用途 |
 |------|------|
-| `PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk（設定保存・ログイン） |
-| `CLERK_SECRET_KEY` | Clerk サーバー側 |
+| `KINDE_ISSUER_URL` | Kinde ドメイン（例: `https://<subdomain>.kinde.com`） |
+| `KINDE_CLIENT_ID` | Kinde Client ID |
+| `KINDE_CLIENT_SECRET` | Kinde Client Secret |
+| `KINDE_REDIRECT_URL` | 任意: コールバックURL（未設定時は `<origin>/api/auth/kinde_callback`） |
+| `KINDE_POST_LOGOUT_REDIRECT_URL` | 任意: ログアウト後リダイレクトURL（未設定時は `<origin>`） |
 | `STORE_TYPE` | `fs` / `upstash` / `postgres` / `inmemory` |
 | `DATABASE_URL` | `STORE_TYPE=postgres` 時 |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | `STORE_TYPE=upstash` 時 |
@@ -55,7 +58,7 @@ HTTP 経由の MCP エンドポイントは Full 版で利用できます。ツ�
 
 - **プロキシ**を ON にすると、試行リクエストがホストサーバーを経由します。詳細は [privacy-and-requests.md](privacy-and-requests.md)
 - 本番では `CORS_ALLOWED_ORIGINS` で自サイト Origin のみに絞ることを推奨（未設定時は任意 Origin から `/api/proxy` 利用可）
-- 本番では Clerk・DB・KV のシークレットをホスティング側の環境変数にのみ置き、リポジトリにコミットしない
+- 本番では Kinde・DB・KV のシークレットをホスティング側の環境変数にのみ置き、リポジトリにコミットしない
 
 ## 関連ドキュメント
 

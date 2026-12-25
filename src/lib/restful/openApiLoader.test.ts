@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { loadOpenApiDocument, parseOpenApiText } from "./openApiLoader";
+import {
+  buildDocumentFetchHeaders,
+  loadOpenApiDocument,
+  parseOpenApiText,
+} from "./openApiLoader";
 
 describe("openApiLoader", () => {
   it("parses YAML and JSON OpenAPI specs", () => {
@@ -20,8 +24,8 @@ paths: {}
       return new Response(
         JSON.stringify({
           swagger: "2.0",
-          info: { title: "PostgREST", version: "12.0" },
-          host: "proj.supabase.co",
+          info: { title: "Authenticated Swagger API", version: "1.0" },
+          host: "api.example.com",
           basePath: "/",
           paths: { "/todos": { get: { responses: { "200": { description: "ok" } } } } },
         }),
@@ -30,24 +34,24 @@ paths: {}
     }) as typeof fetch;
 
     const doc = await loadOpenApiDocument({
-      documentUrl: "https://proj.supabase.co/rest/v1/",
+      documentUrl: "https://api.example.com/rest/v1/",
       documentHeaders: {
-        apikey: "anon-key",
-        Authorization: "Bearer anon-key",
+        apikey: "test-key",
+        Authorization: "Bearer test-key",
       },
       fetchFunction: mockFetch,
     });
 
-    expect(seenHeaders.apikey).toBe("anon-key");
-    expect(seenHeaders.Authorization).toBe("Bearer anon-key");
-    expect(doc.info.title).toBe("PostgREST");
+    expect(seenHeaders.apikey).toBe("test-key");
+    expect(seenHeaders.Authorization).toBe("Bearer test-key");
+    expect(doc.info.title).toBe("Authenticated Swagger API");
   });
 
   it("handles OpenAPI 3.1 documents with circular $refs without breaking JSON serialization", async () => {
     const raw = JSON.stringify({
       openapi: "3.1.0",
-      info: { title: "Circular Vercel-like API", version: "1.0.0" },
-      servers: [{ url: "https://api.vercel.com" }],
+      info: { title: "Circular Schema API", version: "1.0.0" },
+      servers: [{ url: "https://api.example.com" }],
       paths: {
         "/v9/projects": {
           get: {
@@ -79,7 +83,7 @@ paths: {}
 
     const doc = await loadOpenApiDocument({ documentRaw: raw });
     expect(() => JSON.stringify(doc)).not.toThrow();
-    expect(doc.info.title).toBe("Circular Vercel-like API");
+    expect(doc.info.title).toBe("Circular Schema API");
   });
 
   it("throws a clear error message on HTTP 401 when loading spec", async () => {
@@ -91,9 +95,34 @@ paths: {}
 
     await expect(
       loadOpenApiDocument({
-        documentUrl: "https://proj.supabase.co/rest/v1/",
+        documentUrl: "https://api.example.com/rest/v1/",
         fetchFunction: mockFetch,
       }),
     ).rejects.toThrow(/401 Unauthorized/);
+  });
+
+  it("builds document fetch headers from current request settings with manual headers taking precedence", () => {
+    const headers = buildDocumentFetchHeaders({
+      useProxy: false,
+      headers: [
+        { name: "Prefer", value: "return=representation" },
+        { name: "apikey", value: "manual-key" },
+      ],
+      security: {
+        bearer: { token: { value: "Bearer my-jwt" } },
+        apiKeys: [
+          { name: "apikey", in: "header", value: "security-key" },
+          { name: "X-Custom-Key", in: "header", value: "custom-val" },
+          { name: "query_key", in: "query", value: "ignored" },
+        ],
+      },
+    });
+
+    expect(headers).toEqual({
+      Prefer: "return=representation",
+      apikey: "manual-key",
+      Authorization: "Bearer my-jwt",
+      "X-Custom-Key": "custom-val",
+    });
   });
 });

@@ -1,27 +1,24 @@
 <script lang="ts">
-	import { ArrowRight, Lock, Server } from "@lucide/svelte";
+	import { ArrowRight, Lock, Server, Upload } from "@lucide/svelte";
 	import { goto } from "$app/navigation";
-	import { SignInButton, useClerkContext, type ClerkContext } from "svelte-clerk";
+	import { authState, buildLoginUrl } from "$lib/stores/auth";
 	import type { ServerConfigResponse } from "$lib/restful/config-server/ServerSupport";
 	import { withAppBase } from "$lib/utils/app-base";
 	import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "$lib/components/ui/card";
-
-	function getOptionalClerkContext(): ClerkContext | null {
-		try {
-			return useClerkContext();
-		} catch {
-			return null;
-		}
-	}
-
-	const clerkCtx = getOptionalClerkContext();
+	import { Button } from "$lib/components/ui/button";
+	import UploadConfigDialog from "./UploadConfigDialog.svelte";
 
 	let configList = $state<ServerConfigResponse[]>([]);
 	let loading = $state(false);
+	let uploadDialogOpen = $state(false);
 
-	const authUserId = $derived(clerkCtx ? clerkCtx.auth.userId : null);
-	const isAuthLoading = $derived(clerkCtx ? authUserId === undefined : false);
+	const authUserId = $derived($authState.user?.id ?? null);
+	const isAuthLoading = $derived(!$authState.initialized || $authState.loading);
 	const isSignedIn = $derived(Boolean(authUserId));
+
+	function handleSignIn() {
+		window.location.assign(buildLoginUrl());
+	}
 
 	async function loadConfigList(signal?: AbortSignal) {
 		loading = true;
@@ -61,14 +58,32 @@
 	function openConfig(configurationId: string) {
 		goto(withAppBase(`/cid/${configurationId}`));
 	}
+
+	function handleConfigCreated(configurationId: string) {
+		openConfig(configurationId);
+	}
 </script>
 
 <Card>
 	<CardHeader class="pb-3">
-		<CardTitle class="flex items-center gap-2 text-sm">
-			<Server class="size-4 text-muted-foreground" />
-			<span>Saved Configs</span>
-		</CardTitle>
+		<div class="flex items-center justify-between gap-2">
+			<CardTitle class="flex items-center gap-2 text-sm">
+				<Server class="size-4 text-muted-foreground" />
+				<span>Saved Configs</span>
+			</CardTitle>
+			{#if isSignedIn}
+				<Button
+					variant="outline"
+					size="sm"
+					onclick={() => (uploadDialogOpen = true)}
+					class="h-7 px-2.5 text-xs"
+					data-testid="upload-config-button"
+				>
+					<Upload class="size-3.5" />
+					<span>Upload Config</span>
+				</Button>
+			{/if}
+		</div>
 		<CardDescription>
 			Open a persisted workspace with saved settings, links, and favorites.
 		</CardDescription>
@@ -82,16 +97,19 @@
 				<p class="m-0 text-xs text-muted-foreground">
 					Sign in to view and manage your saved configurations.
 				</p>
-				{#if clerkCtx}
-					<SignInButton
-						mode="modal"
+				{#if $authState.authEnabled}
+					<button
+						type="button"
+						onclick={handleSignIn}
 						class="inline-flex h-8 items-center justify-center rounded-md border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent cursor-pointer"
-					/>
+					>
+						Sign in
+					</button>
 				{/if}
 			</div>
 		{:else if configList.length === 0}
 			<p class="m-0 py-4 text-center text-xs text-muted-foreground">
-				No saved configurations yet.
+				No saved configurations yet. Upload a config JSON above or save one from Settings.
 			</p>
 		{:else}
 			<ul class="m-0 flex list-none flex-col gap-1.5 p-0">
@@ -118,3 +136,5 @@
 		{/if}
 	</CardContent>
 </Card>
+
+<UploadConfigDialog bind:open={uploadDialogOpen} onCreated={handleConfigCreated} />

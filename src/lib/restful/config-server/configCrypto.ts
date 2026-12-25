@@ -3,11 +3,16 @@ import type { ServerConfig } from './ServerSupport';
 import { isSensitiveHeaderName, type RequestSettings } from '$lib/types/request-config';
 
 const ENCRYPTED_PREFIX = 'enc:v1:';
+const CLIENT_ENCRYPTED_PREFIX = 'e2ee:v1:';
 const ALGORITHM = 'aes-256-gcm';
 const IV_LENGTH = 12;
 
 export function isEncryptedValue(value: string | undefined): boolean {
 	return typeof value === 'string' && value.startsWith(ENCRYPTED_PREFIX);
+}
+
+export function isClientEncryptedValue(value: string | undefined): boolean {
+	return typeof value === 'string' && value.startsWith(CLIENT_ENCRYPTED_PREFIX);
 }
 
 function deriveKey(rawKey: string): Buffer {
@@ -35,7 +40,7 @@ function resolveEncryptionKey(explicitKey?: string): Buffer | null {
 }
 
 export function encryptSecret(plaintext: string, key: Buffer, aad?: string): string {
-	if (!plaintext || isEncryptedValue(plaintext)) {
+	if (!plaintext || isEncryptedValue(plaintext) || isClientEncryptedValue(plaintext)) {
 		return plaintext;
 	}
 	const iv = randomBytes(IV_LENGTH);
@@ -71,23 +76,27 @@ export function decryptSecret(value: string, key: Buffer, aad?: string): string 
 	return plaintext.toString('utf8');
 }
 
+function isPlaintextSecretValue(value: string | undefined): boolean {
+	return Boolean(value?.trim()) && !isEncryptedValue(value) && !isClientEncryptedValue(value);
+}
+
 export function hasSensitiveSecrets(settings: RequestSettings | undefined): boolean {
 	if (!settings) {
 		return false;
 	}
-	if (settings.headers?.some((h) => isSensitiveHeaderName(h.name) && Boolean(h.value?.trim()))) {
+	if (settings.headers?.some((h) => isSensitiveHeaderName(h.name) && isPlaintextSecretValue(h.value))) {
 		return true;
 	}
-	if (settings.security?.bearer?.token?.value?.trim()) {
+	if (isPlaintextSecretValue(settings.security?.bearer?.token?.value)) {
 		return true;
 	}
-	if (settings.security?.apiKeys?.some((k) => Boolean(k.value?.trim()))) {
+	if (settings.security?.apiKeys?.some((k) => isPlaintextSecretValue(k.value))) {
 		return true;
 	}
-	if (settings.security?.oauth2Pkce?.refreshToken?.value?.trim()) {
+	if (isPlaintextSecretValue(settings.security?.oauth2Pkce?.refreshToken?.value)) {
 		return true;
 	}
-	if (settings.variables?.entries?.some((e) => Boolean(e.expression?.trim()))) {
+	if (settings.variables?.entries?.some((e) => isPlaintextSecretValue(e.expression))) {
 		return true;
 	}
 	return false;

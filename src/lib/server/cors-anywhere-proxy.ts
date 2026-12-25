@@ -140,7 +140,7 @@ function buildForwardHeaders(request: Request, target: URL): Headers {
 	headers.delete('host');
 	headers.delete('origin');
 	headers.delete('referer');
-	// Never forward app session cookies (e.g. Clerk __session) to external targets
+	// Never forward app session cookies (e.g. kinde_*) to external targets
 	headers.delete('cookie');
 	headers.delete('x-forwarded-for');
 	headers.delete('x-real-ip');

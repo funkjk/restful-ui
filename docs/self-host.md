@@ -28,6 +28,11 @@ Do **not** set `BUILD_MODE=static` for server build mode (default is `BUILD_MODE
 
 | Variable | Purpose |
 |----------|---------|
+| `KINDE_ISSUER_URL` | Kinde issuer domain (e.g. `https://<subdomain>.kinde.com`) |
+| `KINDE_CLIENT_ID` | Kinde client ID |
+| `KINDE_CLIENT_SECRET` | Kinde client secret |
+| `KINDE_REDIRECT_URL` | Optional callback URL (defaults to `<origin>/api/auth/kinde_callback`) |
+| `KINDE_POST_LOGOUT_REDIRECT_URL` | Optional post-logout URL (defaults to `<origin>`) |
 | `STORE_TYPE` | `fs` / `upstash` / `postgres` / `inmemory` |
 | `DATABASE_URL` | When `STORE_TYPE=postgres` |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | When `STORE_TYPE=upstash` |

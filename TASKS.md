@@ -25,7 +25,10 @@
  - oauth
  - enable linking url data in datatable
  - Variables settings with CEL expressions and ${name} interpolation (headers and query); per-entry Persist flag
- - Vercel REST API, Supabase Management API, and Supabase PostgREST provider presets with Bearer Token / API Key security settings and OpenAPI compatibility improvements
+ - Bearer Token / API Key security settings and OpenAPI compatibility improvements
+ - Upload Config creation flow in Saved Configs
+ - Client-side E2EE encryption for persisted ServerConfig secrets with localStorage master key
+ - Client-side encryption key rotation (decrypt & re-encrypt saved configs when changing an existing key)
 
 
 
@@ -38,6 +41,8 @@
 
 ## Done
 
+ - Reorder favorites via drag-and-drop (sidebar and dashboard cards)
+ - Migrate app authentication from Clerk to Kinde
  - set http headers plugin
  - Create loogging console Component
  - pickup RequestBody histories with other path parameter

@@ -9,7 +9,6 @@ import { defaultLogger as logger } from '$lib/utils/logger';
 export const GET = async (event: RequestEvent) => {
   try {
     // Return empty list for unauthenticated users (FR-016)
-    // event.locals.auth is set by withClerkHandler in hooks.server.ts
     const userId = getUserId(event);
     if (!userId) {
       return json([]);
@@ -35,7 +34,6 @@ export const GET = async (event: RequestEvent) => {
 export const POST = async (event: RequestEvent) => {
   try {
     // Require authentication for POST (FR-001, FR-005)
-    // event.locals.auth is set by withClerkHandler in hooks.server.ts
     const userId = requireAuth(event);
 
     const config = await event.request.json() as ServerConfig;

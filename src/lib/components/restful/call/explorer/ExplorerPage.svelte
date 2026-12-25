@@ -28,13 +28,10 @@
 		type SpecSourceKind,
 		type SpecSourceTab,
 	} from "$lib/restful/specSource";
-	import {
-		applyPresetToRequestSettings,
-		type ProviderLaunchPayload,
-	} from "$lib/restful/providerPresets";
 	import type { RequestSettings } from "$lib/types/request-config";
 	import SpecSourceSwitcher from "./SpecSourceSwitcher.svelte";
 	import ThemeToggle from "$lib/components/app/ThemeToggle.svelte";
+	import EncryptionKeyControl from "$lib/components/app/EncryptionKeyControl.svelte";
 	import AuthControls from "$lib/components/app/AuthControls.svelte";
 	import { Card, CardContent, CardHeader, CardTitle } from "$lib/components/ui/card";
 
@@ -54,14 +51,13 @@
 	const labelStore = persisted("spec-source-label", "", {
 		storage: "session",
 	});
-	const documentHeadersStore = persisted<Record<string, string> | undefined>(
-		"spec-source-headers",
-		undefined,
-		{ storage: "session" },
-	);
 	const tabStore = persisted<SpecSourceTab>("spec-source-tab", "url", {
 		storage: "session",
 	});
+
+	function resolveSpecSourceTab(tab: string | undefined): SpecSourceTab {
+		return tab === "url" || tab === "paste" || tab === "file" ? tab : "url";
+	}
 
 	const basePath =
 		typeof window !== "undefined"
@@ -70,7 +66,7 @@
 	let editingUrl = $state(`${basePath}/oas/restful-api-sample-config.yaml`);
 	let useProxy = $state(get(useProxyStore));
 	let proxyBaseUrl = $state(get(proxyBaseUrlStore));
-	let activeTab = $state<SpecSourceTab>(get(tabStore) || "url");
+	let activeTab = $state<SpecSourceTab>(resolveSpecSourceTab(get(tabStore)));
 	let documentRevision = $state(0);
 
 	$effect(() => {
@@ -93,12 +89,11 @@
 	});
 
 	const config: RestfulComponentConfig | null = $derived.by(() =>
-		createConfig(activeSource, $documentHeadersStore),
+		createConfig(activeSource),
 	);
 
 	function createConfig(
 		source: SpecSource | null,
-		documentHeaders: Record<string, string> | undefined,
 	): RestfulComponentConfig | null {
 		if (!source) {
 			return null;
@@ -112,9 +107,6 @@
 		next.onChangeSpec = clearSource;
 		if (source.kind === "url") {
 			next.documentUrl = source.url;
-			if (documentHeaders && Object.keys(documentHeaders).length > 0) {
-				next.documentHeaders = documentHeaders;
-			}
 		} else {
 			next.documentRaw = source.text;
 			next.documentLabel = source.label;
@@ -143,7 +135,6 @@
 		rawStore.set(result.text);
 		labelStore.set(result.label);
 		urlStore.set("");
-		documentHeadersStore.set(undefined);
 		kindStore.set("raw");
 		documentRevision += 1;
 	}
@@ -176,45 +167,8 @@
 		urlStore.set(documentUrl);
 		rawStore.set("");
 		labelStore.set("");
-		documentHeadersStore.set(undefined);
 		kindStore.set("url");
 		activeTab = "url";
-		documentRevision += 1;
-	}
-
-	function selectProviderPreset(
-		payload: ProviderLaunchPayload,
-		proxyBase: string,
-	) {
-		const resolvedProxyBase = proxyBase.trim() || getDefaultProxyBaseUrl();
-		useProxyStore.set(payload.useProxyForSpec);
-		proxyBaseUrlStore.set(resolvedProxyBase);
-		useProxy = payload.useProxyForSpec;
-		proxyBaseUrl = resolvedProxyBase;
-
-		updateSessionRequestSettings((current) =>
-			applyPresetToRequestSettings(current, {
-				...payload.requestSettingsPatch,
-				proxyBaseUrl: resolvedProxyBase,
-			}),
-		);
-
-		// Never persist credentials into recentSpecs (localStorage)
-		recentSpecs.record({
-			url: payload.openApiUrl,
-			label: payload.label,
-			useProxy: payload.useProxyForSpec,
-			proxyBaseUrl: resolvedProxyBase,
-		});
-
-		const documentUrl = payload.useProxyForSpec
-			? createProxyUrl(payload.openApiUrl, resolvedProxyBase)
-			: payload.openApiUrl;
-		urlStore.set(documentUrl);
-		rawStore.set("");
-		labelStore.set(payload.label);
-		documentHeadersStore.set(payload.documentHeaders);
-		kindStore.set("url");
 		documentRevision += 1;
 	}
 
@@ -233,7 +187,6 @@
 		rawStore.set(result.text);
 		labelStore.set(result.label);
 		urlStore.set("");
-		documentHeadersStore.set(undefined);
 		kindStore.set("raw");
 		documentRevision += 1;
 	}
@@ -242,7 +195,6 @@
 		urlStore.set("");
 		rawStore.set("");
 		labelStore.set("");
-		documentHeadersStore.set(undefined);
 		kindStore.set("");
 	}
 
@@ -258,6 +210,7 @@
 		<header class="flex h-12 shrink-0 items-center justify-between border-b border-border bg-card px-4">
 			<span class="text-sm font-semibold tracking-tight text-foreground">RESTful UI</span>
 			<div class="flex items-center gap-1.5">
+				<EncryptionKeyControl />
 				<ThemeToggle />
 				<AuthControls />
 			</div>
@@ -282,7 +235,6 @@
 						bind:proxyBaseUrl
 						onSetUrl={setUrlSource}
 						onSetRaw={setRawSource}
-						onSelectPreset={selectProviderPreset}
 					/>
 
 					{#if $recentSpecs.length > 0}

@@ -52,7 +52,6 @@ export const GET = async (event: RequestEvent) => {
 export const DELETE = async (event: RequestEvent) => {
   try {
     // Require authentication for DELETE (FR-001, FR-005)
-    // event.locals.auth is set by withClerkHandler in hooks.server.ts
     const userId = requireAuth(event);
 
     const { id } = event.params;
@@ -84,7 +83,6 @@ export const DELETE = async (event: RequestEvent) => {
 export const PUT = async (event: RequestEvent) => {
   try {
     // Require authentication for PUT (FR-001, FR-005)
-    // event.locals.auth is set by withClerkHandler in hooks.server.ts
     const userId = requireAuth(event);
 
     const { id } = event.params;

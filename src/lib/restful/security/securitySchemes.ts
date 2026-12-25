@@ -25,26 +25,6 @@ export type DetectedSecurityScheme =
       description?: string;
     };
 
-export interface OAuth2ProviderPreset {
-  id: string;
-  label: string;
-  authorizationUrl: string;
-  tokenUrl: string;
-  defaultScopes: string[];
-  description: string;
-}
-
-export const OAUTH2_PROVIDER_PRESETS: readonly OAuth2ProviderPreset[] = [
-  {
-    id: "supabase",
-    label: "Supabase Management OAuth",
-    authorizationUrl: "https://api.supabase.com/v1/oauth/authorize",
-    tokenUrl: "https://api.supabase.com/v1/oauth/token",
-    defaultScopes: [],
-    description: "Supabase OAuth 2.0 App for the Management API",
-  },
-];
-
 /** Remove a redundant leading "Bearer " prefix if pasted by the user. */
 export function normalizeBearerToken(raw: string | undefined): string {
   if (!raw) {

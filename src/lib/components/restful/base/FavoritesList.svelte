@@ -3,6 +3,7 @@
 		ArrowDown,
 		ArrowUp,
 		Bookmark,
+		GripVertical,
 		Star,
 		Trash2,
 		Zap,
@@ -13,6 +14,7 @@
 		buildFavoriteHref,
 		moveFavorite,
 		removeFavorite,
+		reorderFavorite,
 		resolvePathPreview,
 	} from "$lib/restful/favorite";
 	import { notifyMessage } from "$lib/stores/ui";
@@ -31,6 +33,10 @@
 
 	const favoritesStore = $derived(config.storage.favorites);
 	const favorites = $derived($favoritesStore ?? []);
+	const canReorder = $derived(favorites.length > 1);
+
+	let draggedId = $state<string | null>(null);
+	let dragOverId = $state<string | null>(null);
 
 	function handleRemove(id: string) {
 		favoritesStore.set(removeFavorite(get(favoritesStore), id));
@@ -38,7 +44,93 @@
 	}
 
 	function handleMove(id: string, direction: "up" | "down") {
-		favoritesStore.set(moveFavorite(get(favoritesStore), id, direction));
+		const current = get(favoritesStore);
+		const next = moveFavorite(current, id, direction);
+		if (next !== current) {
+			favoritesStore.set(next);
+		}
+	}
+
+	function handleDragStart(event: DragEvent, id: string) {
+		if (!canReorder) {
+			return;
+		}
+		if ((event.target as HTMLElement | null)?.closest("button")) {
+			event.preventDefault();
+			return;
+		}
+		draggedId = id;
+		dragOverId = null;
+		if (event.dataTransfer) {
+			event.dataTransfer.effectAllowed = "move";
+			event.dataTransfer.setData("text/plain", id);
+		}
+	}
+
+	function handleDragEnter(event: DragEvent, id: string) {
+		if (!draggedId || draggedId === id) {
+			return;
+		}
+		event.preventDefault();
+		dragOverId = id;
+	}
+
+	function handleDragOver(event: DragEvent, id: string) {
+		if (!draggedId) {
+			return;
+		}
+		event.preventDefault();
+		if (event.dataTransfer) {
+			event.dataTransfer.dropEffect = "move";
+		}
+		if (draggedId !== id) {
+			dragOverId = id;
+		}
+	}
+
+	function handleDragLeave(event: DragEvent, id: string) {
+		const currentTarget = event.currentTarget as HTMLElement | null;
+		const relatedTarget = event.relatedTarget as Node | null;
+		if (currentTarget && relatedTarget && currentTarget.contains(relatedTarget)) {
+			return;
+		}
+		if (dragOverId === id) {
+			dragOverId = null;
+		}
+	}
+
+	function handleDrop(event: DragEvent, targetId: string) {
+		event.preventDefault();
+		const sourceId =
+			draggedId ?? event.dataTransfer?.getData("text/plain") ?? null;
+		draggedId = null;
+		dragOverId = null;
+		if (!sourceId || sourceId === targetId) {
+			return;
+		}
+		const current = get(favoritesStore);
+		const next = reorderFavorite(current, sourceId, targetId);
+		if (next !== current) {
+			favoritesStore.set(next);
+		}
+	}
+
+	function handleDragEnd() {
+		draggedId = null;
+		dragOverId = null;
+	}
+
+	function getSidebarDropIndicatorClass(id: string, index: number): string {
+		if (!draggedId || draggedId === id || dragOverId !== id) {
+			return "";
+		}
+		const draggedIndex = favorites.findIndex((item) => item.id === draggedId);
+		if (draggedIndex < 0) {
+			return "";
+		}
+		return draggedIndex < index
+			? "bg-accent/60 shadow-[inset_0_-2px_0_0_var(--color-primary)]"
+			: "bg-accent/60 shadow-[inset_0_2px_0_0_var(--color-primary)]";
 	}
 </script>
 
@@ -50,10 +142,28 @@
 				<span>Favorites</span>
 			</div>
 			<ul class="m-0 flex list-none flex-col gap-0.5 p-0">
-				{#each favorites as fav (fav.id)}
-					<li class="group flex items-center gap-1 rounded-md hover:bg-accent/60">
+				{#each favorites as fav, index (fav.id)}
+					<li
+						draggable={canReorder}
+						data-testid="sidebar-favorite-item"
+						data-favorite-id={fav.id}
+						ondragstart={(e) => handleDragStart(e, fav.id)}
+						ondragenter={(e) => handleDragEnter(e, fav.id)}
+						ondragover={(e) => handleDragOver(e, fav.id)}
+						ondragleave={(e) => handleDragLeave(e, fav.id)}
+						ondrop={(e) => handleDrop(e, fav.id)}
+						ondragend={handleDragEnd}
+						class="group flex items-center gap-1 rounded-md transition-colors hover:bg-accent/60 {canReorder ? 'cursor-grab active:cursor-grabbing select-none' : ''} {draggedId === fav.id ? 'opacity-50' : ''} {getSidebarDropIndicatorClass(fav.id, index)}"
+					>
+						{#if canReorder}
+							<GripVertical
+								class="ml-1 size-3 shrink-0 text-muted-foreground/40 transition-colors group-hover:text-muted-foreground"
+								aria-hidden="true"
+							/>
+						{/if}
 						<a
 							href={buildFavoriteHref(config.linkSupport, fav)}
+							draggable={false}
 							onclick={() => onNavigate?.()}
 							class="flex min-w-0 flex-1 items-center gap-2 px-1.5 py-1.5 text-xs text-foreground no-underline"
 							title={resolvePathPreview(fav.path, fav.params)}
@@ -85,13 +195,27 @@
 		</div>
 	{:else}
 		<div
+			role="list"
 			class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3"
 			data-testid="dashboard-favorites"
 		>
 			{#each favorites as fav, index (fav.id)}
-				<div class="group flex flex-col justify-between gap-2 rounded-lg border border-border bg-card p-3.5 transition-colors hover:border-foreground/30">
+				<div
+					role="listitem"
+					draggable={canReorder}
+					data-testid="dashboard-favorite-card"
+					data-favorite-id={fav.id}
+					ondragstart={(e) => handleDragStart(e, fav.id)}
+					ondragenter={(e) => handleDragEnter(e, fav.id)}
+					ondragover={(e) => handleDragOver(e, fav.id)}
+					ondragleave={(e) => handleDragLeave(e, fav.id)}
+					ondrop={(e) => handleDrop(e, fav.id)}
+					ondragend={handleDragEnd}
+					class="group flex flex-col justify-between gap-2 rounded-lg border border-border bg-card p-3.5 transition-all hover:border-foreground/30 {canReorder ? 'cursor-grab active:cursor-grabbing select-none' : ''} {draggedId === fav.id ? 'opacity-50' : ''} {dragOverId === fav.id && draggedId !== fav.id ? 'ring-2 ring-primary border-primary bg-accent/30' : ''}"
+				>
 					<a
 						href={buildFavoriteHref(config.linkSupport, fav)}
+						draggable={false}
 						onclick={() => onNavigate?.()}
 						class="flex flex-col gap-1.5 no-underline"
 					>
@@ -113,6 +237,12 @@
 									</span>
 								{/if}
 							</div>
+							{#if canReorder}
+								<GripVertical
+									class="size-3.5 shrink-0 text-muted-foreground/50 transition-colors group-hover:text-muted-foreground"
+									aria-hidden="true"
+								/>
+							{/if}
 						</div>
 						<div class="text-sm font-medium text-foreground line-clamp-1">
 							{fav.label}

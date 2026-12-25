@@ -2,11 +2,21 @@
 	import { page } from "$app/stores";
 	import type { OpenAPI } from "openapi-types";
 	import { onMount } from "svelte";
+	import { get } from "svelte/store";
 	import { AlertCircle, ArrowLeft, RefreshCw } from "@lucide/svelte";
 	import RestfulApiContent from "./RestfulApiContent.svelte";
-	import { RuningMode, type RestfulComponentConfig } from "$lib/restful/RestfulInterfaces";
-	import { loadOpenApiDocument } from "$lib/restful/openApiLoader";
-	import Persist from "../setting/Persist.svelte";
+	import Settings from "./Settings.svelte";
+	import {
+		RuningMode,
+		type ConfigLoaderComponentConfig,
+		type RestfulComponentConfig,
+	} from "$lib/restful/RestfulInterfaces";
+	import {
+		buildDocumentFetchHeaders,
+		loadOpenApiDocument,
+	} from "$lib/restful/openApiLoader";
+	import type { RequestSettings } from "$lib/types/request-config";
+	import { createProxyUrl } from "$lib/utils/proxy";
 	import { Button } from "$lib/components/ui/button";
 
 	let { config }: { config: RestfulComponentConfig } = $props();
@@ -21,13 +31,46 @@
 		return new URLSearchParams(searchString);
 	});
 
+	function resolveCurrentDocumentTarget(): {
+		documentUrl?: string;
+		documentRaw?: string;
+		documentHeaders?: Record<string, string>;
+	} {
+		const currentRequestSettings = config.storage?.requestSetting
+			? (get(config.storage.requestSetting) as RequestSettings | undefined)
+			: undefined;
+
+		let documentUrl = config.documentUrl;
+		let documentRaw = config.documentRaw;
+
+		if (config.runningMode === RuningMode.LOAD_CONFIG) {
+			const loaderConfig = config as ConfigLoaderComponentConfig;
+			const rawUrl = loaderConfig.config.openApiUrl?.trim();
+			const inlineRaw = loaderConfig.config.openApiDocumentRaw?.trim();
+			if (inlineRaw && !rawUrl) {
+				documentRaw = loaderConfig.config.openApiDocumentRaw;
+				documentUrl = undefined;
+			} else if (rawUrl) {
+				const useProxy =
+					currentRequestSettings?.useProxy ?? loaderConfig.config.useProxy;
+				documentUrl = useProxy
+					? createProxyUrl(rawUrl, currentRequestSettings?.proxyBaseUrl)
+					: rawUrl;
+				documentRaw = undefined;
+			}
+		}
+
+		const documentHeaders = documentUrl
+			? buildDocumentFetchHeaders(currentRequestSettings, config.documentHeaders)
+			: undefined;
+
+		return { documentUrl, documentRaw, documentHeaders };
+	}
+
 	async function initialize() {
 		initializeMessage = InitializeStatusInitializing;
-		document = await loadOpenApiDocument({
-			documentUrl: config.documentUrl,
-			documentRaw: config.documentRaw,
-			documentHeaders: config.documentHeaders,
-		});
+		const target = resolveCurrentDocumentTarget();
+		document = await loadOpenApiDocument(target);
 		initializeMessage = InitializeStatusDone;
 	}
 
@@ -50,8 +93,8 @@
 		Loading OpenAPI specification...
 	</div>
 {:else if initializeMessage !== InitializeStatusDone}
-	<div class="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background p-6 text-foreground">
-		<div class="w-full max-w-xl rounded-lg border border-destructive/40 bg-card p-5 shadow-sm">
+	<div class="flex min-h-dvh flex-col items-center gap-6 bg-background p-6 text-foreground">
+		<div class="w-full max-w-3xl rounded-lg border border-destructive/40 bg-card p-5 shadow-sm">
 			<div class="flex items-start gap-3">
 				<AlertCircle class="mt-0.5 size-5 shrink-0 text-destructive" />
 				<div class="min-w-0 flex-1">
@@ -76,11 +119,9 @@
 				</div>
 			</div>
 		</div>
-		{#if config.runningMode === RuningMode.LOAD_CONFIG}
-			<div class="w-full max-w-xl">
-				<Persist {config}></Persist>
-			</div>
-		{/if}
+		<div class="w-full max-w-3xl">
+			<Settings {config} />
+		</div>
 	</div>
 {:else}
 	{#if document}
