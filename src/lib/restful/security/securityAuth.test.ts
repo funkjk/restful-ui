@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { OpenAPI } from "openapi-types";
 import { SecurityApplyPlugin } from "./SecurityApplyPlugin";
 import {
+  buildSecretsMap,
   detectSecuritySchemes,
   hasConfiguredCredentials,
   normalizeBearerToken,
@@ -11,24 +12,35 @@ import {
   type RequestSettings,
 } from "$lib/types/request-config";
 import { ExecutePluginChain } from "../RestfulPlugin";
+import { AbstractRequestSettingApplyPlugin } from "../BuiltInPlugins";
 import type { RestfulOperation } from "../RestfulOperation";
 
-describe("SecurityApplyPlugin (Bearer & API Key)", () => {
+class TestRequestSettingPlugin extends AbstractRequestSettingApplyPlugin {
+  constructor(private readonly settings: RequestSettings) {
+    super();
+  }
+  getRequestSetting(): RequestSettings {
+    return this.settings;
+  }
+}
+
+describe("SecurityApplyPlugin (Bearer & Custom Secrets)", () => {
   const dummyOp = {} as RestfulOperation;
 
-  async function runPlugin(
+  async function runPlugins(
     settings: RequestSettings,
     initialUrl: string,
     initialHeaders?: Record<string, string>,
   ) {
     let capturedUrl = "";
     let capturedHeaders: Record<string, string> = {};
-    const plugin = new SecurityApplyPlugin({
+    const requestPlugin = new TestRequestSettingPlugin(settings);
+    const securityPlugin = new SecurityApplyPlugin({
       storageKey: "test-security-auth",
       getSettings: () => settings,
     });
     const chain = new ExecutePluginChain(
-      [plugin],
+      [requestPlugin, securityPlugin],
       dummyOp,
       async (_params, input, init) => {
         capturedUrl = String(input);
@@ -40,16 +52,15 @@ describe("SecurityApplyPlugin (Bearer & API Key)", () => {
     return { capturedUrl, capturedHeaders };
   }
 
-  it("attaches Bearer token and header/query API keys", async () => {
-    const result = await runPlugin(
+  it("attaches Bearer token without automatically sending Custom Secrets", async () => {
+    const result = await runPlugins(
       {
         headers: [],
         useProxy: false,
         security: {
           bearer: { token: { value: "Bearer my-jwt-token", persist: false } },
-          apiKeys: [
-            { name: "apikey", in: "header", value: "example-api-key", persist: false },
-            { name: "api_version", in: "query", value: "2025", persist: false },
+          secrets: [
+            { name: "signing_secret", value: "never-send-directly", persist: false },
           ],
         },
       },
@@ -57,37 +68,68 @@ describe("SecurityApplyPlugin (Bearer & API Key)", () => {
     );
 
     expect(result.capturedHeaders.Authorization).toBe("Bearer my-jwt-token");
-    expect(result.capturedHeaders.apikey).toBe("example-api-key");
+    expect(result.capturedHeaders.signing_secret).toBeUndefined();
+    expect(result.capturedUrl).toBe("https://api.example.com/rest/v1/todos");
+  });
+
+  it("resolves Custom Secrets via CEL variables and ${secrets.<name>} templates", async () => {
+    const result = await runPlugins(
+      {
+        headers: [
+          { name: "Authorization", value: "${secrets.token}" },
+          { name: "t", value: "${t}" },
+          { name: "nonce", value: "${nonce}" },
+          { name: "sign", value: "${sign}" },
+        ],
+        useProxy: false,
+        variables: {
+          entries: [
+            { name: "t", expression: "timestamp()" },
+            { name: "nonce", expression: "uuid()" },
+            {
+              name: "sign",
+              expression:
+                "base64(hmac_sha256(secrets.token + string(t) + nonce, secrets.secret)).upperAscii()",
+            },
+          ],
+        },
+        security: {
+          secrets: [
+            { name: "token", value: "sb-open-token", persist: true },
+            { name: "secret", value: "sb-signing-secret", persist: true },
+          ],
+        },
+      },
+      "https://api.switch-bot.com/v1.1/devices?ref=${secrets.token}",
+    );
+
+    expect(result.capturedHeaders.Authorization).toBe("sb-open-token");
+    expect(result.capturedHeaders.t).toMatch(/^\d+$/);
+    expect(result.capturedHeaders.nonce).toMatch(/^[0-9a-f-]{36}$/i);
+    expect(result.capturedHeaders.sign).toMatch(/^[A-Z0-9+/=]+$/);
+    expect(result.capturedHeaders.secret).toBeUndefined();
     expect(result.capturedUrl).toBe(
-      "https://api.example.com/rest/v1/todos?api_version=2025",
+      "https://api.switch-bot.com/v1.1/devices?ref=sb-open-token",
     );
   });
 
-  it("lets manual headers and existing query parameters take precedence", async () => {
-    const result = await runPlugin(
+  it("lets manual Authorization header take precedence over Bearer token", async () => {
+    const result = await runPlugins(
       {
         headers: [],
         useProxy: false,
         security: {
           bearer: { token: { value: "security-token", persist: false } },
-          apiKeys: [
-            { name: "apikey", in: "header", value: "security-key", persist: false },
-            { name: "key", in: "query", value: "security-q", persist: false },
-          ],
         },
       },
-      "https://example.com/items?key=manual-q",
+      "https://example.com/items",
       {
         authorization: "Bearer manual-token",
-        APIKEY: "manual-key",
       },
     );
 
     expect(result.capturedHeaders.authorization).toBe("Bearer manual-token");
     expect(result.capturedHeaders.Authorization).toBeUndefined();
-    expect(result.capturedHeaders.APIKEY).toBe("manual-key");
-    expect(result.capturedHeaders.apikey).toBeUndefined();
-    expect(result.capturedUrl).toBe("https://example.com/items?key=manual-q");
   });
 });
 
@@ -96,6 +138,22 @@ describe("securitySchemes helpers", () => {
     expect(normalizeBearerToken("  Bearer abc123  ")).toBe("abc123");
     expect(normalizeBearerToken("bearer xyz")).toBe("xyz");
     expect(normalizeBearerToken("plain_token")).toBe("plain_token");
+  });
+
+  it("builds a secrets map from configured Custom Secrets", () => {
+    expect(
+      buildSecretsMap({
+        headers: [],
+        useProxy: false,
+        security: {
+          secrets: [
+            { name: " token ", value: "abc", persist: false },
+            { name: "   ", value: "ignored", persist: false },
+            { name: "secret", value: "xyz", persist: true },
+          ],
+        },
+      }),
+    ).toEqual({ token: "abc", secret: "xyz" });
   });
 
   it("detects OpenAPI 3 bearer, apiKey, and oauth2 schemes", () => {
@@ -144,27 +202,34 @@ describe("securitySchemes helpers", () => {
     ).toBe(true);
     expect(
       hasConfiguredCredentials({
+        headers: [],
+        useProxy: false,
+        security: { secrets: [{ name: "token", value: "abc", persist: false }] },
+      }),
+    ).toBe(true);
+    expect(
+      hasConfiguredCredentials({
         headers: [{ name: "apikey", value: "abc" }],
         useProxy: false,
       }),
     ).toBe(true);
   });
 
-  it("strips non-persisted bearer tokens and API keys in toPersistedRequestSettings", () => {
+  it("strips non-persisted bearer tokens and custom secrets in toPersistedRequestSettings", () => {
     const persisted = toPersistedRequestSettings({
       headers: [],
       useProxy: true,
       security: {
         bearer: { token: { value: "secret-pat", persist: false } },
-        apiKeys: [
-          { name: "apikey", in: "header", value: "public-anon", persist: true },
-          { name: "x-secret", in: "header", value: "do-not-save", persist: false },
+        secrets: [
+          { name: "apikey", value: "public-anon", persist: true },
+          { name: "signing_secret", value: "do-not-save", persist: false },
         ],
       },
     });
     expect(persisted.security?.bearer).toBeUndefined();
-    expect(persisted.security?.apiKeys).toEqual([
-      { name: "apikey", in: "header", value: "public-anon", persist: true },
+    expect(persisted.security?.secrets).toEqual([
+      { name: "apikey", value: "public-anon", persist: true },
     ]);
   });
 });

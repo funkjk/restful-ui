@@ -115,7 +115,7 @@
 				<div>
 					<div class="text-xs font-medium text-foreground">Request Headers</div>
 					<p class="m-0 text-[11px] text-muted-foreground">
-						Header values may use <code class="font-mono">{"${name}"}</code> from Variables.
+						Header values may use <code class="font-mono">{"${name}"}</code> from Variables or <code class="font-mono">{"${secrets.<name>}"}</code> from Security Custom Secrets.
 					</p>
 				</div>
 				<Button variant="outline" size="sm" onclick={addHeader}>
@@ -166,7 +166,7 @@
 				Additional Query Parameters
 			</label>
 			<p class="m-0 text-[11px] text-muted-foreground">
-				Example: <code class="font-mono">{"nonce=${nonce}&t=${ts}"}</code> (from Variables).
+				Example: <code class="font-mono">{"nonce=${nonce}&t=${ts}&key=${secrets.apikey}"}</code>
 			</p>
 			<Input
 				id="req-additional-query"

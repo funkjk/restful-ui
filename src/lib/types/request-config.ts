@@ -23,11 +23,8 @@ export interface BearerAuthSettings {
   token?: PersistableValue<string>;
 }
 
-export type ApiKeyAuthLocation = "header" | "query";
-
-export interface ApiKeyAuthSettings {
+export interface CustomSecretSettings {
   name: string;
-  in: ApiKeyAuthLocation;
   value: string;
   persist?: boolean;
 }
@@ -43,7 +40,7 @@ export interface OAuth2PkceSettings {
 
 export interface SecuritySettings {
   bearer?: BearerAuthSettings;
-  apiKeys?: ApiKeyAuthSettings[];
+  secrets?: CustomSecretSettings[];
   oauth2Pkce?: OAuth2PkceSettings;
 }
 
@@ -124,12 +121,12 @@ export function toPersistedRequestSettings(settings: RequestSettings): RequestSe
   if (security?.bearer?.token && isPersisted(security.bearer.token) && security.bearer.token.value.trim()) {
     nextSecurity.bearer = { token: security.bearer.token };
   }
-  if (security?.apiKeys?.length) {
-    const persistedApiKeys = security.apiKeys.filter(
+  if (security?.secrets?.length) {
+    const persistedSecrets = security.secrets.filter(
       (entry) => isPersisted(entry) && entry.name.trim().length > 0 && entry.value.trim().length > 0,
     );
-    if (persistedApiKeys.length > 0) {
-      nextSecurity.apiKeys = persistedApiKeys;
+    if (persistedSecrets.length > 0) {
+      nextSecurity.secrets = persistedSecrets;
     }
   }
   if (security?.oauth2Pkce) {

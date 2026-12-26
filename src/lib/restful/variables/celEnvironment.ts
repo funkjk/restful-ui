@@ -57,6 +57,7 @@ export function createVariablesEnvironment(
 ): Environment {
 	return new Environment()
 		.registerVariable("request", "map")
+		.registerVariable("secrets", "map")
 		.registerFunction("timestamp(): int", () => BigInt(deps.nowMs()))
 		.registerFunction("timestamp_s(): int", () =>
 			BigInt(Math.floor(deps.nowMs() / 1000)),

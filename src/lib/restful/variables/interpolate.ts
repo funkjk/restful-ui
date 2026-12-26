@@ -1,7 +1,9 @@
-const PLACEHOLDER = /\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g;
+const PLACEHOLDER =
+	/\$\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_-]*)?)\}/g;
+const SECRET_PLACEHOLDER = /\$\{secrets\.([A-Za-z_][A-Za-z0-9_-]*)\}/g;
 
 /**
- * Replace ${name} placeholders using a variable table.
+ * Replace ${name} and ${secrets.name} placeholders using a variable table.
  * Undefined names throw (fail closed).
  */
 export function interpolate(
@@ -13,6 +15,22 @@ export function interpolate(
 			throw new Error(`Unknown variable in template: \${${name}}`);
 		}
 		return variables[name];
+	});
+}
+
+/**
+ * Replace known ${secrets.name} placeholders without failing on other placeholders
+ * (useful when fetching OpenAPI specs before dynamic per-request variables run).
+ */
+export function interpolateKnownSecrets(
+	template: string,
+	secrets: Record<string, string>,
+): string {
+	return template.replace(SECRET_PLACEHOLDER, (match, name: string) => {
+		if (name in secrets) {
+			return secrets[name];
+		}
+		return match;
 	});
 }
 

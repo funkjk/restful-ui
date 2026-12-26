@@ -82,8 +82,8 @@ describe("parseUploadedServerConfig", () => {
 				useProxy: false,
 				security: {
 					bearer: { token: { value: "pat-123", persist: false } },
-					apiKeys: [
-						{ name: "apikey", in: "header", value: "k1", persist: false },
+					secrets: [
+						{ name: "apikey", value: "k1", persist: false },
 					],
 				},
 			},

@@ -93,7 +93,7 @@
 				<span class="inline-flex items-center gap-2">
 					<KeyRound class="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
 					<span>
-						This API defines authentication ({detectedSecurity.map((s) => s.schemeName).join(", ")}). Configure a Bearer token, API key, or OAuth 2.0 in Settings.
+						This API defines authentication ({detectedSecurity.map((s) => s.schemeName).join(", ")}). Configure a Bearer token, custom secret, or OAuth 2.0 in Settings.
 					</span>
 				</span>
 				<ArrowRight class="size-4 shrink-0 text-muted-foreground" />

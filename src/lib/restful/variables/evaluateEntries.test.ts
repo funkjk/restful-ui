@@ -45,6 +45,30 @@ describe("evaluateEntries", () => {
 		expect(vars.p).toBe("/configs");
 	});
 
+	it("matches Node crypto for SwitchBot-style HMAC using Custom Secrets", async () => {
+		const token = "demo-token";
+		const secret = "demo-secret";
+		const vars = await evaluateEntries(
+			[
+				{ name: "ts", expression: "timestamp()" },
+				{ name: "nonce", expression: "uuid()" },
+				{
+					name: "sign",
+					expression:
+						"base64(hmac_sha256(secrets.token + string(ts) + nonce, secrets.secret)).upperAscii()",
+				},
+			],
+			request,
+			fixedDeps(),
+			{ token, secret },
+		);
+		const expected = createHmac("sha256", secret)
+			.update(`${token}${NOW_MS}${NONCE}`, "utf8")
+			.digest("base64")
+			.toUpperCase();
+		expect(vars.sign).toBe(expected);
+	});
+
 	it("matches Node crypto for SwitchBot-style HMAC", async () => {
 		const token = "demo-token";
 		const secret = "demo-secret";

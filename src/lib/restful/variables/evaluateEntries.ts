@@ -18,6 +18,7 @@ export async function evaluateEntries(
 	entries: VariableEntry[] | undefined,
 	request: RequestContext,
 	deps: VariableEvalDeps = defaultVariableEvalDeps,
+	secrets: Record<string, string> = {},
 ): Promise<Record<string, string>> {
 	const result: Record<string, string> = {};
 	if (!entries?.length) {
@@ -31,6 +32,7 @@ export async function evaluateEntries(
 			path: request.path,
 			body: request.body,
 		},
+		secrets: { ...secrets },
 	};
 
 	for (const entry of entries) {

@@ -165,9 +165,9 @@ function collectSecretValues(settings: RequestSettings | undefined): string[] {
 	if (settings.security?.bearer?.token?.value?.trim()) {
 		values.push(settings.security.bearer.token.value);
 	}
-	for (const apiKey of settings.security?.apiKeys ?? []) {
-		if (apiKey.value?.trim()) {
-			values.push(apiKey.value);
+	for (const secret of settings.security?.secrets ?? []) {
+		if (secret.value?.trim()) {
+			values.push(secret.value);
 		}
 	}
 	if (settings.security?.oauth2Pkce?.refreshToken?.value?.trim()) {
@@ -243,12 +243,12 @@ async function transformRequestSettingsAsync(
 				},
 			};
 		}
-		if (settings.security.apiKeys) {
-			nextSecurity.apiKeys = await Promise.all(
-				settings.security.apiKeys.map(async (apiKey) =>
-					apiKey.value
-						? { ...apiKey, value: await transform(apiKey.value) }
-						: apiKey,
+		if (settings.security.secrets) {
+			nextSecurity.secrets = await Promise.all(
+				settings.security.secrets.map(async (secret) =>
+					secret.value
+						? { ...secret, value: await transform(secret.value) }
+						: secret,
 				),
 			);
 		}

@@ -9,7 +9,7 @@ import { migrateFavorites } from "$lib/restful/favorite";
 import { migrateLinkMappings } from "$lib/restful/linkMapping";
 import {
 	isSensitiveHeaderName,
-	type ApiKeyAuthSettings,
+	type CustomSecretSettings,
 	type OAuth2PkceSettings,
 	type RequestHeader,
 	type RequestSettings,
@@ -135,9 +135,9 @@ function normalizeSecurity(raw: unknown): SecuritySettings | undefined {
 		}
 	}
 
-	if (Array.isArray(raw.apiKeys)) {
-		const apiKeys: ApiKeyAuthSettings[] = [];
-		for (const item of raw.apiKeys) {
+	if (Array.isArray(raw.secrets)) {
+		const secrets: CustomSecretSettings[] = [];
+		for (const item of raw.secrets) {
 			if (
 				!isPlainRecord(item) ||
 				typeof item.name !== "string" ||
@@ -150,15 +150,14 @@ function normalizeSecurity(raw: unknown): SecuritySettings | undefined {
 			if (!name || !value) {
 				continue;
 			}
-			apiKeys.push({
+			secrets.push({
 				name,
-				in: item.in === "query" ? "query" : "header",
 				value,
 				...(typeof item.persist === "boolean" ? { persist: item.persist } : {}),
 			});
 		}
-		if (apiKeys.length > 0) {
-			security.apiKeys = apiKeys;
+		if (secrets.length > 0) {
+			security.secrets = secrets;
 		}
 	}
 
@@ -194,13 +193,13 @@ function collectPersistenceWarnings(settings: RequestSettings): string[] {
 		);
 	}
 
-	const unpersistedApiKeys = (settings.security?.apiKeys ?? []).filter(
-		(k) => k.persist === false,
+	const unpersistedSecrets = (settings.security?.secrets ?? []).filter(
+		(s) => s.persist === false,
 	);
-	if (unpersistedApiKeys.length > 0) {
-		const names = unpersistedApiKeys.map((k) => k.name).join(", ");
+	if (unpersistedSecrets.length > 0) {
+		const names = unpersistedSecrets.map((s) => s.name).join(", ");
 		warnings.push(
-			`API keys with persist: false (${names}) will be stripped when saved to the server.`,
+			`Custom secrets with persist: false (${names}) will be stripped when saved to the server.`,
 		);
 	}
 

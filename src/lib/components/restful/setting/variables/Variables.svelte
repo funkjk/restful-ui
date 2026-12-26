@@ -88,7 +88,7 @@
 			<div>
 				<span class="font-medium text-foreground">Context:</span>
 				<code class="font-mono">request.method</code>, <code class="font-mono">request.path</code>,
-				<code class="font-mono">request.body</code>
+				<code class="font-mono">request.body</code>, <code class="font-mono">secrets.&lt;name&gt;</code>
 			</div>
 		</div>
 
