@@ -9,6 +9,27 @@ export type InputRestParameters = Record<string, any>
 
 export const methods = ["get", "post", "put", "patch", "delete"];
 
+/** Convert plain JSON objects/arrays in RequestInit.body into JSON strings while preserving native BodyInit values. */
+export function serializeFetchBody(body: unknown): BodyInit | null | undefined {
+    if (body === undefined || body === null || typeof body === "string") {
+        return body;
+    }
+    if (
+        (typeof FormData !== "undefined" && body instanceof FormData) ||
+        (typeof URLSearchParams !== "undefined" && body instanceof URLSearchParams) ||
+        (typeof Blob !== "undefined" && body instanceof Blob) ||
+        body instanceof ArrayBuffer ||
+        ArrayBuffer.isView(body) ||
+        (typeof ReadableStream !== "undefined" && body instanceof ReadableStream)
+    ) {
+        return body as BodyInit;
+    }
+    if (typeof body === "object") {
+        return JSON.stringify(body);
+    }
+    return String(body);
+}
+
 /** Join a base URL/path and an operation path without creating duplicate slashes. */
 export function joinUrlPath(basePath: string, path: string): string {
     const trimmedBase = basePath.trim();
@@ -219,7 +240,7 @@ export abstract class RestfulOperation {
             defaultLogger.debug("getPropertyDefinitions: schema is null");
             return null;
         }
-        
+
         // allOfからpropertiesをマージするヘルパー関数
         // プロパティを深くマージする（拡張情報を保持するため）
         const mergePropertiesFromAllOf = (allOfItems: any[]): Record<string, any> | null => {
@@ -239,7 +260,7 @@ export abstract class RestfulOperation {
             }
             return Object.keys(mergedProperties).length > 0 ? mergedProperties : null;
         };
-        
+
         // プロパティを深くマージするヘルパー関数
         const deepMergeProperties = (target: Record<string, any>, source: Record<string, any>): void => {
             for (const [propName, propValue] of Object.entries(source)) {
@@ -252,7 +273,7 @@ export abstract class RestfulOperation {
                 }
             }
         };
-        
+
         let targetPath: any;
         const schemaType = resolvePrimarySchemaType(schema.type);
         if (schemaType === 'object' || (!schemaType && (schema.properties || schema.allOf))) {
@@ -281,7 +302,7 @@ export abstract class RestfulOperation {
             }
             targetPath = Object.keys(merged).length > 0 ? merged : null;
         }
-        
+
         return targetPath;
     }
     getPropertyDefinition(propertyName: string) {
@@ -296,7 +317,7 @@ export abstract class RestfulOperation {
         }
         return null;
     }
-    
+
     /**
      * プロパティが配列型かどうかを判定
      */
@@ -425,14 +446,15 @@ export abstract class RestfulOperation {
         }).next(inputParameters, input, init);
     }
     async doFetch(inputParameters: InputRestParameters, input: RequestInfo | URL, init?: RequestInit): Promise<RestApiResponse> {
+        const preparedInit: RequestInit | undefined = init
+            ? { ...init, body: serializeFetchBody(init.body) }
+            : init;
         const fetchChaing = new FetchPluginChain(this.plugins, this, async (_inputParameters: InputRestParameters, input: RequestInfo | URL, init?: RequestInit) => {
-            if (init?.body && typeof init.body === "object") {
-                init.body = JSON.stringify(init.body)
-            }
-            return await fetch(input, init);
+            const nextInit = init ? { ...init, body: serializeFetchBody(init.body) } : init;
+            return await fetch(input, nextInit);
         })
         try {
-            const response = await fetchChaing.next(inputParameters, input, init);
+            const response = await fetchChaing.next(inputParameters, input, preparedInit);
             return parseToApiResponse(response)
         } catch (e) {
             defaultLogger.warn("doFetch", e)
@@ -482,15 +504,15 @@ export class RestfulOperationOasV2 extends RestfulOperation {
     getResponseSchema(statusCode: string | number = 200) {
         const op = this.getOperation();
         if (!op.responses) return null;
-        
+
         const statusKey = String(statusCode);
         const response = op.responses[statusKey] || op.responses['default'];
         if (!response) return null;
-        
+
         if ('schema' in response && response.schema) {
             return response.schema;
         }
-        
+
         return null;
     }
 }
@@ -507,7 +529,7 @@ export class RestfulOperationOasV3 extends RestfulOperation {
         if (doc.servers && doc.servers.length > 0 && doc.servers[0]?.url) {
             let serverUrl = doc.servers[0].url;
             const server = doc.servers[0];
-            
+
             // Expand server variables (e.g., {protocol}, {hostname})
             if (server.variables) {
                 for (const [key, variable] of Object.entries(server.variables)) {
@@ -515,7 +537,7 @@ export class RestfulOperationOasV3 extends RestfulOperation {
                     serverUrl = serverUrl.replace(`{${key}}`, value);
                 }
             }
-            
+
             return serverUrl === "/" ? "" : serverUrl;
         } else {
             return ""
@@ -587,7 +609,7 @@ export class RestfulOperationOasV3 extends RestfulOperation {
                                 required: []
                             } as RequestBodyDefinition
                         } else {
-                            defaultLogger.warn("unsupported body definition", {bodyDefinition: content[1].schema})
+                            defaultLogger.warn("unsupported body definition", { bodyDefinition: content[1].schema })
                         }
                     }
                 }
@@ -603,7 +625,7 @@ export class RestfulOperationOasV3 extends RestfulOperation {
     getResponseSchema(statusCode: string | number = 200) {
         const op = this.getOperation();
         if (!op.responses) return null;
-        
+
         const statusKey = String(statusCode);
         const response = op.responses[statusKey] || op.responses['201'] || op.responses['default'];
         if (!response) return null;
@@ -617,7 +639,7 @@ export class RestfulOperationOasV3 extends RestfulOperation {
                 return jsonContent.schema;
             }
         }
-        
+
         return null;
     }
 }

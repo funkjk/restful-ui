@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OpenAPI } from "openapi-types";
 import {
   createRestfulOperation,
@@ -6,7 +6,11 @@ import {
   OperationParameter,
   resolvePrimarySchemaType,
 } from "./RestfulOperation";
-import { AbstractRequestSettingApplyPlugin, type RequestSetting } from "./BuiltInPlugins";
+import {
+  AbstractRequestSettingApplyPlugin,
+  UseRestfulUIProxyPlugin,
+  type RequestSetting,
+} from "./BuiltInPlugins";
 import { EmptyRestfulPlugin, type ExecutePluginChain } from "./RestfulPlugin";
 import { parseToApiResponse } from "./apiFetch";
 
@@ -114,5 +118,88 @@ describe("RestfulOperation OpenAPI compatibility", () => {
     expect(parsed.ok).toBe(true);
     expect(parsed.status).toBe(201);
     expect(parsed.responseBody).toBeNull();
+  });
+
+  describe("JSON body serialization through proxy plugin", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("serializes JSON request bodies as strings when sending via UseRestfulUIProxyPlugin", async () => {
+      let capturedUrl = "";
+      let capturedInit: RequestInit | undefined;
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+          capturedUrl = String(input);
+          capturedInit = init;
+          return new Response(JSON.stringify({ statusCode: 100, message: "success" }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }),
+      );
+
+      class StaticProxyPlugin extends UseRestfulUIProxyPlugin {
+        getProxyUrl(): string {
+          return "/api/proxy";
+        }
+      }
+
+      const oasDoc = {
+        openapi: "3.0.3",
+        info: { title: "SwitchBot API", version: "1.1" },
+        servers: [{ url: "https://api.switch-bot.com/v1.1" }],
+        paths: {
+          "/devices/{deviceId}/commands": {
+            post: {
+              parameters: [{ name: "deviceId", in: "path", required: true, schema: { type: "string" } }],
+              requestBody: {
+                required: true,
+                content: {
+                  "application/json": {
+                    schema: {
+                      type: "object",
+                      properties: {
+                        command: { type: "string" },
+                        parameter: { type: "string" },
+                        commandType: { type: "string" },
+                      },
+                    },
+                  },
+                },
+              },
+              responses: { "200": { description: "OK" } },
+            },
+          },
+        },
+      } as unknown as OpenAPI.Document;
+
+      const op = createRestfulOperation(
+        new OperationParameter("/devices/{deviceId}/commands", "post", []),
+        oasDoc,
+        [new StaticProxyPlugin()],
+      );
+
+      const response = await op.execute({
+        deviceId: "01-test",
+        requestBody: JSON.stringify({
+          command: "turnOn",
+          parameter: "default",
+          commandType: "command",
+        }),
+      });
+
+      expect(response.ok).toBe(true);
+      expect(capturedUrl).toBe(
+        "/api/proxy/" + encodeURIComponent("https://api.switch-bot.com/v1.1/devices/01-test/commands"),
+      );
+      expect(typeof capturedInit?.body).toBe("string");
+      expect(JSON.parse(capturedInit?.body as string)).toEqual({
+        command: "turnOn",
+        parameter: "default",
+        commandType: "command",
+      });
+    });
   });
 });

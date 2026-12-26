@@ -2,7 +2,7 @@ import { defaultLogger } from "$lib/utils/logger";
 import { buildProxyRequestUrl } from "$lib/utils/proxy";
 import type { RequestSettings } from "$lib/types/request-config";
 import type { RestApiResponse } from "./apiFetch";
-import { joinUrlPath, type InputRestParameters, type RestfulOperation } from "./RestfulOperation";
+import { joinUrlPath, serializeFetchBody, type InputRestParameters, type RestfulOperation } from "./RestfulOperation";
 import { EmptyRestfulPlugin, ExecutePluginChain, FetchPluginChain, RequestPathPluginChain } from "./RestfulPlugin";
 import { evaluateEntries } from "./variables/evaluateEntries";
 import { interpolate, interpolateHeaders } from "./variables/interpolate";
@@ -168,7 +168,7 @@ export abstract class UseRestfulUIProxyPlugin extends EmptyRestfulPlugin {
         return fetch(proxyUrl, {
             method: init?.method ?? 'GET',
             headers: init?.headers,
-            body: init?.body,
+            body: serializeFetchBody(init?.body),
         });
     }
     abstract getProxyUrl(): string;
