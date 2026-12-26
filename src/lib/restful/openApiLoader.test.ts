@@ -101,28 +101,28 @@ paths: {}
     ).rejects.toThrow(/401 Unauthorized/);
   });
 
-  it("builds document fetch headers from current request settings with manual headers taking precedence", () => {
+  it("builds document fetch headers resolving ${secrets.<name>} without auto-sending custom secrets", () => {
     const headers = buildDocumentFetchHeaders({
       useProxy: false,
       headers: [
         { name: "Prefer", value: "return=representation" },
-        { name: "apikey", value: "manual-key" },
+        { name: "apikey", value: "${secrets.apikey}" },
+        { name: "sign", value: "${sign}" },
       ],
       security: {
         bearer: { token: { value: "Bearer my-jwt" } },
-        apiKeys: [
-          { name: "apikey", in: "header", value: "security-key" },
-          { name: "X-Custom-Key", in: "header", value: "custom-val" },
-          { name: "query_key", in: "query", value: "ignored" },
+        secrets: [
+          { name: "apikey", value: "resolved-secret-key" },
+          { name: "unused_secret", value: "never-sent" },
         ],
       },
     });
 
     expect(headers).toEqual({
       Prefer: "return=representation",
-      apikey: "manual-key",
+      apikey: "resolved-secret-key",
+      sign: "${sign}",
       Authorization: "Bearer my-jwt",
-      "X-Custom-Key": "custom-val",
     });
   });
 });

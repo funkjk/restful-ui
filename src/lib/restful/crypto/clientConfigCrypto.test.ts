@@ -40,9 +40,9 @@ function sampleConfig(): ServerConfig {
 			},
 			security: {
 				bearer: { token: { value: "my-pat-token", persist: true } },
-				apiKeys: [
-					{ name: "apikey", in: "header", value: "api-key-val", persist: true },
-					{ name: "tempKey", in: "query", value: "temp-val", persist: false },
+				secrets: [
+					{ name: "apikey", value: "api-key-val", persist: true },
+					{ name: "tempSecret", value: "temp-val", persist: false },
 				],
 				oauth2Pkce: {
 					clientId: { value: "public-client-id", persist: true },
@@ -88,7 +88,7 @@ describe("clientConfigCrypto (WebCrypto E2EE)", () => {
 		);
 		// Non-persisted values were stripped
 		expect(encrypted.requestSettings.headers).toHaveLength(2);
-		expect(encrypted.requestSettings.security?.apiKeys).toHaveLength(1);
+		expect(encrypted.requestSettings.security?.secrets).toHaveLength(1);
 		expect(encrypted.requestSettings.variables?.entries).toHaveLength(1);
 
 		// Sensitive persisted values are encrypted
@@ -97,7 +97,7 @@ describe("clientConfigCrypto (WebCrypto E2EE)", () => {
 			isClientEncryptedValue(encrypted.requestSettings.security?.bearer?.token?.value),
 		).toBe(true);
 		expect(
-			isClientEncryptedValue(encrypted.requestSettings.security?.apiKeys?.[0].value),
+			isClientEncryptedValue(encrypted.requestSettings.security?.secrets?.[0].value),
 		).toBe(true);
 		expect(
 			isClientEncryptedValue(
@@ -125,7 +125,7 @@ describe("clientConfigCrypto (WebCrypto E2EE)", () => {
 		expect(hasClientEncryptedSecrets(decrypted.requestSettings)).toBe(false);
 		expect(decrypted.requestSettings.headers[1].value).toBe("Bearer header-secret");
 		expect(decrypted.requestSettings.security?.bearer?.token?.value).toBe("my-pat-token");
-		expect(decrypted.requestSettings.security?.apiKeys?.[0].value).toBe("api-key-val");
+		expect(decrypted.requestSettings.security?.secrets?.[0].value).toBe("api-key-val");
 		expect(decrypted.requestSettings.security?.oauth2Pkce?.refreshToken?.value).toBe(
 			"rt-secret",
 		);
@@ -196,7 +196,7 @@ describe("clientConfigCrypto (WebCrypto E2EE)", () => {
 			value: "enc:v1:server-managed-cipher",
 		});
 		expect(decrypted.requestSettings.security?.bearer?.token?.value).toBe("my-pat-token");
-		expect(decrypted.requestSettings.security?.apiKeys?.[0].value).toBe("api-key-val");
+		expect(decrypted.requestSettings.security?.secrets?.[0].value).toBe("api-key-val");
 		expect(decrypted.requestSettings.security?.oauth2Pkce?.refreshToken?.value).toBe(
 			"rt-secret",
 		);

@@ -6,6 +6,7 @@ import { joinUrlPath, type InputRestParameters, type RestfulOperation } from "./
 import { EmptyRestfulPlugin, ExecutePluginChain, FetchPluginChain, RequestPathPluginChain } from "./RestfulPlugin";
 import { evaluateEntries } from "./variables/evaluateEntries";
 import { interpolate, interpolateHeaders } from "./variables/interpolate";
+import { buildSecretsMap, buildSecretTemplateVariables } from "./security/securitySchemes";
 
 
 // using any for Promise or reactive objecect
@@ -217,14 +218,24 @@ export abstract class AbstractRequestSettingApplyPlugin extends EmptyRestfulPlug
                   ? bodyRaw
                   : JSON.stringify(bodyRaw)
 
-        const variables = await evaluateEntries(setting.variables?.entries, {
-            method: String(nextInit.method ?? "GET"),
-            path: String(input),
-            body,
-        })
+        const secretsMap = buildSecretsMap(setting)
+        const variables = await evaluateEntries(
+            setting.variables?.entries,
+            {
+                method: String(nextInit.method ?? "GET"),
+                path: String(input),
+                body,
+            },
+            undefined,
+            secretsMap,
+        )
+        const templateVariables = {
+            ...buildSecretTemplateVariables(secretsMap),
+            ...variables,
+        }
 
-        headers = interpolateHeaders(headers, variables)
-        input = interpolate(String(input), variables)
+        headers = interpolateHeaders(headers, templateVariables)
+        input = interpolate(String(input), templateVariables)
         if (Object.keys(variables).length > 0) {
             defaultLogger.info(
                 `Variables applied: ${Object.keys(variables).join(", ")}`,

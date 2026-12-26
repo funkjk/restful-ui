@@ -330,9 +330,9 @@
 							{#if parsedConfig.requestSettings.security?.bearer}
 								<Badge variant="outline" class="font-mono text-[10px]">Bearer</Badge>
 							{/if}
-							{#if parsedConfig.requestSettings.security?.apiKeys?.length}
+							{#if parsedConfig.requestSettings.security?.secrets?.length}
 								<Badge variant="outline" class="font-mono text-[10px]">
-									API Keys: {parsedConfig.requestSettings.security.apiKeys.length}
+									Secrets: {parsedConfig.requestSettings.security.secrets.length}
 								</Badge>
 							{/if}
 							{#if parsedConfig.requestSettings.security?.oauth2Pkce}

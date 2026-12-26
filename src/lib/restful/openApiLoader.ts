@@ -2,7 +2,8 @@ import * as SwaggerParser from "@apidevtools/swagger-parser";
 import yaml from "js-yaml";
 import type { OpenAPI } from "openapi-types";
 import type { RequestSettings } from "$lib/types/request-config";
-import { normalizeBearerToken } from "./security/securitySchemes";
+import { buildSecretsMap, normalizeBearerToken } from "./security/securitySchemes";
+import { interpolateKnownSecrets } from "./variables/interpolate";
 
 export interface LoadOpenApiOptions {
   documentUrl?: string;
@@ -106,13 +107,14 @@ export async function loadOpenApiDocument(
 
 /**
  * Build HTTP headers for fetching an OpenAPI document from current RequestSettings.
- * Manual headers take precedence over Security Bearer token and header API keys.
+ * Manual headers (with `${secrets.<name>}` resolved) take precedence over Security Bearer token.
  */
 export function buildDocumentFetchHeaders(
   requestSettings: RequestSettings | undefined,
   baseHeaders?: Record<string, string>,
 ): Record<string, string> | undefined {
   const headers: Record<string, string> = {};
+  const secretsMap = buildSecretsMap(requestSettings);
   const hasHeader = (targetName: string): boolean => {
     const lower = targetName.toLowerCase();
     return Object.keys(headers).some((k) => k.toLowerCase() === lower);
@@ -120,23 +122,19 @@ export function buildDocumentFetchHeaders(
 
   for (const h of requestSettings?.headers ?? []) {
     const name = h.name.trim();
-    const value = h.value.trim();
-    if (name && value) {
-      headers[name] = value;
+    const rawValue = h.value.trim();
+    if (!name || !rawValue) {
+      continue;
+    }
+    const resolvedValue = interpolateKnownSecrets(rawValue, secretsMap);
+    if (resolvedValue.trim()) {
+      headers[name] = resolvedValue;
     }
   }
 
   const bearer = normalizeBearerToken(requestSettings?.security?.bearer?.token?.value);
   if (bearer && !hasHeader("authorization")) {
     headers.Authorization = `Bearer ${bearer}`;
-  }
-
-  for (const apiKey of requestSettings?.security?.apiKeys ?? []) {
-    const name = apiKey.name.trim();
-    const value = apiKey.value.trim();
-    if (apiKey.in === "header" && name && value && !hasHeader(name)) {
-      headers[name] = value;
-    }
   }
 
   for (const [name, value] of Object.entries(baseHeaders ?? {})) {

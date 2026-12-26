@@ -15,8 +15,7 @@
 	import type { OpenAPI } from "openapi-types";
 	import type { RestfulComponentConfig } from "$lib/restful/RestfulInterfaces";
 	import type {
-		ApiKeyAuthLocation,
-		ApiKeyAuthSettings,
+		CustomSecretSettings,
 		OAuth2PkceSettings,
 		RequestSettings,
 	} from "$lib/types/request-config";
@@ -40,7 +39,6 @@
 	import { isServerBuildMode } from "$lib/utils/build-mode";
 	import { Button } from "$lib/components/ui/button";
 	import { Input } from "$lib/components/ui/input";
-	import { Select } from "$lib/components/ui/select";
 	import { Checkbox } from "$lib/components/ui/checkbox";
 	import { Badge } from "$lib/components/ui/badge";
 	import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "$lib/components/ui/card";
@@ -56,9 +54,6 @@
 		),
 	);
 	const detectedSchemes = $derived(detectSecuritySchemes(document));
-	const detectedApiKeySchemes = $derived(
-		detectedSchemes.filter((s) => s.kind === "apiKey"),
-	);
 	const flows = $derived(findAuthorizationCodeFlows(document));
 	const redirectUri =
 		typeof window !== "undefined"
@@ -66,12 +61,12 @@
 			: OAUTH2_CALLBACK_PATH;
 	const canConnect = isServerBuildMode();
 
-	// Token & API Key state
+	// Token & Custom Secrets state
 	let bearerToken = $state("");
 	let bearerPersist = $state(false);
 	let showBearerToken = $state(false);
-	let apiKeys = $state<
-		{ name: string; in: ApiKeyAuthLocation; value: string; persist: boolean; visible: boolean }[]
+	let customSecrets = $state<
+		{ name: string; value: string; persist: boolean; visible: boolean }[]
 	>([]);
 
 	// OAuth 2.0 PKCE state
@@ -93,7 +88,7 @@
 	const availableScopes = $derived(Object.entries(selectedFlow?.scopes ?? {}));
 	const hasStaticCredentials = $derived(
 		Boolean(normalizeBearerToken(bearerToken)) ||
-			apiKeys.some((k) => k.name.trim().length > 0 && k.value.trim().length > 0),
+			customSecrets.some((s) => s.name.trim().length > 0 && s.value.trim().length > 0),
 	);
 
 	function refreshStatus() {
@@ -101,27 +96,26 @@
 		expiresAt = plugin?.getToken()?.expiresAt;
 	}
 
-	function addApiKeyRow(name = "", location: ApiKeyAuthLocation = "header") {
-		apiKeys = [
-			...apiKeys,
-			{ name, in: location, value: "", persist: false, visible: false },
+	function addSecretRow() {
+		customSecrets = [
+			...customSecrets,
+			{ name: "", value: "", persist: false, visible: false },
 		];
 	}
 
-	function removeApiKeyRow(index: number) {
-		apiKeys = apiKeys.filter((_, i) => i !== index);
+	function removeSecretRow(index: number) {
+		customSecrets = customSecrets.filter((_, i) => i !== index);
 	}
 
 	function saveCredentials() {
 		const cleanedToken = normalizeBearerToken(bearerToken);
 		bearerToken = cleanedToken;
-		const cleanedKeys: ApiKeyAuthSettings[] = apiKeys
-			.filter((k) => k.name.trim().length > 0)
-			.map((k) => ({
-				name: k.name.trim(),
-				in: k.in,
-				value: k.value.trim(),
-				persist: k.persist,
+		const cleanedSecrets: CustomSecretSettings[] = customSecrets
+			.filter((s) => s.name.trim().length > 0)
+			.map((s) => ({
+				name: s.name.trim(),
+				value: s.value.trim(),
+				persist: s.persist,
 			}));
 
 		config.storage.requestSetting.update((current: RequestSettings) => ({
@@ -131,29 +125,29 @@
 				bearer: cleanedToken
 					? { token: { value: cleanedToken, persist: bearerPersist } }
 					: undefined,
-				apiKeys: cleanedKeys.length > 0 ? cleanedKeys : undefined,
+				secrets: cleanedSecrets.length > 0 ? cleanedSecrets : undefined,
 			},
 		}));
 	}
 
 	function onSaveCredentials() {
 		saveCredentials();
-		notifyMessage.notify("Saved token and API key credentials");
+		notifyMessage.notify("Saved token and secret credentials");
 	}
 
 	function onClearCredentials() {
 		bearerToken = "";
 		bearerPersist = false;
-		apiKeys = [];
+		customSecrets = [];
 		config.storage.requestSetting.update((current: RequestSettings) => ({
 			...current,
 			security: {
 				...current.security,
 				bearer: undefined,
-				apiKeys: undefined,
+				secrets: undefined,
 			},
 		}));
-		notifyMessage.notify("Cleared token and API key credentials");
+		notifyMessage.notify("Cleared token and secret credentials");
 	}
 
 	function applyFlowDefaults(name: string) {
@@ -273,12 +267,11 @@
 	onMount(() => {
 		const security = (get(config.storage.requestSetting) as RequestSettings).security;
 
-		// Hydrate Bearer Token & API Keys
+		// Hydrate Bearer Token & Custom Secrets
 		bearerToken = security?.bearer?.token?.value ?? "";
 		bearerPersist = security?.bearer?.token?.persist === true;
-		apiKeys = (security?.apiKeys ?? []).map((entry) => ({
+		customSecrets = (security?.secrets ?? []).map((entry) => ({
 			name: entry.name ?? "",
-			in: entry.in === "query" ? "query" : "header",
 			value: entry.value ?? "",
 			persist: entry.persist === true,
 			visible: false,
@@ -313,13 +306,13 @@
 </script>
 
 <div class="flex flex-col gap-5">
-	<!-- Bearer Token & API Key Card -->
+	<!-- Bearer Token & Custom Secrets Card -->
 	<Card data-testid="token-auth-card">
 		<CardHeader>
 			<div class="flex flex-wrap items-center justify-between gap-2">
 				<CardTitle class="flex items-center gap-2">
 					<KeyRound class="size-4 text-muted-foreground" />
-					<span>Bearer Token &amp; API Keys</span>
+					<span>Bearer Token &amp; Custom Secrets</span>
 				</CardTitle>
 				<Badge
 					variant={hasStaticCredentials ? "default" : "secondary"}
@@ -329,7 +322,7 @@
 				</Badge>
 			</div>
 			<CardDescription>
-				Configure Personal Access Tokens, Bearer tokens, or API Keys. Manual headers in Request settings override these values.
+				Configure Personal Access Tokens, Bearer tokens, or encrypted Custom Secrets for use in Variables (CEL) and request templates.
 			</CardDescription>
 		</CardHeader>
 
@@ -383,72 +376,58 @@
 				</p>
 			</div>
 
-			<!-- API Keys -->
+			<!-- Custom Secrets -->
 			<div class="flex flex-col gap-2">
 				<div class="flex flex-wrap items-center justify-between gap-2">
-					<span class="text-xs font-medium text-foreground">API Keys</span>
-					<div class="flex flex-wrap items-center gap-1.5">
-						{#each detectedApiKeySchemes as scheme (scheme.schemeName)}
-							{#if !apiKeys.some((k) => k.name.toLowerCase() === scheme.name.toLowerCase())}
-								<Button
-									variant="outline"
-									size="sm"
-									onclick={() => addApiKeyRow(scheme.name, scheme.in)}
-									class="h-7 px-2 text-[11px]"
-								>
-									<Plus class="size-3" />
-									<span>Add {scheme.name}</span>
-								</Button>
-							{/if}
-						{/each}
-						<Button variant="outline" size="sm" onclick={() => addApiKeyRow()} class="h-7 px-2.5 text-xs">
-							<Plus class="size-3.5" />
-							<span>Add Key</span>
-						</Button>
+					<div class="flex flex-col gap-0.5">
+						<span class="text-xs font-medium text-foreground">Custom Secrets</span>
+						<p class="m-0 text-[11px] text-muted-foreground">
+							Encrypted when persisted and never sent automatically. Reference in Variables (CEL) as <code class="font-mono">secrets.&lt;name&gt;</code>, or in headers and query parameters as <code class="font-mono">{"${secrets.<name>}"}</code>.
+						</p>
 					</div>
+					<Button variant="outline" size="sm" onclick={addSecretRow} class="h-7 px-2.5 text-xs">
+						<Plus class="size-3.5" />
+						<span>Add Secret</span>
+					</Button>
 				</div>
 
-				{#if apiKeys.length === 0}
+				{#if customSecrets.length === 0}
 					<p class="m-0 text-xs text-muted-foreground">
-						No API keys configured. Add a header or query API key if required by this API.
+						No custom secrets configured. Add a secret to reference tokens or signing keys securely.
 					</p>
 				{:else}
 					<div class="flex flex-col gap-2">
-						{#each apiKeys as keyEntry, index (index)}
-							<div class="grid grid-cols-1 gap-2 rounded-md border border-border bg-background/50 p-2.5 sm:grid-cols-[minmax(0,9rem)_6.5rem_minmax(0,1fr)_auto_auto_auto] sm:items-center">
+						{#each customSecrets as secretEntry, index (index)}
+							<div class="grid grid-cols-1 gap-2 rounded-md border border-border bg-background/50 p-2.5 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto_auto_auto] sm:items-center">
 								<Input
-									bind:value={keyEntry.name}
-									placeholder="Key name (e.g. X-API-Key)"
+									bind:value={secretEntry.name}
+									placeholder="Secret name (e.g. token)"
 									class="font-mono text-xs"
 								/>
-								<Select bind:value={keyEntry.in} class="text-xs">
-									<option value="header">header</option>
-									<option value="query">query</option>
-								</Select>
 								<Input
-									type={keyEntry.visible ? "text" : "password"}
-									bind:value={keyEntry.value}
-									placeholder="Key value"
+									type={secretEntry.visible ? "text" : "password"}
+									bind:value={secretEntry.value}
+									placeholder="Secret value"
 									class="font-mono text-xs"
 								/>
 								<Button
 									variant="ghost"
 									size="icon-sm"
-									onclick={() => (keyEntry.visible = !keyEntry.visible)}
-									aria-label={keyEntry.visible ? "Hide key value" : "Show key value"}
+									onclick={() => (secretEntry.visible = !secretEntry.visible)}
+									aria-label={secretEntry.visible ? "Hide secret value" : "Show secret value"}
 								>
-									{#if keyEntry.visible}
+									{#if secretEntry.visible}
 										<EyeOff class="size-4" />
 									{:else}
 										<Eye class="size-4" />
 									{/if}
 								</Button>
-								<Checkbox bind:checked={keyEntry.persist} label="Persist" class="text-xs" />
+								<Checkbox bind:checked={secretEntry.persist} label="Persist" class="text-xs" />
 								<Button
 									variant="ghost"
 									size="icon-sm"
-									onclick={() => removeApiKeyRow(index)}
-									aria-label="Remove API key"
+									onclick={() => removeSecretRow(index)}
+									aria-label="Remove secret"
 									class="text-muted-foreground hover:text-destructive"
 								>
 									<Trash2 class="size-4" />

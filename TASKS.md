@@ -29,6 +29,7 @@
  - Upload Config creation flow in Saved Configs
  - Client-side E2EE encryption for persisted ServerConfig secrets with localStorage master key
  - Client-side encryption key rotation (decrypt & re-encrypt saved configs when changing an existing key)
+ - Replace Security API Keys with Custom Secrets (encrypted, referenced via secrets.<name> in Variables CEL and ${secrets.<name>} in templates)
 
 
 

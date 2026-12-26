@@ -28,7 +28,7 @@ function sampleConfigWithSecrets(): ServerConfig {
 			},
 			security: {
 				bearer: { token: { value: 'bearer-pat-token', persist: true } },
-				apiKeys: [{ name: 'apikey', in: 'header', value: 'sb-key', persist: true }],
+				secrets: [{ name: 'apikey', value: 'sb-key', persist: true }],
 				oauth2Pkce: {
 					clientId: { value: 'client-123', persist: true },
 					refreshToken: { value: 'rt-secret-value', persist: true },
@@ -82,7 +82,7 @@ describe('ConfigStore AES-256-GCM secret encryption', () => {
 		// Sensitive fields are encrypted
 		expect(isEncryptedValue(encrypted.requestSettings.headers[1].value)).toBe(true);
 		expect(isEncryptedValue(encrypted.requestSettings.security?.bearer?.token?.value)).toBe(true);
-		expect(isEncryptedValue(encrypted.requestSettings.security?.apiKeys?.[0].value)).toBe(true);
+		expect(isEncryptedValue(encrypted.requestSettings.security?.secrets?.[0].value)).toBe(true);
 		expect(isEncryptedValue(encrypted.requestSettings.security?.oauth2Pkce?.refreshToken?.value)).toBe(
 			true,
 		);
@@ -158,7 +158,7 @@ describe('ConfigStore AES-256-GCM secret encryption', () => {
 				useProxy: false,
 				security: {
 					bearer: { token: { value: 'e2ee:v1:salt:iv:bearer', persist: true } },
-					apiKeys: [{ name: 'apikey', in: 'header', value: 'e2ee:v1:salt:iv:key', persist: true }],
+					secrets: [{ name: 'apikey', value: 'e2ee:v1:salt:iv:key', persist: true }],
 				},
 			},
 		};

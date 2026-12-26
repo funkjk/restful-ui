@@ -7,7 +7,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 
-// MCPサーバの作成
+// Create MCP server
 const server = new Server(
   {
     name: 'current-time-server',
@@ -20,15 +20,7 @@ const server = new Server(
   }
 );
 
-
-server.tool(
-  "double_number",
-  "与えられた数値を2倍にする",
-  {num: z.number().describe("数値")},
-  ({num}) => ({content: [{type: "text", text: (num * 2).toString()}]}),
-);
-
-// 利用可能なツールの一覧
+// List available tools
 server.setRequestHandler(ListToolsRequestSchema, async () => {
   return {
     tools: [

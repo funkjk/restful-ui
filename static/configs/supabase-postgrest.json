@@ -10,6 +10,11 @@
       {
         "name": "Prefer",
         "value": "return=representation"
+      },
+      {
+        "name": "apikey",
+        "value": "${secrets.apikey}",
+        "persist": true
       }
     ],
     "additionalQueryParameter": "",
@@ -22,10 +27,9 @@
           "persist": true
         }
       },
-      "apiKeys": [
+      "secrets": [
         {
           "name": "apikey",
-          "in": "header",
           "value": "<SUPABASE_ANON_KEY>",
           "persist": true
         }

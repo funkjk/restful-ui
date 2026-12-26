@@ -1,5 +1,5 @@
 import type { OpenAPI, OpenAPIV2, OpenAPIV3 } from "openapi-types";
-import type { ApiKeyAuthLocation, RequestSettings } from "$lib/types/request-config";
+import type { RequestSettings } from "$lib/types/request-config";
 import type { OAuth2Status } from "./SecurityApplyPlugin";
 
 export type DetectedSecurityScheme =
@@ -13,7 +13,7 @@ export type DetectedSecurityScheme =
       kind: "apiKey";
       schemeName: string;
       name: string;
-      in: ApiKeyAuthLocation;
+      in: "header" | "query";
       description?: string;
     }
   | {
@@ -113,7 +113,33 @@ export function detectSecuritySchemes(
 
 const AUTH_HEADER_NAMES = new Set(["authorization", "apikey", "x-api-key"]);
 
-/** Return true if any credential (Bearer, API Key, OAuth2, or manual auth header) is configured. */
+/** Build a name -> value map of configured Custom Secrets for CEL and template evaluation. */
+export function buildSecretsMap(
+  settings: RequestSettings | undefined,
+): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const entry of settings?.security?.secrets ?? []) {
+    const name = entry.name.trim();
+    if (!name) {
+      continue;
+    }
+    result[name] = entry.value;
+  }
+  return result;
+}
+
+/** Convert a secrets map into template interpolation keys ("secrets.<name>"). */
+export function buildSecretTemplateVariables(
+  secrets: Record<string, string>,
+): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const [name, value] of Object.entries(secrets)) {
+    result[`secrets.${name}`] = value;
+  }
+  return result;
+}
+
+/** Return true if any credential (Bearer, Custom Secret, OAuth2, or manual auth header) is configured. */
 export function hasConfiguredCredentials(
   settings: RequestSettings | undefined,
   oauthStatus?: OAuth2Status,
@@ -128,7 +154,7 @@ export function hasConfiguredCredentials(
     return true;
   }
   if (
-    settings.security?.apiKeys?.some(
+    settings.security?.secrets?.some(
       (entry) => entry.name.trim().length > 0 && entry.value.trim().length > 0,
     )
   ) {

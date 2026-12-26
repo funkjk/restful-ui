@@ -13,8 +13,7 @@ import type { OpenAPI } from 'openapi-types';
 import { ConsoleMessageLogger, LoggingRestfulPlugin } from '$lib/restful/BuiltInPlugins';
 import { McpRequestSettingsPlugin } from './McpRequestSettingsPlugin';
 import { SecurityApplyPlugin } from '$lib/restful/security/SecurityApplyPlugin';
-import { loadOpenApiDocument } from '$lib/restful/openApiLoader';
-import { normalizeBearerToken } from '$lib/restful/security/securitySchemes';
+import { buildDocumentFetchHeaders, loadOpenApiDocument } from '$lib/restful/openApiLoader';
 import type { RequestSettings } from '$lib/types/request-config';
 import { defaultLogger } from '$lib/utils/logger';
 import type { RestfulPlugin } from '$lib/restful/RestfulPlugin';
@@ -158,31 +157,7 @@ export class OpenApiMcpServer {
   }
 
   private _buildSpecFetchHeaders(): Record<string, string> | undefined {
-    const settings = this.config.requestSettings;
-    if (!settings) {
-      return undefined;
-    }
-    const headers: Record<string, string> = {};
-    for (const h of settings.headers ?? []) {
-      if (h.name.trim() && h.value.trim()) {
-        headers[h.name.trim()] = h.value.trim();
-      }
-    }
-    const bearer = normalizeBearerToken(settings.security?.bearer?.token?.value);
-    if (bearer && !Object.keys(headers).some((k) => k.toLowerCase() === 'authorization')) {
-      headers.Authorization = `Bearer ${bearer}`;
-    }
-    for (const apiKey of settings.security?.apiKeys ?? []) {
-      if (
-        apiKey.in === 'header' &&
-        apiKey.name.trim() &&
-        apiKey.value.trim() &&
-        !Object.keys(headers).some((k) => k.toLowerCase() === apiKey.name.trim().toLowerCase())
-      ) {
-        headers[apiKey.name.trim()] = apiKey.value.trim();
-      }
-    }
-    return Object.keys(headers).length > 0 ? headers : undefined;
+    return buildDocumentFetchHeaders(this.config.requestSettings);
   }
 
   async loadOpenApiSpec(url?: string, raw?: string): Promise<void> {

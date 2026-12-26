@@ -90,7 +90,7 @@ export function hasSensitiveSecrets(settings: RequestSettings | undefined): bool
 	if (isPlaintextSecretValue(settings.security?.bearer?.token?.value)) {
 		return true;
 	}
-	if (settings.security?.apiKeys?.some((k) => isPlaintextSecretValue(k.value))) {
+	if (settings.security?.secrets?.some((s) => isPlaintextSecretValue(s.value))) {
 		return true;
 	}
 	if (isPlaintextSecretValue(settings.security?.oauth2Pkce?.refreshToken?.value)) {
@@ -131,9 +131,9 @@ function transformRequestSettings(
 				},
 			};
 		}
-		if (settings.security.apiKeys) {
-			nextSecurity.apiKeys = settings.security.apiKeys.map((apiKey) =>
-				apiKey.value ? { ...apiKey, value: transform(apiKey.value) } : apiKey,
+		if (settings.security.secrets) {
+			nextSecurity.secrets = settings.security.secrets.map((secret) =>
+				secret.value ? { ...secret, value: transform(secret.value) } : secret,
 			);
 		}
 		if (settings.security.oauth2Pkce?.refreshToken?.value) {

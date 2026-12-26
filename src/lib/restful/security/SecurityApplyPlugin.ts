@@ -2,7 +2,6 @@ import type { RestApiResponse } from "../apiFetch";
 import type { InputRestParameters, RestfulOperation } from "../RestfulOperation";
 import { EmptyRestfulPlugin, type ExecutePluginChain } from "../RestfulPlugin";
 import type {
-  ApiKeyAuthSettings,
   OAuth2PkceSettings,
   RequestSettings,
 } from "$lib/types/request-config";
@@ -60,8 +59,9 @@ const memoryStorage: KeyValueStorage = {
 /**
  * Applies configured Security credentials:
  * - Bearer authorization (OAuth2 PKCE access token or static Bearer token)
- * - API keys in headers or query parameters
- * Any header or query parameter set manually (Request / Variables tabs) always wins.
+ * Custom secrets are never attached automatically; they are referenced explicitly
+ * in Variables (CEL) as `secrets.<name>` or in templates as `${secrets.<name>}`.
+ * Any Authorization header set manually (Request / Variables tabs) always wins.
  */
 export class SecurityApplyPlugin extends EmptyRestfulPlugin {
   private readonly _options: SecurityApplyPluginOptions;
@@ -80,14 +80,13 @@ export class SecurityApplyPlugin extends EmptyRestfulPlugin {
     init?: RequestInit,
   ): Promise<RestApiResponse> {
     const headers = this._toHeaderRecord(init?.headers);
-    let nextInput: RequestInfo | URL = input;
 
     const hasHeader = (targetName: string): boolean => {
       const lower = targetName.toLowerCase();
       return Object.keys(headers).some((name) => name.toLowerCase() === lower);
     };
 
-    // 1. Authorization: Bearer (OAuth2 access token first, else static Bearer token)
+    // Authorization: Bearer (OAuth2 access token first, else static Bearer token)
     if (!hasHeader("authorization")) {
       const oauthToken = await this.getAccessToken();
       const token = oauthToken || this.getBearerToken();
@@ -96,23 +95,7 @@ export class SecurityApplyPlugin extends EmptyRestfulPlugin {
       }
     }
 
-    // 2. API Keys (header or query)
-    for (const apiKey of this.getApiKeys()) {
-      const keyName = apiKey.name.trim();
-      const keyValue = apiKey.value.trim();
-      if (!keyName || !keyValue) {
-        continue;
-      }
-      if (apiKey.in === "header") {
-        if (!hasHeader(keyName)) {
-          headers[keyName] = keyValue;
-        }
-      } else if (apiKey.in === "query") {
-        nextInput = this._appendQueryParamIfMissing(nextInput, keyName, keyValue);
-      }
-    }
-
-    return chain.next(inputParameters, nextInput, { ...init, headers });
+    return chain.next(inputParameters, input, { ...init, headers });
   }
 
   getBearerToken(): string | undefined {
@@ -120,33 +103,6 @@ export class SecurityApplyPlugin extends EmptyRestfulPlugin {
       this._options.getSettings().security?.bearer?.token?.value,
     );
     return token || undefined;
-  }
-
-  getApiKeys(): ApiKeyAuthSettings[] {
-    return this._options.getSettings().security?.apiKeys ?? [];
-  }
-
-  private _appendQueryParamIfMissing(
-    input: RequestInfo | URL,
-    name: string,
-    value: string,
-  ): RequestInfo | URL {
-    const rawUrl = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
-    if (!rawUrl) {
-      return input;
-    }
-    try {
-      const isAbsolute = /^https?:\/\//i.test(rawUrl);
-      const parsed = isAbsolute ? new URL(rawUrl) : new URL(rawUrl, "http://localhost");
-      if (parsed.searchParams.has(name)) {
-        return input;
-      }
-      parsed.searchParams.set(name, value);
-      return isAbsolute ? parsed.toString() : `${parsed.pathname}${parsed.search}${parsed.hash}`;
-    } catch {
-      const separator = rawUrl.includes("?") ? "&" : "?";
-      return `${rawUrl}${separator}${encodeURIComponent(name)}=${encodeURIComponent(value)}`;
-    }
   }
 
   getToken(): StoredToken | undefined {
