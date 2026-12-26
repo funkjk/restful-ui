@@ -8,7 +8,6 @@ import { normalizeBearerToken } from "$lib/restful/security/securitySchemes";
 import { migrateFavorites } from "$lib/restful/favorite";
 import { migrateLinkMappings } from "$lib/restful/linkMapping";
 import {
-	isSensitiveHeaderName,
 	type CustomSecretSettings,
 	type OAuth2PkceSettings,
 	type RequestHeader,
@@ -83,11 +82,7 @@ function normalizeHeaders(raw: unknown): RequestHeader[] {
 			continue;
 		}
 		const value = typeof item.value === "string" ? item.value : "";
-		result.push({
-			name,
-			value,
-			...(typeof item.persist === "boolean" ? { persist: item.persist } : {}),
-		});
+		result.push({ name, value });
 	}
 	return result;
 }
@@ -170,19 +165,6 @@ function normalizeSecurity(raw: unknown): SecuritySettings | undefined {
 
 function collectPersistenceWarnings(settings: RequestSettings): string[] {
 	const warnings: string[] = [];
-
-	const unpersistedSensitiveHeaders = settings.headers.filter(
-		(h) =>
-			h.value.trim().length > 0 &&
-			isSensitiveHeaderName(h.name) &&
-			h.persist !== true,
-	);
-	if (unpersistedSensitiveHeaders.length > 0) {
-		const names = unpersistedSensitiveHeaders.map((h) => h.name).join(", ");
-		warnings.push(
-			`Sensitive headers without persist: true (${names}) will be stripped when saved to the server.`,
-		);
-	}
 
 	if (
 		settings.security?.bearer?.token?.value?.trim() &&

@@ -13,7 +13,7 @@
 
 	let { config }: { config: RestfulComponentConfig } = $props();
 
-	let headers = $state<{ name: string; value: string; persist?: boolean }[]>([]);
+	let headers = $state<{ name: string; value: string }[]>([]);
 	let additionalQueryParameter = $state("");
 	let basePath = $state("");
 	let useProxy = $state(false);
@@ -36,7 +36,6 @@
 			? requestSetting.headers.map((h) => ({
 					name: h.name ?? "",
 					value: h.value ?? "",
-					persist: h.persist,
 				}))
 			: [{ name: "", value: "" }];
 		additionalQueryParameter = requestSetting.additionalQueryParameter ?? "";
@@ -126,36 +125,23 @@
 
 			<div class="flex flex-col gap-2">
 				{#each headers as header, index (index)}
-					<div class="flex flex-col gap-1.5">
-						<div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] sm:items-center">
-							<Input bind:value={header.name} placeholder="Header name" class="font-mono text-xs" />
-							<Input
-								bind:value={header.value}
-								type={isSensitiveHeaderName(header.name) ? "password" : "text"}
-								placeholder="Header value"
-								class="font-mono text-xs"
-							/>
-							<Button
-								variant="ghost"
-								size="icon-sm"
-								onclick={() => removeHeader(index)}
-								aria-label="Remove header row"
-								class="justify-self-end text-muted-foreground hover:text-destructive"
-							>
-								<Trash2 class="size-4" />
-							</Button>
-						</div>
-						{#if isSensitiveHeaderName(header.name)}
-							<div class="pl-1">
-								<Checkbox
-									checked={header.persist === true}
-									onCheckedChange={(checked) => {
-										header.persist = checked;
-									}}
-									label="Persist sensitive header to server (encrypted)"
-								/>
-							</div>
-						{/if}
+					<div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] sm:items-center">
+						<Input bind:value={header.name} placeholder="Header name" class="font-mono text-xs" />
+						<Input
+							bind:value={header.value}
+							type={isSensitiveHeaderName(header.name) ? "password" : "text"}
+							placeholder="Header value"
+							class="font-mono text-xs"
+						/>
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							onclick={() => removeHeader(index)}
+							aria-label="Remove header row"
+							class="justify-self-end text-muted-foreground hover:text-destructive"
+						>
+							<Trash2 class="size-4" />
+						</Button>
 					</div>
 				{/each}
 			</div>

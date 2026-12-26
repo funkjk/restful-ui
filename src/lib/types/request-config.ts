@@ -94,25 +94,15 @@ function isPersisted(entry: { persist?: boolean } | undefined): boolean {
   return entry !== undefined && entry.persist !== false;
 }
 
-function isHeaderPersisted(header: RequestHeader): boolean {
-  if (header.persist === false) {
-    return false;
-  }
-  if (header.persist === true) {
-    return true;
-  }
-  return !isSensitiveHeaderName(header.name);
-}
-
 function pickPersisted<T extends object>(record: T): Partial<T> {
   return Object.fromEntries(
     Object.entries(record).filter(([, entry]) => isPersisted(entry)),
   ) as Partial<T>;
 }
 
-/** Strip non-persisted entries and default-sensitive headers for server/ConfigStore payloads. */
+/** Strip non-persisted variables and security entries for server/ConfigStore payloads. Request headers are always persisted. */
 export function toPersistedRequestSettings(settings: RequestSettings): RequestSettings {
-  const persistedHeaders = (settings.headers ?? []).filter(isHeaderPersisted);
+  const persistedHeaders = settings.headers ?? [];
   const entries = settings.variables?.entries;
   const security = settings.security;
   const persistedEntries = entries?.filter(isPersisted) ?? [];

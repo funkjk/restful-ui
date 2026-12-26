@@ -13,8 +13,7 @@
       },
       {
         "name": "apikey",
-        "value": "${secrets.apikey}",
-        "persist": true
+        "value": "${secrets.apikey}"
       }
     ],
     "additionalQueryParameter": "",

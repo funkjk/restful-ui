@@ -93,7 +93,7 @@ describe("parseUploadedServerConfig", () => {
 		expect("config" in result).toBe(true);
 		if (!("config" in result)) return;
 
-		expect(result.warnings.length).toBe(3);
+		expect(result.warnings.length).toBe(2);
 	});
 
 	it("rejects invalid JSON, missing OpenAPI source, and oversized inline docs", () => {

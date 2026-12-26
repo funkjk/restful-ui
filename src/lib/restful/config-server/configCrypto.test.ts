@@ -38,25 +38,21 @@ function sampleConfigWithSecrets(): ServerConfig {
 	};
 }
 
-describe('Sensitive header persistence defaults', () => {
-	it('excludes sensitive headers by default unless persist is explicitly true', () => {
+describe('Request header persistence', () => {
+	it('always persists all request headers including sensitive headers', () => {
+		const headers = [
+			{ name: 'Accept', value: 'application/json' },
+			{ name: 'Authorization', value: 'Bearer token' },
+			{ name: 'X-API-Key', value: 'api-key' },
+			{ name: 'Cookie', value: 'session=abc' },
+			{ name: 'X-Custom-Token', value: 'custom-token' },
+		];
 		const persisted = toPersistedRequestSettings({
-			headers: [
-				{ name: 'Accept', value: 'application/json' },
-				{ name: 'Authorization', value: 'Bearer should-drop' },
-				{ name: 'X-API-Key', value: 'key-should-drop' },
-				{ name: 'Cookie', value: 'session=drop' },
-				{ name: 'X-Custom-Token', value: 'token-drop' },
-				{ name: 'Authorization', value: 'Bearer keep-me', persist: true },
-				{ name: 'X-Custom', value: 'drop-explicit', persist: false },
-			],
+			headers,
 			useProxy: false,
 		});
 
-		expect(persisted.headers).toEqual([
-			{ name: 'Accept', value: 'application/json' },
-			{ name: 'Authorization', value: 'Bearer keep-me', persist: true },
-		]);
+		expect(persisted.headers).toEqual(headers);
 	});
 });
 
@@ -81,6 +77,7 @@ describe('ConfigStore AES-256-GCM secret encryption', () => {
 
 		// Sensitive fields are encrypted
 		expect(isEncryptedValue(encrypted.requestSettings.headers[1].value)).toBe(true);
+		expect(isEncryptedValue(encrypted.requestSettings.headers[2].value)).toBe(true);
 		expect(isEncryptedValue(encrypted.requestSettings.security?.bearer?.token?.value)).toBe(true);
 		expect(isEncryptedValue(encrypted.requestSettings.security?.secrets?.[0].value)).toBe(true);
 		expect(isEncryptedValue(encrypted.requestSettings.security?.oauth2Pkce?.refreshToken?.value)).toBe(

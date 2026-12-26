@@ -86,13 +86,14 @@ describe("clientConfigCrypto (WebCrypto E2EE)", () => {
 		expect(encrypted.requestSettings.security?.oauth2Pkce?.clientId?.value).toBe(
 			"public-client-id",
 		);
-		// Non-persisted values were stripped
-		expect(encrypted.requestSettings.headers).toHaveLength(2);
+		// All request headers are persisted; non-persisted security/variables entries were stripped
+		expect(encrypted.requestSettings.headers).toHaveLength(3);
 		expect(encrypted.requestSettings.security?.secrets).toHaveLength(1);
 		expect(encrypted.requestSettings.variables?.entries).toHaveLength(1);
 
 		// Sensitive persisted values are encrypted
 		expect(isClientEncryptedValue(encrypted.requestSettings.headers[1].value)).toBe(true);
+		expect(isClientEncryptedValue(encrypted.requestSettings.headers[2].value)).toBe(true);
 		expect(
 			isClientEncryptedValue(encrypted.requestSettings.security?.bearer?.token?.value),
 		).toBe(true);
@@ -124,6 +125,7 @@ describe("clientConfigCrypto (WebCrypto E2EE)", () => {
 		);
 		expect(hasClientEncryptedSecrets(decrypted.requestSettings)).toBe(false);
 		expect(decrypted.requestSettings.headers[1].value).toBe("Bearer header-secret");
+		expect(decrypted.requestSettings.headers[2].value).toBe("ephemeral-secret");
 		expect(decrypted.requestSettings.security?.bearer?.token?.value).toBe("my-pat-token");
 		expect(decrypted.requestSettings.security?.secrets?.[0].value).toBe("api-key-val");
 		expect(decrypted.requestSettings.security?.oauth2Pkce?.refreshToken?.value).toBe(
@@ -191,7 +193,8 @@ describe("clientConfigCrypto (WebCrypto E2EE)", () => {
 			value: "application/json",
 		});
 		expect(decrypted.requestSettings.headers[1].value).toBe("Bearer header-secret");
-		expect(decrypted.requestSettings.headers[2]).toEqual({
+		expect(decrypted.requestSettings.headers[2].value).toBe("ephemeral-secret");
+		expect(decrypted.requestSettings.headers[3]).toEqual({
 			name: "X-Auth-Token",
 			value: "enc:v1:server-managed-cipher",
 		});
